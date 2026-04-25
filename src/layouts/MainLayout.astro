@@ -34,11 +34,74 @@ const t = useTranslations(lang);
 					<div class="flex-shrink-0 flex items-center">
 						<a href={`/${lang}`} class="text-xl font-bold text-stone-800 tracking-tight">VILA HEDVIKA</a>
 					</div>
-					<div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-						<a href={`/${lang}`} class="text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium">{t('nav.home')}</a>
-						<a href={`/${lang}/gallery`} class="text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium">{t('nav.gallery')}</a>
-						<a href={`/${lang}/booking`} class="bg-stone-800 text-white hover:bg-stone-700 px-4 py-2 rounded-md text-sm font-medium transition-colors">{t('nav.booking')}</a>
+					<div class="hidden sm:ml-6 sm:flex sm:space-x-8 nav-links">
+						<a href="#home" class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="home">{t('nav.home')}</a>
+						<a href="#about" class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="about">O vile</a>
+						<a href="#gallery" class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="gallery">{t('nav.gallery')}</a>
+						<a href="#booking" class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="booking">{t('nav.booking')}</a>
 					</div>
+
+<style is:global>
+  .nav-link.active {
+    color: var(--color-stone-900);
+    border-bottom-color: var(--color-stone-800);
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  const observerOptions = {
+    root: null,
+    rootMargin: '-20% 0px -70% 0px',
+    threshold: 0
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        updateActiveLink(id);
+      }
+    });
+  }, observerOptions);
+
+  function updateActiveLink(id: string) {
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === `#${id}`) {
+        link.classList.add('active');
+      }
+    });
+  }
+
+  // Observe all sections
+  document.querySelectorAll('section[id], div[id]').forEach((section) => {
+    observer.observe(section);
+  });
+
+  // Smooth scroll with offset for header
+  document.querySelectorAll('.nav-link').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      const href = this.getAttribute('href');
+      if (!href) return;
+      
+      const target = document.querySelector(href);
+      if (target) {
+        const headerHeight = 64; // h-16
+        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+        
+        window.scrollTo({
+          top: targetPosition,
+          behavior: 'smooth'
+        });
+
+        // Update URL hash without jump
+        history.pushState(null, '', href);
+      }
+    });
+  });
+</script>
 					<div class="flex items-center space-x-2">
 						<a href={Astro.url.pathname.replace(`/${lang}`, '/cs')} class={`text-xs ${lang === 'cs' ? 'font-bold' : ''}`}>CZ</a>
 						<span class="text-stone-300">|</span>
