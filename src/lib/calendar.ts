@@ -1,41 +1,124 @@
-import { google } from 'googleapis';
+/**
+ * Zjednodušená implementace pro Google Calendar bez závislosti na obří knihovně googleapis.
+ */
+
+async function getAccessToken(env: any, readOnly = true) {
+  const authUrl = 'https://oauth2.googleapis.com/token';
+  const header = { alg: 'RS256', typ: 'JWT' };
+  
+  const now = Math.floor(Date.now() / 1000);
+  const scope = readOnly 
+    ? 'https://www.googleapis.com/auth/calendar.readonly' 
+    : 'https://www.googleapis.com/auth/calendar.events'; // Write access
+
+  const claim = {
+    iss: env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
+    scope: scope,
+    aud: authUrl,
+    exp: now + 3600,
+    iat: now,
+  };
+
+  const b64url = (str: string) => btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+  const encodedHeader = b64url(JSON.stringify(header));
+  const encodedClaim = b64url(JSON.stringify(claim));
+  const signatureInput = `${encodedHeader}.${encodedClaim}`;
+
+  const privateKeyPem = env.GOOGLE_SERVICE_ACCOUNT_KEY.replace(/\\n/g, '\n');
+  const pemContents = privateKeyPem
+    .replace('-----BEGIN PRIVATE KEY-----', '')
+    .replace('-----END PRIVATE KEY-----', '')
+    .replace(/\s/g, '');
+
+  const binaryDerString = atob(pemContents);
+  const binaryDer = new Uint8Array(binaryDerString.length);
+  for (let i = 0; i < binaryDerString.length; i++) {
+    binaryDer[i] = binaryDerString.charCodeAt(i);
+  }
+
+  const key = await crypto.subtle.importKey(
+    'pkcs8',
+    binaryDer.buffer,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+
+  const signature = await crypto.subtle.sign(
+    'RSASSA-PKCS1-v1_5',
+    key,
+    new TextEncoder().encode(signatureInput)
+  );
+
+  const encodedSignature = btoa(String.fromCharCode(...new Uint8Array(signature)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=/g, '');
+
+  const jwt = `${signatureInput}.${encodedSignature}`;
+
+  const response = await fetch(authUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: `grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=${jwt}`,
+  });
+
+  const data: any = await response.json();
+  if (data.error) throw new Error(`Google OAuth Error: ${data.error_description || data.error}`);
+  return data.access_token;
+}
 
 export async function getOccupiedDates(env: any) {
   try {
-    const auth = new google.auth.GoogleAuth({
-      credentials: {
-        client_email: env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-        private_key: env.GOOGLE_SERVICE_ACCOUNT_KEY?.replace(/\\n/g, '\n'),
-      },
-      scopes: ['https://www.googleapis.com/auth/calendar.readonly'],
-    });
-
-    const calendar = google.calendar({ version: 'v3', auth });
-    
-    // Fetch events from today to 6 months in the future
+    const token = await getAccessToken(env, true);
     const timeMin = new Date().toISOString();
     const timeMax = new Date();
-    timeMax.setMonth(timeMax.getMonth() + 6);
+    timeMax.setMonth(timeMax.getMonth() + 12);
+    
+    const calendarId = encodeURIComponent(env.GOOGLE_CALENDAR_ID);
+    const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events?timeMin=${timeMin}&timeMax=${timeMax.toISOString()}&singleEvents=true&orderBy=startTime`;
 
-    const response = await calendar.events.list({
-      calendarId: env.GOOGLE_CALENDAR_ID,
-      timeMin: timeMin,
-      timeMax: timeMax.toISOString(),
-      singleEvents: true,
-      orderBy: 'startTime',
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
     });
 
-    const events = response.data.items || [];
-    
-    // Extract occupied days
-    const occupiedDates = events.map(event => ({
+    const data: any = await response.json();
+    return (data.items || []).map((event: any) => ({
       start: event.start?.date || event.start?.dateTime,
       end: event.end?.date || event.end?.dateTime,
     }));
-
-    return occupiedDates;
   } catch (error) {
     console.error('Error fetching Google Calendar events:', error);
     return [];
+  }
+}
+
+export async function createCalendarEvent(env: any, reservation: any) {
+  try {
+    const token = await getAccessToken(env, false);
+    const calendarId = encodeURIComponent(env.GOOGLE_CALENDAR_ID);
+    const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events`;
+
+    const event = {
+      summary: `Rezervace: ${reservation.firstName} ${reservation.lastName}`,
+      description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nVytvořeno přes web Vila Hedvika`,
+      start: { date: reservation.dateFrom },
+      end: { date: reservation.dateTo },
+    };
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(event),
+    });
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('Error creating Google Calendar event:', error);
+    throw error;
   }
 }

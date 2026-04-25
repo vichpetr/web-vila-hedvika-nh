@@ -1,46 +1,59 @@
-# Astro Starter Kit: Basics
+# Vila Hedvika - Rezervační Systém
 
-```sh
-npm create astro@latest -- --template basics
-```
+Moderní vícejazyčná (CZ/EN) webová prezentace pro ubytování Vila Hedvika v Nových Hradech. Postaveno na frameworku Astro, hostováno na Cloudflare Pages s integrací na Google Calendar.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## 🚀 Technologie
 
-## 🚀 Project Structure
+- **Framework:** Astro 6 (SSR mód)
+- **Styling:** Tailwind CSS v4
+- **Databáze:** Cloudflare D1 (SQLite)
+- **Autentizace:** Google SSO (Arctic/Lucia)
+- **Email:** Resend API
+- **Kalendář:** Google Calendar API v3
 
-Inside of your Astro project, you'll see the following folders and files:
+## 🛠️ Nastavení a Nasazení
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+### 1. Google Calendar API (Kritické pro funkčnost)
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Aby web mohl zobrazovat obsazenost a ukládat rezervace, je nutné nastavit **Service Account**:
 
-## 🧞 Commands
+1.  V [Google Cloud Console](https://console.cloud.google.com/) vytvořte projekt a povolte **Google Calendar API**.
+2.  V sekci **IAM & Admin > Service Accounts** vytvořte nový účet.
+3.  V detailu účtu přejděte na kartu **Keys**, vytvořte nový **JSON** klíč a stáhněte si ho.
+4.  **Sdílení kalendáře:** Otevřete svůj Google Kalendář, v nastavení konkrétního kalendáře přidejte e-mailovou adresu vašeho Service Accountu (`client_email` z JSONu) a dejte mu práva pro úpravy.
 
-All commands are run from the root of the project, from a terminal:
+### 2. Cloudflare Pages (Produkce)
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+V administraci Cloudflare Pages nastavte následující:
 
-## 👀 Want to learn more?
+- **Build Command:** `npm run build`
+- **Build Output:** `dist`
+- **Compatibility Flags:** Přidejte `nodejs_compat`.
+- **D1 Database Binding:** Propojte databázi s názvem proměnné `DB`.
+- **Environment Variables:**
+    - `GOOGLE_SERVICE_ACCOUNT_EMAIL`: e-mail z JSON klíče.
+    - `GOOGLE_SERVICE_ACCOUNT_KEY`: celý `private_key` z JSON klíče (včetně uvozovek).
+    - `GOOGLE_CALENDAR_ID`: ID kalendáře (v nastavení kalendáře u Google).
+    - `RESEND_API_KEY`: API klíč ze služby Resend.
+    - `SEASON_START`: `04-01` (formát MM-DD).
+    - `SEASON_END`: `09-30` (formát MM-DD).
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+### 3. Lokální vývoj
+
+1.  Nainstalujte závislosti: `npm install`
+2.  Vytvořte `.env` (viz `.env.example`) a vložte své klíče.
+3.  Spusťte vývojový server: `npm run dev`
+    - *Poznámka: Pro plnou emulaci D1 a proměnných doporučujeme `npx astro dev --remote` nebo `npx wrangler pages dev ./dist`.*
+
+## 📁 Struktura projektu
+
+- `src/components/` - Astro komponenty (Kalendář, Formulář, Galerie).
+- `src/pages/` - Hlavní trasy (index, i18n varianty).
+- `src/pages/api/` - Serverové endpointy pro rezervace a kalendář.
+- `src/lib/` - Pomocné funkce pro Google API a D1.
+- `src/i18n/` - Slovníky pro překlady.
+- `public/images/` - Lokálně uložené fotografie vily.
+
+## 📄 Licence
+
+Všechna práva vyhrazena. Obsah a fotografie podléhají autorskému právu majitele objektu Vila Hedvika.

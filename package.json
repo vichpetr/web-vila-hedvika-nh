@@ -10,7 +10,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types"
+    "generate-types": "wrangler types",
+    "db:init": "wrangler d1 execute vila-hedvika-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute vila-hedvika-db --remote --file=./schema.sql"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^13.2.1",

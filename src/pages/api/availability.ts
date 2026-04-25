@@ -1,10 +1,9 @@
 import type { APIRoute } from 'astro';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
 
-export const GET: APIRoute = async ({ locals }) => {
+export const GET: APIRoute = async () => {
   try {
-    // @ts-ignore
-    const env = locals.runtime?.env;
-
     if (!env || !env.GOOGLE_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_SERVICE_ACCOUNT_KEY) {
       // Mock data for development
       return new Response(JSON.stringify({
@@ -19,7 +18,7 @@ export const GET: APIRoute = async ({ locals }) => {
     // Dynamic import to avoid loading googleapis during initial SSR bundle build
     const { getOccupiedDates } = await import('../../lib/calendar');
     const occupiedDates = await getOccupiedDates(env);
-
+    
     return new Response(JSON.stringify({
       occupied: occupiedDates,
       season: {
