@@ -1,0 +1,23 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ReservationForm from '../../components/ReservationForm.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('cs');
+---
+
+<MainLayout title="Rezervace" description="Zarezervujte si svůj pobyt ve Vile Hedvika online.">
+	<div class="py-20 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-12">
+        <h1 class="text-4xl font-bold text-stone-900 mb-4">{t('nav.booking')}</h1>
+        <p class="text-stone-600 max-w-2xl mx-auto">
+          Vyplňte prosím formulář níže a my se vám obratem ozveme s potvrzením vašeho termínu. 
+          Vaše rezervace bude zapsána do našeho systému a synchronizována s Google kalendářem.
+        </p>
+      </div>
+      
+      <ReservationForm />
+    </div>
+  </div>
+</MainLayout>

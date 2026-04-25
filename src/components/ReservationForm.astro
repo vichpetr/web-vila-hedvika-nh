@@ -1,0 +1,98 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<div class="bg-white p-8 rounded-xl shadow-lg border border-stone-100 max-w-2xl mx-auto">
+  <h2 class="text-2xl font-bold mb-6 text-stone-800">{t('nav.booking')}</h2>
+  
+  <form id="reservation-form" class="space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label for="firstName" class="block text-sm font-medium text-stone-700 mb-1">{t('booking.firstName')} *</label>
+        <input type="text" id="firstName" name="firstName" required class="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 focus:border-stone-500 outline-none transition-all" />
+      </div>
+      <div>
+        <label for="lastName" class="block text-sm font-medium text-stone-700 mb-1">{t('booking.lastName')} *</label>
+        <input type="text" id="lastName" name="lastName" required class="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 focus:border-stone-500 outline-none transition-all" />
+      </div>
+    </div>
+    
+    <div>
+      <label for="email" class="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
+      <input type="email" id="email" name="email" required class="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 focus:border-stone-500 outline-none transition-all" />
+    </div>
+    
+    <div>
+      <label for="phone" class="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
+      <input type="tel" id="phone" name="phone" required class="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 focus:border-stone-500 outline-none transition-all" />
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label for="dateFrom" class="block text-sm font-medium text-stone-700 mb-1">{t('booking.from')} *</label>
+        <input type="date" id="dateFrom" name="dateFrom" required class="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 focus:border-stone-500 outline-none transition-all" />
+      </div>
+      <div>
+        <label for="dateTo" class="block text-sm font-medium text-stone-700 mb-1">{t('booking.to')} *</label>
+        <input type="date" id="dateTo" name="dateTo" required class="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 focus:border-stone-500 outline-none transition-all" />
+      </div>
+    </div>
+    
+    <button type="submit" class="w-full bg-stone-800 text-white py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors shadow-md mt-4">
+      {t('booking.submit')}
+    </button>
+    
+    <div id="form-message" class="hidden p-4 rounded-md text-sm mt-4 text-center"></div>
+  </form>
+</div>
+
+<script>
+  const form = document.getElementById('reservation-form') as HTMLFormElement;
+  const messageDiv = document.getElementById('form-message') as HTMLDivElement;
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+
+    // Basic validation
+    if (new Date(data.dateFrom as string) >= new Date(data.dateTo as string)) {
+      showMessage('Datum "Do" musí být po datu "Od".', 'error');
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        showMessage('Rezervace byla úspěšně odeslána! Ozveme se vám brzy.', 'success');
+        form.reset();
+      } else {
+        showMessage(result.message || 'Došlo k chybě.', 'error');
+      }
+    } catch (error) {
+      showMessage('Chyba spojení se serverem.', 'error');
+    }
+  });
+
+  function showMessage(msg: string, type: 'success' | 'error') {
+    if (!messageDiv) return;
+    messageDiv.innerText = msg;
+    messageDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+    
+    if (type === 'success') {
+      messageDiv.classList.add('bg-green-100', 'text-green-800');
+    } else {
+      messageDiv.classList.add('bg-red-100', 'text-red-800');
+    }
+  }
+</script>
