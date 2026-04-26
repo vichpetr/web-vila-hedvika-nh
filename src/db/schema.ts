@@ -25,6 +25,8 @@ export const reservations = sqliteTable('reservations', {
   dateFrom: text('date_from').notNull(),
   dateTo: text('date_to').notNull(),
   status: text('status').default('reserved').notNull(), // 'reserved', 'paid', 'cancelled'
+  price: integer('price'), // Store as cents or real
+  variableSymbol: text('variable_symbol'),
   createdAt: text('created_at').notNull(),
 });
 

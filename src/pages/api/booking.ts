@@ -11,30 +11,49 @@ export const POST: APIRoute = async ({ request }) => {
     if (!firstName || !lastName || !email || !phone || !dateFrom || !dateTo) {
       return new Response(JSON.stringify({ message: 'Všechna pole jsou povinná.' }), { status: 400 });
     }
-// 2. Database (D1)
-const db = env?.DB;
 
-if (db) {
-  try {
-    await db.prepare(
-      'INSERT INTO reservations (first_name, last_name, email, phone, date_from, date_to, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    ).bind(firstName, lastName, email, phone, dateFrom, dateTo, 'pending', new Date().toISOString()).run();
-  } catch (e) {
-    console.error('D1 Error:', e);
-  }
-}
+    const db = env?.DB;
+    let totalPrice = 0;
+    let variableSymbol = '';
 
-// 3. Google Calendar Integration
-if (env?.GOOGLE_SERVICE_ACCOUNT_EMAIL && env?.GOOGLE_SERVICE_ACCOUNT_KEY && env?.GOOGLE_CALENDAR_ID) {
-  try {
-    const { createCalendarEvent } = await import('../../lib/calendar');
-    await createCalendarEvent(env, { firstName, lastName, email, phone, dateFrom, dateTo });
-  } catch (e) {
-    console.error('Google Calendar Sync Error:', e);
-    // We still return 200 as DB was successful, but log the error
-  }
-}
-    // 4. Resend Email Notification (Dynamic Import)
+    if (db) {
+      // Fetch price per night
+      const { results: priceSettings } = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").all();
+      const pricePerNight = parseInt(priceSettings?.[0]?.value || '3500');
+
+      // Calculate price
+      const startDate = new Date(dateFrom);
+      const endDate = new Date(dateTo);
+      const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+      const diffNights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      totalPrice = diffNights * pricePerNight;
+
+      // Generate Variable Symbol: YYMMDD + 4 random digits
+      const now = new Date();
+      const datePart = now.toISOString().slice(2, 10).replace(/-/g, '');
+      const randomPart = Math.floor(1000 + Math.random() * 9000);
+      variableSymbol = `${datePart}${randomPart}`;
+
+      try {
+        await db.prepare(
+          'INSERT INTO reservations (first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, new Date().toISOString()).run();
+      } catch (e) {
+        console.error('D1 Error:', e);
+      }
+    }
+
+    // 3. Google Calendar Integration
+    if (env?.GOOGLE_SERVICE_ACCOUNT_EMAIL && env?.GOOGLE_SERVICE_ACCOUNT_KEY && env?.GOOGLE_CALENDAR_ID) {
+      try {
+        const { createCalendarEvent } = await import('../../lib/calendar');
+        await createCalendarEvent(env, { firstName, lastName, email, phone, dateFrom, dateTo });
+      } catch (e) {
+        console.error('Google Calendar Sync Error:', e);
+      }
+    }
+
+    // 4. Resend Email Notification
     const resendApiKey = env?.RESEND_API_KEY;
     if (resendApiKey) {
       try {
@@ -42,7 +61,7 @@ if (env?.GOOGLE_SERVICE_ACCOUNT_EMAIL && env?.GOOGLE_SERVICE_ACCOUNT_KEY && env?
         const resend = new Resend(resendApiKey);
 
         // Fetch template from DB
-        let emailHtml = `<p>Byla vytvořena nová rezervace pro termín <strong>${dateFrom}</strong> - <strong>${dateTo}</strong>.</p>`;
+        let emailHtml = `<p>Byla vytvořena nová rezervace pro termín <strong>${dateFrom}</strong> - <strong>${dateTo}</strong>.</p><p>Cena: ${totalPrice} Kč</p><p>Variabilní symbol: ${variableSymbol}</p>`;
         
         if (db) {
           const { results: settings } = await db.prepare("SELECT value FROM settings WHERE key = 'email_template'").all();
@@ -52,6 +71,8 @@ if (env?.GOOGLE_SERVICE_ACCOUNT_EMAIL && env?.GOOGLE_SERVICE_ACCOUNT_KEY && env?
               .replace(/{{dateTo}}/g, new Date(dateTo).toLocaleDateString('cs-CZ'))
               .replace(/{{firstName}}/g, firstName)
               .replace(/{{lastName}}/g, lastName)
+              .replace(/{{price}}/g, totalPrice.toString())
+              .replace(/{{variableSymbol}}/g, variableSymbol)
               .replace(/\n/g, '<br>');
           }
         }

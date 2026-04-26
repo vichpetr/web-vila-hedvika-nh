@@ -8,14 +8,19 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return new Response(null, { status: 401 });
 	}
 
-	const { key, value } = await request.json();
+	const body = await request.json();
+  const settingsToUpdate = Array.isArray(body) ? body : [body];
 
 	try {
-		await env.DB.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)")
-			.bind(key, value)
-			.run();
+    const db = env.DB;
+    for (const { key, value } of settingsToUpdate) {
+      await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)")
+        .bind(key, value)
+        .run();
+    }
 		return new Response(JSON.stringify({ success: true }), { status: 200 });
 	} catch (e) {
+    console.error("Update settings error:", e);
 		return new Response(null, { status: 500 });
 	}
 };

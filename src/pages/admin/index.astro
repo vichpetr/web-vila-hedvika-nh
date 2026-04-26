@@ -29,13 +29,23 @@ const statuses = {
   <div class="py-12 bg-stone-50 min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center mb-8">
-        <h1 class="text-3xl font-bold text-stone-900">Správa rezervací</h1>
+        <h1 class="text-3xl font-bold text-stone-900">Administrace</h1>
         <div class="flex items-center gap-4">
           <span class="text-sm text-stone-600">Přihlášen jako: <strong>{user.email}</strong></span>
           <form method="POST" action="/api/auth/logout">
             <button class="bg-stone-200 hover:bg-stone-300 text-stone-700 px-4 py-2 rounded-md text-sm transition-colors">Odhlásit</button>
           </form>
         </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex space-x-1 bg-stone-200/50 p-1 rounded-xl mb-8 w-fit">
+        <a href="/admin" class="bg-white text-stone-900 px-6 py-2 rounded-lg text-sm font-bold shadow-sm">
+          Rezervace
+        </a>
+        <a href="/admin/settings" class="text-stone-600 hover:text-stone-900 px-6 py-2 rounded-lg text-sm font-medium transition-all">
+          Nastavení systému
+        </a>
       </div>
 
       <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
@@ -46,6 +56,7 @@ const statuses = {
                 <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Datum vytvoření</th>
                 <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Host</th>
                 <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Termín</th>
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Cena & VS</th>
                 <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Stav</th>
                 <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Akce</th>
               </tr>
@@ -63,6 +74,10 @@ const statuses = {
                   </td>
                   <td class="px-6 py-4 text-sm text-stone-700 font-medium">
                     {new Date(res.date_from).toLocaleDateString('cs-CZ')} - {new Date(res.date_to).toLocaleDateString('cs-CZ')}
+                  </td>
+                  <td class="px-6 py-4">
+                    <div class="text-sm font-bold text-stone-900">{res.price?.toLocaleString('cs-CZ')} Kč</div>
+                    <div class="text-[10px] text-stone-500 uppercase tracking-tighter">VS: {res.variable_symbol}</div>
                   </td>
                   <td class="px-6 py-4">
                     <span class={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${

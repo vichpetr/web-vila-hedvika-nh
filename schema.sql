@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS reservations (
   date_from TEXT NOT NULL,
   date_to TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'reserved',
+  price REAL,
+  variable_symbol TEXT,
   created_at TEXT NOT NULL
 );
 

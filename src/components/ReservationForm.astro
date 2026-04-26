@@ -51,6 +51,17 @@ const t = useTranslations(lang);
   const messageDiv = document.getElementById('form-message') as HTMLDivElement;
   const inputFrom = document.getElementById('dateFrom') as HTMLInputElement;
   const inputTo = document.getElementById('dateTo') as HTMLInputElement;
+  const priceSummary = document.getElementById('price-summary') as HTMLDivElement;
+  const totalPriceEl = document.getElementById('calculated-total-price') as HTMLSpanElement;
+  const nightsCountEl = document.getElementById('nights-count') as HTMLSpanElement;
+  const pricePerUnitEl = document.getElementById('price-per-unit') as HTMLSpanElement;
+
+  let pricePerNight = 3500;
+
+  // Fetch price from API
+  fetch('/api/availability').then(res => res.json()).then(data => {
+    if (data.pricePerNight) pricePerNight = data.pricePerNight;
+  });
 
   window.addEventListener('date-range-selected', (e: any) => {
     const { start, end } = e.detail;
@@ -61,6 +72,20 @@ const t = useTranslations(lang);
     const formattedStart = new Date(start).toLocaleDateString('cs-CZ');
     const formattedEnd = new Date(end).toLocaleDateString('cs-CZ');
     badge.innerText = `${formattedStart} - ${formattedEnd}`;
+
+    // Calculate nights and price
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+    const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+    const diffNights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffNights > 0) {
+      const totalPrice = diffNights * pricePerNight;
+      nightsCountEl.innerText = diffNights.toString();
+      pricePerUnitEl.innerText = pricePerNight.toString();
+      totalPriceEl.innerText = totalPrice.toLocaleString('cs-CZ');
+      priceSummary.classList.remove('hidden');
+    }
 
     // Show form with animation
     container.classList.remove('hidden');

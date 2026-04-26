@@ -10,6 +10,7 @@ export const ui = {
     'nav.home': 'Domů',
     'nav.gallery': 'Galerie',
     'nav.booking': 'Rezervace',
+    'nav.rules': 'Podmínky & Ceník',
     'nav.admin': 'Administrace',
     'nav.manageReservations': 'Správa rezervací',
     'hero.title': 'Vila Hedvika',
@@ -29,6 +30,9 @@ export const ui = {
     'nav.home': 'Home',
     'nav.gallery': 'Gallery',
     'nav.booking': 'Booking',
+    'nav.rules': 'Rules & Prices',
+    'nav.admin': 'Administration',
+    'nav.manageReservations': 'Manage reservation',
     'hero.title': 'Vila Hedvika',
     'hero.subtitle': 'Restoring health to your building.',
     'booking.from': 'From',
@@ -41,6 +45,11 @@ export const ui = {
     'booking.success': 'Reservation successfully sent!',
     'booking.error': 'An error occurred during booking.',
     'booking.checkAvailability': 'Check Availability',
+    'booking.totalPrice': 'Total Price',
+    'booking.perNight': 'per night',
+    'admin.variableSymbol': 'Variable Symbol',
+    'admin.price': 'Price',
   },
 } as const;
 ;
+
