@@ -16,7 +16,7 @@ export default function UsersClient({ users, currentUserId }: { users: any[], cu
       if (response.ok) {
         router.refresh();
       } else {
-        const data = await response.json();
+        const data = await response.json() as { error?: string };
         alert(data.error || 'Chyba při aktualizaci role.');
       }
     } catch (err) {
