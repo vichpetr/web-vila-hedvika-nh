@@ -7,6 +7,15 @@ export const runtime = "edge";
 
 export async function GET() {
   const runtime = getRuntime();
+  
+  // Debug logging for environment variables
+  console.log("Login: Environment Check", {
+    hasClientId: !!runtime.env.GOOGLE_CLIENT_ID,
+    hasClientSecret: !!runtime.env.GOOGLE_CLIENT_SECRET,
+    hasRedirectUri: !!runtime.env.GOOGLE_REDIRECT_URI,
+    redirectUriValue: runtime.env.GOOGLE_REDIRECT_URI
+  });
+
 	const google = initializeGoogle(runtime.env);
 	const state = generateState();
 	const codeVerifier = generateCodeVerifier();

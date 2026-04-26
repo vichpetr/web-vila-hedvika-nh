@@ -73,7 +73,7 @@ export default function Navbar({ lang, user }: Props) {
                 )}
               </div>
             ) : (
-              <Link href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</Link>
+              <a href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</a>
             )}
           </div>
           <div className="flex items-center space-x-2">

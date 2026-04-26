@@ -3,17 +3,20 @@ import { getRequestContext } from "@cloudflare/next-on-pages";
 let warnedAboutDB = false;
 
 export function getRuntime() {
+  let env = process.env as any;
+  
   try {
     const context = getRequestContext();
-    if (context && context.env) return context;
+    if (context && context.env) {
+      // Merge Cloudflare environment with process.env
+      env = { ...env, ...context.env };
+      return { ...context, env };
+    }
   } catch (e) {
     // Not in a Cloudflare context
   }
 
-  // Fallback for local development
-  return {
-    env: process.env as any
-  };
+  return { env };
 }
 
 export function getDB() {

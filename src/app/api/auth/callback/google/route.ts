@@ -32,6 +32,14 @@ export async function GET(request: Request) {
 	}
 
 	try {
+    // Debug logging for environment variables
+    console.log("Callback: Environment Check", {
+      hasClientId: !!runtimeEnv.env.GOOGLE_CLIENT_ID,
+      hasClientSecret: !!runtimeEnv.env.GOOGLE_CLIENT_SECRET,
+      hasRedirectUri: !!runtimeEnv.env.GOOGLE_REDIRECT_URI,
+      redirectUriValue: runtimeEnv.env.GOOGLE_REDIRECT_URI
+    });
+
 		const google = initializeGoogle(runtimeEnv.env);
 		const tokensResult = await google.validateAuthorizationCode(code, codeVerifier);
     
