@@ -44,7 +44,8 @@ export default function AccountClient({
         setModalType(null);
         router.refresh();
       } else {
-        alert('Chyba při rušení rezervace.');
+        const data = await response.json() as { error?: string };
+        alert(data.error || 'Chyba při rušení rezervace.');
       }
     } catch (err) {
       alert('Chyba spojení.');

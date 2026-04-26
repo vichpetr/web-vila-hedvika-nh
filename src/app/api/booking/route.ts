@@ -48,7 +48,7 @@ export async function POST(request: Request) {
           const { createCalendarEvent } = await import('@/lib/calendar');
           const calendarResult = await createCalendarEvent(runtime.env, { 
             firstName, lastName, email, phone, dateFrom, dateTo, status: 'reserved' 
-          });
+          }) as { id: string };
           googleEventId = calendarResult.id;
         } catch (e) {
           console.error('Calendar Error:', e);

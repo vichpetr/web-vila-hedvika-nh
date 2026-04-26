@@ -35,7 +35,8 @@ export default function AvailabilityCalendar({ lang, onRangeSelect }: Props) {
   useEffect(() => {
     fetch('/api/availability')
       .then(res => res.json())
-      .then(data => {
+      .then(json => {
+        const data = json as { occupied?: any[], season?: any, pricePerNight?: number };
         setOccupiedDates(data.occupied || []);
         if (data.season) setSeason(data.season);
         setLoading(false);

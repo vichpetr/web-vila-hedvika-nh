@@ -1,7 +1,7 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
   "/api/auth/logout/route": "app/api/auth/logout/route.js",
   "/api/auth/login/google/route": "app/api/auth/login/google/route.js",
+  "/_not-found/page": "app/_not-found/page.js",
   "/api/auth/callback/google/route": "app/api/auth/callback/google/route.js",
   "/page": "app/page.js",
   "/admin/page": "app/admin/page.js",
@@ -12,8 +12,8 @@
   "/[lang]/rules/page": "app/[lang]/rules/page.js",
   "/[lang]/page": "app/[lang]/page.js",
   "/api/admin/update-reservation/route": "app/api/admin/update-reservation/route.js",
-  "/api/admin/update-user-role/route": "app/api/admin/update-user-role/route.js",
   "/api/admin/update-settings/route": "app/api/admin/update-settings/route.js",
+  "/api/admin/update-user-role/route": "app/api/admin/update-user-role/route.js",
   "/api/availability/route": "app/api/availability/route.js",
   "/api/booking/cancel/route": "app/api/booking/cancel/route.js",
   "/api/booking/route": "app/api/booking/route.js"

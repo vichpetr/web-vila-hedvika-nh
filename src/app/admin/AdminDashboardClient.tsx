@@ -17,7 +17,8 @@ export default function AdminDashboardClient({ initialReservations }: { initialR
       if (response.ok) {
         router.refresh();
       } else {
-        alert('Chyba při aktualizaci stavu.');
+        const data = await response.json() as { error?: string };
+        alert(data.error || 'Chyba při aktualizaci stavu.');
       }
     } catch (err) {
       alert('Chyba spojení.');

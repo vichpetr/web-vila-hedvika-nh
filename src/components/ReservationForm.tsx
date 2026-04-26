@@ -34,7 +34,8 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
   useEffect(() => {
     fetch('/api/availability')
       .then(res => res.json())
-      .then(data => {
+      .then(json => {
+        const data = json as { pricePerNight?: number };
         if (data.pricePerNight) setPricePerNight(data.pricePerNight);
       });
   }, []);
@@ -83,7 +84,7 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
           setFormData({ firstName: '', lastName: '', email: '', phone: '' });
         }, 5000);
       } else {
-        const res = await response.json();
+        const res = await response.json() as { message?: string };
         alert(res.message || 'Chyba při rezervaci');
       }
     } catch (err) {
