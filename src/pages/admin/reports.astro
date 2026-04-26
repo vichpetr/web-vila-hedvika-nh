@@ -11,19 +11,22 @@ if (!user || user.role !== 'admin') {
 
 const db = env.DB;
 
+// Get year from URL or default to current
+const url = new Date(Astro.url);
+const selectedYear = parseInt(Astro.url.searchParams.get('year') || new Date().getFullYear().toString());
+
 // Get current season settings
 const { results: seasonSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('season_start', 'season_end')").all();
 const settingsMap = Object.fromEntries(seasonSettings.map((s: any) => [s.key, s.value]));
 
 const seasonStart = settingsMap['season_start'] || "04-01";
 const seasonEnd = settingsMap['season_end'] || "09-30";
-const currentYear = new Date().getFullYear();
 
-// Build dates for SQL query
-const seasonStartDate = `${currentYear}-${seasonStart}`;
-const seasonEndDate = `${currentYear}-${seasonEnd}`;
+// Build dates for SQL query using selected year
+const seasonStartDate = `${selectedYear}-${seasonStart}`;
+const seasonEndDate = `${selectedYear}-${seasonEnd}`;
 
-// Fetch all reservations for the current season
+// Fetch all reservations for the selected season
 const { results: reservations } = await db.prepare(
   "SELECT * FROM reservations WHERE date_from >= ? AND date_from <= ? AND status != 'cancelled'"
 ).bind(seasonStartDate, seasonEndDate).all();
@@ -62,6 +65,10 @@ reservations.forEach((res: any) => {
   monthlyStats[month].nights += nights;
   monthlyStats[month].revenue += (res.price || 0);
 });
+
+// Years for selection (current, previous, and next)
+const currentYear = new Date().getFullYear();
+const availableYears = [currentYear - 1, currentYear, currentYear + 1];
 ---
 
 <MainLayout title="Reporty a statistiky">
@@ -93,14 +100,33 @@ reservations.forEach((res: any) => {
         </a>
       </div>
 
+      <!-- Year Selection -->
+      <div class="flex items-center gap-4 mb-8">
+        <span class="text-sm font-medium text-stone-500">Zvolit rok:</span>
+        <div class="flex bg-stone-200/30 p-1 rounded-lg">
+          {availableYears.map(year => (
+            <a 
+              href={`/admin/reports?year=${year}`}
+              class={`px-4 py-1.5 rounded-md text-sm font-semibold transition-all ${
+                selectedYear === year 
+                ? 'bg-stone-800 text-white shadow-sm' 
+                : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              {year}
+            </a>
+          ))}
+        </div>
+      </div>
+
       <!-- Stats Grid -->
       <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
-          <p class="text-sm text-stone-500 mb-1">Celkem nocí (sezóna)</p>
+          <p class="text-sm text-stone-500 mb-1">Celkem nocí ({selectedYear})</p>
           <p class="text-3xl font-bold text-stone-900">{totalNights}</p>
         </div>
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
-          <p class="text-sm text-stone-500 mb-1">Příjmy (sezóna)</p>
+          <p class="text-sm text-stone-500 mb-1">Příjmy ({selectedYear})</p>
           <p class="text-3xl font-bold text-stone-900">{totalRevenue.toLocaleString('cs-CZ')} Kč</p>
         </div>
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
@@ -115,7 +141,7 @@ reservations.forEach((res: any) => {
 
       <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
         <div class="p-6 border-b border-stone-100">
-          <h2 class="text-xl font-bold text-stone-900">Měsíční přehled sezóny {currentYear}</h2>
+          <h2 class="text-xl font-bold text-stone-900">Měsíční přehled sezóny {selectedYear}</h2>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
@@ -130,9 +156,13 @@ reservations.forEach((res: any) => {
             <tbody class="divide-y divide-stone-100">
               {monthlyStats.map((stat, idx) => {
                 // Only show months within season or with data
-                if (stat.nights === 0 && (idx + 1 < parseInt(seasonStart.split('-')[0]) || idx + 1 > parseInt(seasonEnd.split('-')[0]))) return null;
+                const monthNum = idx + 1;
+                const startMonth = parseInt(seasonStart.split('-')[0]);
+                const endMonth = parseInt(seasonEnd.split('-')[0]);
                 
-                const daysInMonth = new Date(currentYear, idx + 1, 0).getDate();
+                if (stat.nights === 0 && (monthNum < startMonth || monthNum > endMonth)) return null;
+                
+                const daysInMonth = new Date(selectedYear, idx + 1, 0).getDate();
                 const occupancy = Math.round((stat.nights / daysInMonth) * 100);
                 
                 return (
