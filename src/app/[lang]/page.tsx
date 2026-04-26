@@ -5,7 +5,7 @@ import BookingSection from "@/components/BookingSection";
 export default async function HomePage({
   params,
 }: {
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
 

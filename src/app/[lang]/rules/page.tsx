@@ -6,7 +6,7 @@ import { Check, AlertTriangle } from "lucide-react";
 export default async function RulesPage({
   params,
 }: {
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
   const t = useTranslations(lang as any);
