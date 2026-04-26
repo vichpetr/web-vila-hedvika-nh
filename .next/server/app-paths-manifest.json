@@ -1,4 +1,5 @@
 {
   "/api/availability/route": "app/api/availability/route.js",
+  "/_not-found/page": "app/_not-found/page.js",
   "/[lang]/page": "app/[lang]/page.js"
 }
