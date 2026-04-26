@@ -2,14 +2,17 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vila-hedvika-nh",
   "compatibility_date": "2026-04-25",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "pages_build_output_dir": ".vercel/output/static",
   "observability": {
     "enabled": true
   },
   "vars": {
     "NODE_VERSION": "22.12.0",
-    "APP_URL": "http://localhost:3000"
+    "APP_URL": "http://localhost:3000",
+    "GOOGLE_REDIRECT_URI": "https://web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
   },
   "d1_databases": [
     {
@@ -21,7 +24,8 @@
   "env": {
     "preview": {
       "vars": {
-        "NODE_VERSION": "22.12.0"
+        "NODE_VERSION": "22.12.0",
+        "GOOGLE_REDIRECT_URI": "https://feature-nextjs-migration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
       },
       "d1_databases": [
         {
