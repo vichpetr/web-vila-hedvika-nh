@@ -38,7 +38,7 @@ const t = useTranslations(lang);
         </svg>
       </div>
       <h4 class="text-xl font-bold text-stone-900 text-center mb-2">Upozornění</h4>
-      <p class="text-stone-600 text-center mb-8" id="error-modal-message">{t('booking.occupiedRangeError')}</p>
+      <p class="text-stone-600 text-center mb-8" id="error-modal-message" data-message={t('booking.occupiedRangeError')}>{t('booking.occupiedRangeError')}</p>
       <button id="close-modal" class="w-full bg-stone-800 text-white py-3 rounded-xl font-bold hover:bg-stone-700 transition-colors shadow-lg">
         Rozumím
       </button>

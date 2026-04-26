@@ -11,6 +11,8 @@ export const ui = {
     'nav.gallery': 'Galerie',
     'nav.booking': 'Rezervace',
     'nav.rules': 'Podmínky & Ceník',
+    'rules.included': 'V ceně zahrnuto',
+    'rules.extra': 'Za příplatek',
     'nav.admin': 'Administrace',
     'nav.manageReservations': 'Správa rezervací',
     'hero.title': 'Vila Hedvika',
@@ -25,6 +27,9 @@ export const ui = {
     'booking.success': 'Rezervace byla úspěšně odeslána!',
     'booking.error': 'Došlo k chybě při rezervaci.',
     'booking.checkAvailability': 'Ověřit dostupnost',
+    'booking.occupiedRangeError': 'Zvolený termín obsahuje již obsazené dny.',
+    'booking.totalPrice': 'Celková cena',
+    'booking.perNight': 'za noc',
   },
   en: {
     'nav.home': 'Home',
