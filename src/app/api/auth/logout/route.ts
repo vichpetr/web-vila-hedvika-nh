@@ -2,6 +2,8 @@ import { initializeLucia, validateRequest } from "@/lib/auth-next";
 import { cookies } from "next/headers";
 import { getRuntime } from "@/lib/cloudflare";
 
+export const runtime = "edge";
+
 export async function POST() {
 	const { session } = await validateRequest();
 	if (!session) {

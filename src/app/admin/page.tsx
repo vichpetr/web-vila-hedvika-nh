@@ -4,6 +4,7 @@ import { getDB } from "@/lib/cloudflare";
 import AdminDashboardClient from "./AdminDashboardClient";
 import AdminDashboardHeader from "./AdminDashboardHeader";
 
+export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {

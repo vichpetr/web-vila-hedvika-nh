@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "dev:pages": "npm run build && npx wrangler pages dev .vercel/output/static --d1 DB=vila-hedvika-db --local --compatibility-flag nodejs_compat",
+    "dev:pages": "npm run pages:build && npx wrangler pages dev .vercel/output/static --d1 DB=vila-hedvika-db --local --compatibility-flag nodejs_compat",
     "build": "next build",
     "pages:build": "npx @cloudflare/next-on-pages",
     "start": "next start",

@@ -2,6 +2,8 @@ import { validateRequest } from "@/lib/auth-next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 
+export const runtime = "edge";
+
 export default async function LocaleLayout({
   children,
   params,

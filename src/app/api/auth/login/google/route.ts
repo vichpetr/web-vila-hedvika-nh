@@ -3,6 +3,8 @@ import { initializeGoogle } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { getRuntime } from "@/lib/cloudflare";
 
+export const runtime = "edge";
+
 export async function GET() {
   const runtime = getRuntime();
 	const google = initializeGoogle(runtime.env);

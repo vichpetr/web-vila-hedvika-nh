@@ -3,6 +3,8 @@ import Gallery from "@/components/Gallery";
 import BookingSection from "@/components/BookingSection";
 import { useTranslations } from "@/i18n/utils";
 
+export const runtime = "edge";
+
 export default async function HomePage({
   params,
 }: {

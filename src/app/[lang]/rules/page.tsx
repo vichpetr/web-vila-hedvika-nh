@@ -3,6 +3,8 @@ import { useTranslations } from "@/i18n/utils";
 import Link from "next/link";
 import { Check, AlertTriangle } from "lucide-react";
 
+export const runtime = "edge";
+
 export default async function RulesPage({
   params,
 }: {

@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   description: "Luxusní ubytování v Nových Hradech",
 };
 
+export const runtime = "edge";
+
 export default function RootLayout({
   children,
 }: Readonly<{
