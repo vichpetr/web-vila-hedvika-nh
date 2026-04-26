@@ -12,8 +12,16 @@ export default async function RulesPage({
   const t = useTranslations(lang as any);
   const db = getDB();
 
-  const { results: allSettings } = await db.prepare("SELECT * FROM settings").all();
-  const settingsMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
+  let settingsMap: Record<string, string> = {};
+  
+  if (db) {
+    try {
+      const { results: allSettings } = await db.prepare("SELECT * FROM settings").all();
+      settingsMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
+    } catch (e) {
+      console.error("Error fetching settings:", e);
+    }
+  }
 
   const houseRules = settingsMap[`house_rules_${lang}`] || (lang === 'cs' ? "Domovní řád bude brzy doplněn." : "House rules will be added soon.");
   const pricePerNight = settingsMap['price_per_night'] || "3500";
@@ -40,6 +48,7 @@ export default async function RulesPage({
                     <span className="text-stone-600 text-sm">{item}</span>
                   </li>
                 ))}
+                {included.length === 0 && <li className="text-stone-400 italic text-sm">Informace o vybavení připravujeme.</li>}
               </ul>
             </section>
 
@@ -52,11 +61,12 @@ export default async function RulesPage({
                     <span className="text-stone-600 text-sm">{item}</span>
                   </li>
                 ))}
+                {extra.length === 0 && <li className="text-stone-400 italic text-sm">Informace o službách za příplatek připravujeme.</li>}
               </ul>
             </section>
 
             <section>
-              <h2 className="text-2xl font-bold text-stone-800 mb-6">Ubytovací řád</h2>
+              <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.houseRulesTitle')}</h2>
               <div className="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap text-sm">
                 {houseRules}
               </div>
@@ -65,25 +75,25 @@ export default async function RulesPage({
 
           <div className="space-y-8">
             <section className="bg-stone-50 p-8 rounded-2xl border border-stone-100 shadow-sm">
-              <h2 className="text-xl font-bold text-stone-800 mb-6 text-center">Ceník ubytování</h2>
+              <h2 className="text-xl font-bold text-stone-800 mb-6 text-center">{t('rules.pricingTitle')}</h2>
               <div className="space-y-4">
                 <div className="flex justify-between items-center border-b border-stone-200 pb-4">
-                  <span className="text-stone-600">Celý objekt / noc</span>
+                  <span className="text-stone-600">{t('rules.pricingUnit')}</span>
                   <span className="text-xl font-bold text-stone-900">{pricePerNight} {lang === 'cs' ? 'Kč' : 'CZK'}</span>
                 </div>
                 <p className="text-xs text-stone-500 italic mt-4 text-center">
-                  * Minimální délka pobytu jsou 2 noci. V hlavní sezóně upřednostňujeme týdenní pobyty.
+                  {t('rules.pricingNote')}
                 </p>
               </div>
             </section>
 
             <section className="bg-stone-800 text-white p-8 rounded-2xl shadow-lg">
-              <h2 className="text-xl font-bold mb-4">{lang === 'cs' ? 'Máte dotaz?' : 'Any questions?'}</h2>
+              <h2 className="text-xl font-bold mb-4">{t('rules.questionTitle')}</h2>
               <p className="text-stone-300 text-sm mb-6">
-                {lang === 'cs' ? 'Neváhejte nás kontaktovat pro individuální nabídku nebo delší pobyty.' : 'Feel free to contact us for individual offers or longer stays.'}
+                {t('rules.questionText')}
               </p>
               <Link href={`/${lang}#booking`} className="block w-full text-center bg-white text-stone-900 py-3 rounded-md font-bold hover:bg-stone-100 transition-colors">
-                {lang === 'cs' ? 'Přejít k rezervaci' : 'Go to Booking'}
+                {t('rules.goToBooking')}
               </Link>
             </section>
           </div>
