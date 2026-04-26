@@ -21,8 +21,8 @@ export const GET: APIRoute = async () => {
     }
 
     const season = {
-      start: settings['season_start'] || env?.SEASON_START || '04-01',
-      end: settings['season_end'] || env?.SEASON_END || '09-30'
+      start: settings['season_start'] || '04-01',
+      end: settings['season_end'] || '09-30'
     };
     
     const pricePerNight = parseInt(settings['price_per_night'] || '3500');
