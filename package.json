@@ -15,7 +15,8 @@
     "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.d1.jsonc",
     "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.d1.jsonc",
     "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
-  },  "dependencies": {
+  },
+  "dependencies": {
     "@astrojs/cloudflare": "^13.2.1",
     "@lucia-auth/adapter-drizzle": "^1.1.0",
     "@lucia-auth/adapter-sqlite": "^3.0.2",
@@ -42,8 +43,10 @@
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "^1.13.16",
+    "@types/node": "25.6.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "drizzle-kit": "^0.31.10"
+    "drizzle-kit": "^0.31.10",
+    "typescript": "5.9.3"
   }
 }
