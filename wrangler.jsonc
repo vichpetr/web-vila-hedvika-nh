@@ -7,6 +7,10 @@
   "observability": {
     "enabled": true
   },
+  "vars": {
+    "NODE_VERSION": "22.12.0",
+    "APP_URL": "http://localhost:3000"
+  },
   "d1_databases": [
     {
       "binding": "DB",
@@ -16,6 +20,9 @@
   ],
   "env": {
     "preview": {
+      "vars": {
+        "NODE_VERSION": "22.12.0"
+      },
       "d1_databases": [
         {
           "binding": "DB",
