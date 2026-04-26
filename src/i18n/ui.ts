@@ -10,6 +10,8 @@ export const ui = {
     'nav.home': 'Domů',
     'nav.gallery': 'Galerie',
     'nav.booking': 'Rezervace',
+    'nav.admin': 'Administrace',
+    'nav.manageReservations': 'Správa rezervací',
     'hero.title': 'Vila Hedvika',
     'hero.subtitle': 'Vracíme zdraví vaší stavbě.',
     'booking.from': 'Od',
@@ -41,3 +43,4 @@ export const ui = {
     'booking.checkAvailability': 'Check Availability',
   },
 } as const;
+;

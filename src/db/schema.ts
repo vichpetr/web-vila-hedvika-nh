@@ -2,6 +2,7 @@ import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
+  googleId: text('google_id').unique(),
   email: text('email').notNull().unique(),
   name: text('name'),
   role: text('role').default('user').notNull(), // 'admin' or 'user'
@@ -21,8 +22,13 @@ export const reservations = sqliteTable('reservations', {
   lastName: text('last_name').notNull(),
   email: text('email').notNull(),
   phone: text('phone').notNull(),
-  dateFrom: text('date_from').notNull(), // ISO string
-  dateTo: text('date_to').notNull(),     // ISO string
-  status: text('status').default('pending').notNull(), // 'pending', 'confirmed', 'cancelled'
-  createdAt: text('created_at').default(new Date().toISOString()).notNull(),
+  dateFrom: text('date_from').notNull(),
+  dateTo: text('date_to').notNull(),
+  status: text('status').default('reserved').notNull(), // 'reserved', 'paid', 'cancelled'
+  createdAt: text('created_at').notNull(),
+});
+
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
 });

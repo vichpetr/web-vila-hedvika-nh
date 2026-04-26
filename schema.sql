@@ -1,5 +1,6 @@
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
+  google_id TEXT UNIQUE,
   email TEXT NOT NULL UNIQUE,
   name TEXT,
   role TEXT NOT NULL DEFAULT 'user'
@@ -19,6 +20,11 @@ CREATE TABLE IF NOT EXISTS reservations (
   phone TEXT NOT NULL,
   date_from TEXT NOT NULL,
   date_to TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'pending',
+  status TEXT NOT NULL DEFAULT 'reserved',
   created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );

@@ -40,11 +40,27 @@ if (env?.GOOGLE_SERVICE_ACCOUNT_EMAIL && env?.GOOGLE_SERVICE_ACCOUNT_KEY && env?
       try {
         const { Resend } = await import('resend');
         const resend = new Resend(resendApiKey);
+
+        // Fetch template from DB
+        let emailHtml = `<p>Byla vytvořena nová rezervace pro termín <strong>${dateFrom}</strong> - <strong>${dateTo}</strong>.</p>`;
+        
+        if (db) {
+          const { results: settings } = await db.prepare("SELECT value FROM settings WHERE key = 'email_template'").all();
+          if (settings?.[0]?.value) {
+            emailHtml = settings[0].value
+              .replace(/{{dateFrom}}/g, new Date(dateFrom).toLocaleDateString('cs-CZ'))
+              .replace(/{{dateTo}}/g, new Date(dateTo).toLocaleDateString('cs-CZ'))
+              .replace(/{{firstName}}/g, firstName)
+              .replace(/{{lastName}}/g, lastName)
+              .replace(/\n/g, '<br>');
+          }
+        }
+
         await resend.emails.send({
           from: 'Vila Hedvika <info@vila-hedvika.cz>',
           to: [email],
-          subject: `Nová rezervace: ${firstName} ${lastName}`,
-          html: `<p>Byla vytvořena nová rezervace pro termín <strong>${dateFrom}</strong> - <strong>${dateTo}</strong>.</p>`,
+          subject: `Potvrzení rezervace: Vila Hedvika`,
+          html: emailHtml,
         });
       } catch (e) {
         console.error('Resend Error:', e);

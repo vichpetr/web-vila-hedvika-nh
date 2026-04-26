@@ -13,7 +13,15 @@ Moderní vícejazyčná (CZ/EN) webová prezentace pro ubytování Vila Hedvika 
 
 ## 🛠️ Nastavení a Nasazení
 
-### 1. Google Calendar API (Kritické pro funkčnost)
+### 1. Google SSO & Role Management
+
+Tento projekt používá Google SSO pro přístup do administrace.
+
+1.  V [Google Cloud Console](https://console.cloud.google.com/) vytvořte **OAuth 2.0 Client ID** (Web Application).
+2.  Přidejte Authorized redirect URI: `http://localhost:4321/api/auth/callback/google` (a produkční verzi).
+3.  **Role:** Při prvním přihlášení se uživateli automaticky vytvoří účet s rolí `admin` (lze upravit v `src/pages/api/auth/callback/google.ts`). V budoucnu bude systém rozšířen o moduly pro klienty a správu domácnosti s jemnějším dělením rolí.
+
+### 2. Google Calendar API (Kritické pro funkčnost)
 
 Aby web mohl zobrazovat obsazenost a ukládat rezervace, je nutné nastavit **Service Account**:
 

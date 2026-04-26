@@ -39,6 +39,11 @@ const t = useTranslations(lang);
 						<a href="#about" class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="about">O vile</a>
 						<a href="#gallery" class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="gallery">{t('nav.gallery')}</a>
 						<a href="#booking" class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="booking">{t('nav.booking')}</a>
+            {Astro.locals.user ? (
+              <a href="/admin" class="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors">{t('nav.admin')}</a>
+            ) : (
+              <a href="/api/auth/login/google" class="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors">{t('nav.manageReservations')}</a>
+            )}
 					</div>
 
 <style is:global>
