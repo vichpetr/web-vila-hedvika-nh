@@ -14,6 +14,8 @@ export default defineConfig({
   adapter: cloudflare({
     platformProxy: {
       enabled: true
-    }
+    },
+    // Prevent Astro from generating a wrangler.json that conflicts with root wrangler.toml
+    cloudflareModules: false
   })
 });
