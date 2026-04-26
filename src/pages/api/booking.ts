@@ -7,9 +7,20 @@ export const POST: APIRoute = async ({ request }) => {
     const data = await request.json();
     const { firstName, lastName, email, phone, dateFrom, dateTo } = data;
 
-    // 1. Basic Validation
+    // 1. Basic & Regex Validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^(\+420|\+421)?\s?[1-9][0-9]{2}\s?[0-9]{3}\s?[0-9]{3}$/;
+
     if (!firstName || !lastName || !email || !phone || !dateFrom || !dateTo) {
       return new Response(JSON.stringify({ message: 'Všechna pole jsou povinná.' }), { status: 400 });
+    }
+
+    if (!emailRegex.test(email)) {
+      return new Response(JSON.stringify({ message: 'Neplatný formát emailu.' }), { status: 400 });
+    }
+
+    if (!phoneRegex.test(phone)) {
+      return new Response(JSON.stringify({ message: 'Neplatný formát telefonního čísla (+420/421 xxx xxx xxx).' }), { status: 400 });
     }
 
     const db = env?.DB;
