@@ -30,7 +30,13 @@ export async function GET() {
 
     // 3. Get Google Calendar dates
     let googleOccupied: any[] = [];
-    if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID) {
+    const hasGoogleCreds = 
+      runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && 
+      !runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL.includes('project-id') &&
+      runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && 
+      !runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY.includes('PRIVATE KEY') === false; // Key should contain the tag
+
+    if (hasGoogleCreds && runtime.env.GOOGLE_CALENDAR_ID && !runtime.env.GOOGLE_CALENDAR_ID.includes('your_calendar_id')) {
       try {
         const { getOccupiedDates } = await import('@/lib/calendar');
         googleOccupied = await getOccupiedDates(runtime.env);

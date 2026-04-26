@@ -1,5 +1,7 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 
+let warnedAboutDB = false;
+
 export function getRuntime() {
   try {
     const context = getRequestContext();
@@ -18,8 +20,9 @@ export function getDB() {
   const runtime = getRuntime();
   const db = runtime.env.DB;
   
-  if (!db && process.env.NODE_ENV === 'development') {
-    console.warn("D1 Database binding 'DB' not found. Please ensure you are running with Cloudflare bindings.");
+  if (!db && process.env.NODE_ENV === 'development' && !warnedAboutDB) {
+    console.warn("⚠️ D1 Database binding 'DB' not found. Local data will be mocked or empty. Run via 'npm run dev:pages' for full D1 support.");
+    warnedAboutDB = true;
   }
   
   return db;
