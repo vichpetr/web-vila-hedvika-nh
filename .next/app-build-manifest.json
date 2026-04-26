@@ -21,10 +21,25 @@
       "static/chunks/main-app.js",
       "static/chunks/app/api/availability/route.js"
     ],
-    "/_not-found/page": [
+    "/api/booking/route": [
       "static/chunks/webpack.js",
       "static/chunks/main-app.js",
-      "static/chunks/app/_not-found/page.js"
+      "static/chunks/app/api/booking/route.js"
+    ],
+    "/api/auth/login/google/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/auth/login/google/route.js"
+    ],
+    "/api/auth/callback/google/route": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/api/auth/callback/google/route.js"
+    ],
+    "/page": [
+      "static/chunks/webpack.js",
+      "static/chunks/main-app.js",
+      "static/chunks/app/page.js"
     ]
   }
 }

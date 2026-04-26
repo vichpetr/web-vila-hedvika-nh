@@ -2,6 +2,35 @@
   "version": 3,
   "middleware": {},
   "functions": {
+    "/api/booking/route": {
+      "files": [
+        "server/server-reference-manifest.js",
+        "server/app/api/booking/route_client-reference-manifest.js",
+        "server/middleware-build-manifest.js",
+        "server/middleware-react-loadable-manifest.js",
+        "server/next-font-manifest.js",
+        "server/interception-route-rewrite-manifest.js",
+        "server/edge-runtime-webpack.js",
+        "server/app/api/booking/route.js"
+      ],
+      "name": "app/api/booking/route",
+      "page": "/api/booking/route",
+      "matchers": [
+        {
+          "regexp": "^/api/booking$",
+          "originalSource": "/api/booking"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
+        "__NEXT_PREVIEW_MODE_ID": "ea6acb92335c80a6c920228273ac7702",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "bfb85a00a6a1b6781679ef856fccc0acc71eb9dfafb69b3943b06896e9616b45",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "77144456a6b27d712a10f3da8a030b9e615db4b3653b09b1dd520c3246fb1be5"
+      }
+    },
     "/api/availability/route": {
       "files": [
         "server/server-reference-manifest.js",
