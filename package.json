@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && cp -r dist/client/* dist/ && cp -r dist/server/* dist/ && rm -rf dist/client dist/server",
+    "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types --config wrangler.dev.toml",
