@@ -51,6 +51,10 @@ export const ui = {
     'booking.submit': 'Book Now',
     'booking.success': 'Reservation successfully sent!',
     'booking.error': 'An error occurred during booking.',
+    'booking.validation.firstName': 'First name is required.',
+    'booking.validation.lastName': 'Last name is required.',
+    'booking.validation.email': 'Please enter a valid email address.',
+    'booking.validation.phone': 'Please enter a valid Czech or Slovak phone number.',
     'booking.checkAvailability': 'Check Availability',
     'booking.occupiedRangeError': 'The selected date range contains already occupied days.',
     'booking.totalPrice': 'Total Price',
@@ -59,5 +63,8 @@ export const ui = {
     'admin.price': 'Price',
   },
 } as const;
+;
+
+t;
 ;
 
