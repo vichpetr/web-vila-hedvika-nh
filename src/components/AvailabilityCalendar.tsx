@@ -1,0 +1,214 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useTranslations } from '../i18n/utils';
+import { ChevronLeft, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+interface Props {
+  lang: string;
+  onRangeSelect: (start: string | null, end: string | null) => void;
+}
+
+export default function AvailabilityCalendar({ lang, onRangeSelect }: Props) {
+  const t = useTranslations(lang as any);
+  const [occupiedDates, setOccupiedDates] = useState<any[]>([]);
+  const [season, setSeason] = useState({ start: '04-01', end: '09-30' });
+  const [loading, setLoading] = useState(true);
+  const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [showError, setShowError] = useState(false);
+
+  const i18nMonths = lang === 'cs' 
+    ? ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec']
+    : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  
+  const i18nDays = lang === 'cs'
+    ? ['Po','Út','St','Čt','Pá','So','Ne']
+    : ['Mo','Tu','We','Th','Fr','Sa','Su'];
+
+  useEffect(() => {
+    fetch('/api/availability')
+      .then(res => res.json())
+      .then(data => {
+        setOccupiedDates(data.occupied || []);
+        if (data.season) setSeason(data.season);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  }, []);
+
+  // Sync selection to parent
+  useEffect(() => {
+    onRangeSelect(selection.start, selection.end);
+  }, [selection, onRangeSelect]);
+
+  const isOutOfSeason = (dateStr: string) => {
+    const monthDay = dateStr.split('-').slice(1).join('-');
+    return monthDay < season.start || monthDay > season.end;
+  };
+
+  const getStatus = (dateStr: string) => {
+    const checkDate = new Date(dateStr);
+    const found = occupiedDates.find(range => {
+      const start = new Date(range.start);
+      const end = new Date(range.end);
+      return checkDate >= start && checkDate < end;
+    });
+    return found ? found.status : null;
+  };
+
+  const isSelected = (dateStr: string) => dateStr === selection.start || dateStr === selection.end;
+  const isInRange = (dateStr: string) => {
+    if (!selection.start || !selection.end) return false;
+    const d = new Date(dateStr);
+    return d > new Date(selection.start) && d < new Date(selection.end);
+  };
+
+  const handleDateClick = (date: string, disabled: boolean) => {
+    if (disabled) return;
+
+    if (!selection.start || (selection.start && selection.end)) {
+      setSelection({ start: date, end: null });
+    } else {
+      if (new Date(date) < new Date(selection.start)) {
+        setSelection({ start: date, end: null });
+      } else if (date === selection.start) {
+        setSelection({ start: null, end: null });
+      } else {
+        // Check if any occupied in range
+        const start = new Date(selection.start);
+        const end = new Date(date);
+        let current = new Date(start);
+        let blocked = false;
+        while (current <= end) {
+          if (getStatus(current.toISOString().split('T')[0])) {
+            blocked = true;
+            break;
+          }
+          current.setDate(current.getDate() + 1);
+        }
+
+        if (blocked) {
+          setShowError(true);
+          setSelection({ start: date, end: null });
+        } else {
+          setSelection(prev => ({ ...prev, end: date }));
+        }
+      }
+    }
+  };
+
+  const renderMonth = (year: number, month: number) => {
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstDay = new Date(year, month, 1).getDay();
+    const startingDay = firstDay === 0 ? 6 : firstDay - 1;
+    const monthName = i18nMonths[month];
+
+    const days = [];
+    for (let i = 0; i < startingDay; i++) days.push(null);
+    for (let i = 1; i <= daysInMonth; i++) days.push(i);
+
+    return (
+      <div className="calendar-month">
+        <h4 className="text-center font-semibold mb-3 capitalize text-stone-700 text-sm">{monthName} {year}</h4>
+        <div className="grid grid-cols-7 gap-1 text-center text-xs">
+          {i18nDays.map(d => <div key={d} className="font-medium text-stone-400 py-1">{d}</div>)}
+          {days.map((day, idx) => {
+            if (day === null) return <div key={`empty-${idx}`} className="h-9"></div>;
+            
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const status = getStatus(dateStr);
+            const isPast = new Date(dateStr) < new Date(new Date().setHours(0,0,0,0));
+            const outOfSeason = isOutOfSeason(dateStr);
+            const selected = isSelected(dateStr);
+            const inRange = isInRange(dateStr);
+            const disabled = !!status || isPast || outOfSeason;
+
+            return (
+              <div 
+                key={dateStr}
+                onClick={() => handleDateClick(dateStr, disabled)}
+                className={cn(
+                  "h-9 flex items-center justify-center rounded border text-[11px] font-medium transition-all select-none cursor-pointer",
+                  status === 'paid' || status === 'confirmed' || status === 'reserved' ? "bg-red-50 text-red-400 border-red-100 cursor-not-allowed" :
+                  status === 'pending' ? "bg-amber-50 text-amber-500 border-amber-100 cursor-not-allowed" :
+                  isPast || outOfSeason ? "bg-stone-50 text-stone-200 border-transparent cursor-not-allowed" :
+                  selected ? "bg-stone-800 text-white border-stone-800 scale-105 z-10 shadow-sm" :
+                  inRange ? "bg-stone-200 text-stone-800 border-stone-300" :
+                  "bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200"
+                )}
+                title={status === 'pending' ? t('calendar.pending') : (status ? t('calendar.occupied') : (outOfSeason ? t('calendar.outOfSeason') : ''))}
+              >
+                {day}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const nextMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
+  const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+
+  return (
+    <div className="bg-white p-6 rounded-xl shadow-md border border-stone-100 w-full">
+      <div className="flex justify-between items-center mb-6">
+        <button onClick={prevMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        <h3 className="text-xl font-bold text-stone-800 text-center">{t('booking.checkAvailability')}</h3>
+        <button onClick={nextMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
+          <ChevronRight className="h-6 w-6" />
+        </button>
+      </div>
+      
+      <p className="text-stone-500 text-sm text-center mb-6">{t('booking.calendarHelp')}</p>
+      
+      {loading ? (
+        <div className="flex justify-center items-center h-48">
+          <Loader2 className="animate-spin h-8 w-8 text-stone-800" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {renderMonth(currentDate.getFullYear(), currentDate.getMonth())}
+          {renderMonth(
+            currentDate.getMonth() === 11 ? currentDate.getFullYear() + 1 : currentDate.getFullYear(),
+            (currentDate.getMonth() + 1) % 12
+          )}
+        </div>
+      )}
+
+      {/* Legend */}
+      <div className="mt-6 flex flex-wrap justify-center gap-4 text-xs">
+        <div className="flex items-center"><div className="w-3 h-3 bg-stone-100 border border-stone-200 rounded mr-1"></div><span>{t('calendar.free')}</span></div>
+        <div className="flex items-center"><div className="w-3 h-3 bg-red-100 border border-red-200 rounded mr-1"></div><span>{t('calendar.occupied')}</span></div>
+        <div className="flex items-center"><div className="w-3 h-3 bg-amber-100 border border-amber-200 rounded mr-1"></div><span>{t('calendar.pending')}</span></div>
+        <div className="flex items-center"><div className="w-3 h-3 bg-stone-800 rounded mr-1"></div><span>{t('calendar.selection')}</span></div>
+      </div>
+
+      {/* Error Modal */}
+      {showError && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" onClick={() => setShowError(false)}></div>
+          <div className="bg-white rounded-2xl p-8 max-w-sm w-full relative z-10 shadow-2xl">
+            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+              <AlertCircle className="h-6 w-6 text-red-600" />
+            </div>
+            <h4 className="text-xl font-bold text-stone-900 text-center mb-2">{t('calendar.alert')}</h4>
+            <p className="text-stone-600 text-center mb-8">{t('booking.occupiedRangeError')}</p>
+            <button onClick={() => setShowError(false)} className="w-full bg-stone-800 text-white py-3 rounded-xl font-bold hover:bg-stone-700 transition-colors shadow-lg">
+              {t('calendar.understand')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

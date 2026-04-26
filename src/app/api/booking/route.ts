@@ -1,0 +1,100 @@
+import { getRuntime } from "@/lib/cloudflare";
+import { validateRequest } from "@/lib/auth-next";
+import { generateId } from "lucia";
+
+export const runtime = "edge";
+
+export async function POST(request: Request) {
+  try {
+    const data = await request.json();
+    const { firstName, lastName, email, phone, dateFrom, dateTo } = data as any;
+    const { user } = await validateRequest();
+
+    // 1. Validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^(\+420|\+421)?\s?[1-9][0-9]{2}\s?[0-9]{3}\s?[0-9]{3}$/;
+
+    if (!firstName || !lastName || !email || !phone || !dateFrom || !dateTo) {
+      return Response.json({ message: 'Všechna pole jsou povinná.' }, { status: 400 });
+    }
+    if (!emailRegex.test(email)) return Response.json({ message: 'Neplatný email.' }, { status: 400 });
+    if (!phoneRegex.test(phone)) return Response.json({ message: 'Neplatný telefon.' }, { status: 400 });
+
+    const runtime = getRuntime();
+    const db = runtime.env.DB;
+    let totalPrice = 0;
+    let variableSymbol = '';
+    let googleEventId = '';
+    let userId = user?.id || null;
+
+    if (db) {
+      // Link to user if not logged in but email matches
+      if (!userId) {
+        const existing = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first() as any;
+        if (existing) userId = existing.id;
+      }
+
+      const { results: priceSettings } = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").all();
+      const pricePerNight = parseInt(priceSettings?.[0]?.value || '3500');
+
+      const diffNights = Math.ceil(Math.abs(new Date(dateTo).getTime() - new Date(dateFrom).getTime()) / (1000 * 60 * 60 * 24));
+      totalPrice = diffNights * pricePerNight;
+
+      const now = new Date();
+      variableSymbol = `${now.toISOString().slice(2, 10).replace(/-/g, '')}${Math.floor(1000 + Math.random() * 9000)}`;
+
+      if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID) {
+        try {
+          const { createCalendarEvent } = await import('@/lib/calendar');
+          const calendarResult = await createCalendarEvent(runtime.env, { 
+            firstName, lastName, email, phone, dateFrom, dateTo, status: 'reserved' 
+          });
+          googleEventId = calendarResult.id;
+        } catch (e) {
+          console.error('Calendar Error:', e);
+        }
+      }
+
+      await db.prepare(
+        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(userId, firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, new Date().toISOString()).run();
+    }
+
+    // Email
+    if (runtime.env.RESEND_API_KEY) {
+      try {
+        const { Resend } = await import('resend');
+        const resend = new Resend(runtime.env.RESEND_API_KEY);
+        let emailHtml = `<p>Rezervace: ${dateFrom} - ${dateTo}</p>`;
+        
+        if (db) {
+          const { results: s } = await db.prepare("SELECT value FROM settings WHERE key = 'email_template'").all();
+          if (s?.[0]?.value) {
+            emailHtml = s[0].value
+              .replace(/{{dateFrom}}/g, new Date(dateFrom).toLocaleDateString('cs-CZ'))
+              .replace(/{{dateTo}}/g, new Date(dateTo).toLocaleDateString('cs-CZ'))
+              .replace(/{{firstName}}/g, firstName)
+              .replace(/{{lastName}}/g, lastName)
+              .replace(/{{price}}/g, totalPrice.toString())
+              .replace(/{{variableSymbol}}/g, variableSymbol)
+              .replace(/\n/g, '<br>');
+          }
+        }
+
+        await resend.emails.send({
+          from: 'Vila Hedvika <info@vila-hedvika.cz>',
+          to: [email],
+          subject: `Potvrzení rezervace: Vila Hedvika`,
+          html: emailHtml,
+        });
+      } catch (e) {
+        console.error('Email Error:', e);
+      }
+    }
+
+    return Response.json({ message: 'OK' });
+  } catch (error) {
+    console.error('Booking API Error:', error);
+    return Response.json({ message: 'Server error' }, { status: 500 });
+  }
+}

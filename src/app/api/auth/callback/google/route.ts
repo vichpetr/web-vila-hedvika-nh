@@ -1,0 +1,86 @@
+import { initializeGoogle, initializeLucia } from "@/lib/auth";
+import { OAuth2RequestError, decodeIdToken } from "arctic";
+import { generateId } from "lucia";
+import { cookies } from "next/headers";
+import { getRuntime } from "@/lib/cloudflare";
+
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+	const code = url.searchParams.get("code");
+	const state = url.searchParams.get("state");
+  
+  const cookieStore = await cookies();
+	const storedState = cookieStore.get("google_oauth_state")?.value ?? null;
+	const codeVerifier = cookieStore.get("google_oauth_code_verifier")?.value ?? null;
+
+  const runtime = getRuntime();
+  const db = runtime.env.DB;
+
+	if (!code || !state || !storedState || state !== storedState || !codeVerifier) {
+    console.error("AUTH ERROR: Invalid state or code");
+		return new Response("Invalid state or code", { status: 400 });
+	}
+
+	try {
+		const google = initializeGoogle(runtime.env);
+		const tokensResult = await google.validateAuthorizationCode(code, codeVerifier);
+    
+    // Arctic v3 often nests the actual tokens in a 'data' property
+    const tokens = (tokensResult as any).data || tokensResult;
+
+		const idToken = tokens.idToken || tokens.id_token || (tokensResult as any).idToken;
+		const accessToken = tokens.accessToken || tokens.access_token || (tokensResult as any).accessToken;
+
+		if (!idToken) {
+			throw new Error("No ID token found in Google response");
+		}
+
+		let googleUser: any;
+		try {
+			googleUser = decodeIdToken(idToken);
+		} catch (decodeError) {
+			if (!accessToken) throw new Error("Invalid ID token and no access token available");
+			const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+				headers: { "Authorization": `Bearer ${accessToken}` }
+			});
+			googleUser = await res.json();
+		}
+
+		if (!googleUser || !googleUser.email) {
+			throw new Error("Could not retrieve user email from Google");
+		}
+
+		const lucia = initializeLucia(db);
+		const googleId = googleUser.sub || googleUser.id;
+		const existingUser = await db.prepare("SELECT * FROM users WHERE google_id = ?").bind(googleId).first() as any;
+
+		if (existingUser) {
+			const session = await lucia.createSession(existingUser.id, {});
+			const sessionCookie = lucia.createSessionCookie(session.id);
+			cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
+			return new Response(null, {
+        status: 302,
+        headers: { Location: "/admin" }
+      });
+		}
+
+		const userId = generateId(15);
+		await db.prepare("INSERT INTO users (id, google_id, email, name, role) VALUES (?, ?, ?, ?, ?)")
+			.bind(userId, googleId, googleUser.email, googleUser.name || '', 'user').run();
+
+		const session = await lucia.createSession(userId, {});
+		const sessionCookie = lucia.createSessionCookie(session.id);
+		cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
+
+		return new Response(null, {
+      status: 302,
+      headers: { Location: "/admin" }
+    });
+	} catch (e) {
+		console.error("AUTH ERROR:", e);
+		return new Response(JSON.stringify({ 
+			error: "Auth Error", 
+			detail: e instanceof Error ? e.message : String(e) 
+		}), { status: 500 });
+	}
+}

@@ -1,0 +1,61 @@
+import { getRuntime } from "@/lib/cloudflare";
+
+export const runtime = "edge";
+
+export async function GET() {
+  try {
+    const runtime = getRuntime();
+    const db = runtime.env.DB;
+    let settings: any = {};
+    let dbReservations: any[] = [];
+    
+    if (db) {
+      // 1. Fetch settings
+      const { results } = await db.prepare("SELECT * FROM settings WHERE key IN ('season_start', 'season_end', 'price_per_night')").all();
+      settings = Object.fromEntries(results.map((r: any) => [r.key, r.value]));
+
+      // 2. Fetch reservations from DB (excluding cancelled)
+      const { results: resData } = await db.prepare(
+        "SELECT date_from, date_to, status FROM reservations WHERE status != 'cancelled'"
+      ).all();
+      dbReservations = resData || [];
+    }
+
+    const season = {
+      start: settings['season_start'] || '04-01',
+      end: settings['season_end'] || '09-30'
+    };
+    
+    const pricePerNight = parseInt(settings['price_per_night'] || '3500');
+
+    // 3. Get Google Calendar dates
+    let googleOccupied: any[] = [];
+    if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID) {
+      try {
+        const { getOccupiedDates } = await import('@/lib/calendar');
+        googleOccupied = await getOccupiedDates(runtime.env);
+      } catch (e) {
+        console.error('Google Calendar Error:', e);
+      }
+    }
+
+    const finalOccupied = [
+      ...googleOccupied,
+      ...dbReservations.map(r => ({ start: r.date_from, end: r.date_to, status: r.status }))
+    ];
+    
+    return Response.json({
+      occupied: finalOccupied,
+      season,
+      pricePerNight
+    });
+  } catch (error) {
+    console.error('Critical error in availability API:', error);
+    return Response.json({
+      occupied: [],
+      season: { start: '04-01', end: '09-30' },
+      pricePerNight: 3500,
+      error: 'Failed to fetch availability'
+    });
+  }
+}
