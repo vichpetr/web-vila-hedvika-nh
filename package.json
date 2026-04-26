@@ -12,11 +12,10 @@
     "astro": "astro",
     "generate-types": "wrangler types",
     "db:init:local": "wrangler d1 execute vila-hedvika-db --local --file=./schema.sql",
-    "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql",
-    "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql",
+    "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.toml",
+    "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.toml",
     "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
-    },
-  "dependencies": {
+    },  "dependencies": {
     "@astrojs/cloudflare": "^13.2.1",
     "@lucia-auth/adapter-drizzle": "^1.1.0",
     "@lucia-auth/adapter-sqlite": "^3.0.2",
