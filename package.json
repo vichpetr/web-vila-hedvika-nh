@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && cp -r dist/client/* dist/ && cp -r dist/server/* dist/ && rm -rf dist/client dist/server",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "wrangler types --config wrangler.dev.toml",
@@ -15,7 +15,8 @@
     "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.dev.toml",
     "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.dev.toml",
     "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
-    },  "dependencies": {
+  },
+  "dependencies": {
     "@astrojs/cloudflare": "^13.2.1",
     "@lucia-auth/adapter-drizzle": "^1.1.0",
     "@lucia-auth/adapter-sqlite": "^3.0.2",
