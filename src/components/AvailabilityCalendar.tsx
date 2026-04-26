@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, memo } from 'react';
 import { useTranslations } from '../i18n/utils';
 import { ChevronLeft, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
@@ -15,7 +15,8 @@ interface Props {
   onRangeSelect: (start: string | null, end: string | null) => void;
 }
 
-export default function AvailabilityCalendar({ lang, onRangeSelect }: Props) {
+// Use memo to prevent unnecessary re-renders
+const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
   const t = useTranslations(lang as any);
   const [occupiedDates, setOccupiedDates] = useState<any[]>([]);
   const [season, setSeason] = useState({ start: '04-01', end: '09-30' });
@@ -44,10 +45,44 @@ export default function AvailabilityCalendar({ lang, onRangeSelect }: Props) {
       .catch(() => setLoading(false));
   }, []);
 
-  // Sync selection to parent
-  useEffect(() => {
-    onRangeSelect(selection.start, selection.end);
-  }, [selection, onRangeSelect]);
+  // Use a temporary variable to track selection to avoid excessive calls to onRangeSelect
+  const handleDateClick = (date: string, disabled: boolean) => {
+    if (disabled) return;
+
+    let newSelection;
+    if (!selection.start || (selection.start && selection.end)) {
+      newSelection = { start: date, end: null };
+    } else {
+      if (new Date(date) < new Date(selection.start)) {
+        newSelection = { start: date, end: null };
+      } else if (date === selection.start) {
+        newSelection = { start: null, end: null };
+      } else {
+        // Check if any occupied in range
+        const start = new Date(selection.start);
+        const end = new Date(date);
+        let current = new Date(start);
+        let blocked = false;
+        while (current <= end) {
+          if (getStatus(current.toISOString().split('T')[0])) {
+            blocked = true;
+            break;
+          }
+          current.setDate(current.getDate() + 1);
+        }
+
+        if (blocked) {
+          setShowError(true);
+          newSelection = { start: date, end: null };
+        } else {
+          newSelection = { ...selection, end: date };
+        }
+      }
+    }
+    
+    setSelection(newSelection);
+    onRangeSelect(newSelection.start, newSelection.end);
+  };
 
   const isOutOfSeason = (dateStr: string) => {
     const monthDay = dateStr.split('-').slice(1).join('-');
@@ -69,40 +104,6 @@ export default function AvailabilityCalendar({ lang, onRangeSelect }: Props) {
     if (!selection.start || !selection.end) return false;
     const d = new Date(dateStr);
     return d > new Date(selection.start) && d < new Date(selection.end);
-  };
-
-  const handleDateClick = (date: string, disabled: boolean) => {
-    if (disabled) return;
-
-    if (!selection.start || (selection.start && selection.end)) {
-      setSelection({ start: date, end: null });
-    } else {
-      if (new Date(date) < new Date(selection.start)) {
-        setSelection({ start: date, end: null });
-      } else if (date === selection.start) {
-        setSelection({ start: null, end: null });
-      } else {
-        // Check if any occupied in range
-        const start = new Date(selection.start);
-        const end = new Date(date);
-        let current = new Date(start);
-        let blocked = false;
-        while (current <= end) {
-          if (getStatus(current.toISOString().split('T')[0])) {
-            blocked = true;
-            break;
-          }
-          current.setDate(current.getDate() + 1);
-        }
-
-        if (blocked) {
-          setShowError(true);
-          setSelection({ start: date, end: null });
-        } else {
-          setSelection(prev => ({ ...prev, end: date }));
-        }
-      }
-    }
   };
 
   const renderMonth = (year: number, month: number) => {
@@ -161,12 +162,12 @@ export default function AvailabilityCalendar({ lang, onRangeSelect }: Props) {
   return (
     <div className="bg-white p-6 rounded-xl shadow-md border border-stone-100 w-full">
       <div className="flex justify-between items-center mb-6">
-        <button onClick={prevMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
-          <ChevronLeft className="h-6 w-6" />
+        <button type="button" onClick={prevMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
+          <ChevronLeft className="h-6 w-6 text-stone-600" />
         </button>
         <h3 className="text-xl font-bold text-stone-800 text-center">{t('booking.checkAvailability')}</h3>
-        <button onClick={nextMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
-          <ChevronRight className="h-6 w-6" />
+        <button type="button" onClick={nextMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
+          <ChevronRight className="h-6 w-6 text-stone-600" />
         </button>
       </div>
       
@@ -212,4 +213,8 @@ export default function AvailabilityCalendar({ lang, onRangeSelect }: Props) {
       )}
     </div>
   );
-}
+});
+
+AvailabilityCalendar.displayName = 'AvailabilityCalendar';
+
+export default AvailabilityCalendar;
