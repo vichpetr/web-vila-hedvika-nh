@@ -16,14 +16,10 @@
     "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^13.2.1",
-    "@lucia-auth/adapter-drizzle": "^1.1.0",
     "@lucia-auth/adapter-sqlite": "^3.0.2",
     "@react-email/render": "^2.0.7",
     "@tailwindcss/postcss": "^4.2.4",
-    "@tailwindcss/vite": "^4.2.4",
     "arctic": "^3.7.0",
-    "astro": "^6.1.9",
     "autoprefixer": "^10.5.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
