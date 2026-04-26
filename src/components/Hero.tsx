@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useTranslations } from '../i18n/utils';
+import { useTranslations } from '@/i18n/utils';
 import Link from 'next/link';
 
 export default function Hero({ lang }: { lang: string }) {
@@ -30,7 +30,7 @@ export default function Hero({ lang }: { lang: string }) {
 
       {/* Scroll Down Indicator */}
       <Link href="#about" className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 text-white flex flex-col items-center gap-2 animate-bounce opacity-80 hover:opacity-100 transition-opacity">
-        <span className="text-[10px] uppercase tracking-[0.2em] font-medium">Scrolluj dolů</span>
+        <span className="text-[10px] uppercase tracking-[0.2em] font-medium">{t('hero.scrollDown')}</span>
         <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
         </svg>

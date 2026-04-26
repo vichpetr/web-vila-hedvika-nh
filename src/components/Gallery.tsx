@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { useTranslations } from '../i18n/utils';
+import { useTranslations } from '@/i18n/utils';
 
 export default function Gallery({ lang }: { lang: string }) {
   const t = useTranslations(lang as any);

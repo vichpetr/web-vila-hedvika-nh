@@ -16,6 +16,14 @@ export async function GET(request: Request) {
   const runtime = getRuntime();
   const db = runtime.env.DB;
 
+  if (!db) {
+    console.error("AUTH ERROR: D1 Database binding 'DB' not found.");
+    return new Response(JSON.stringify({ 
+      error: "Configuration Error", 
+      detail: "Database binding not found. Ensure you are running with Cloudflare D1 local/remote bindings."
+    }), { status: 500 });
+  }
+
 	if (!code || !state || !storedState || state !== storedState || !codeVerifier) {
     console.error("AUTH ERROR: Invalid state or code");
 		return new Response("Invalid state or code", { status: 400 });
@@ -49,6 +57,10 @@ export async function GET(request: Request) {
 		if (!googleUser || !googleUser.email) {
 			throw new Error("Could not retrieve user email from Google");
 		}
+
+    if (!db) {
+      throw new Error("Database binding disappeared during callback execution.");
+    }
 
 		const lucia = initializeLucia(db);
 		const googleId = googleUser.sub || googleUser.id;

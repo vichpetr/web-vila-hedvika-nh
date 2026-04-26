@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, memo } from 'react';
-import { useTranslations } from '../i18n/utils';
+import { useTranslations } from '@/i18n/utils';
 import { ChevronLeft, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';

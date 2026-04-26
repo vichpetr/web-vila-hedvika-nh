@@ -2,8 +2,10 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from '@/i18n/utils';
 
-export default function AdminDashboardClient({ initialReservations }: { initialReservations: any[] }) {
+export default function AdminDashboardClient({ initialReservations, lang }: { initialReservations: any[], lang: string }) {
+  const t = useTranslations(lang as any);
   const [reservations, setReservations] = useState(initialReservations);
   const router = useRouter();
 
@@ -18,7 +20,7 @@ export default function AdminDashboardClient({ initialReservations }: { initialR
         router.refresh();
       } else {
         const data = await response.json() as { error?: string };
-        alert(data.error || 'Chyba při aktualizaci stavu.');
+        alert(data.error || t('admin.settings.saveError'));
       }
     } catch (err) {
       alert('Chyba spojení.');
@@ -31,12 +33,12 @@ export default function AdminDashboardClient({ initialReservations }: { initialR
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-stone-50 border-b border-stone-200">
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Datum vytvoření</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Host</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Termín</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Cena & VS</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Stav</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Akce</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.createdAt')}</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.guest')}</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.term')}</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.price')} & VS</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.status')}</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
@@ -63,7 +65,7 @@ export default function AdminDashboardClient({ initialReservations }: { initialR
                     res.status === 'cancelled' ? 'bg-red-100 text-red-700' : 
                     'bg-amber-100 text-amber-700'
                   }`}>
-                    {res.status === 'reserved' ? 'Rezervováno' : res.status}
+                    {res.status === 'reserved' ? t('admin.tabs.reservations') : res.status}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-sm">
@@ -72,9 +74,9 @@ export default function AdminDashboardClient({ initialReservations }: { initialR
                     value={res.status}
                     onChange={(e) => handleStatusChange(res.id, e.target.value)}
                   >
-                    <option value="reserved">Rezervováno</option>
-                    <option value="paid">Zaplaceno</option>
-                    <option value="cancelled">Zrušeno</option>
+                    <option value="reserved">Reserved</option>
+                    <option value="paid">Paid</option>
+                    <option value="cancelled">Cancelled</option>
                   </select>
                 </td>
               </tr>

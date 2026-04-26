@@ -59,7 +59,7 @@ export default function Navbar({ lang, user }: Props) {
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:space-x-8 nav-links">
             <Link href={`/${lang}`} className={navLinkClass('home', `/${lang}`)}>{t('nav.home')}</Link>
-            <Link href={`/${lang}#about`} className={navLinkClass('about', `/${lang}#about`)}>O vile</Link>
+            <Link href={`/${lang}#about`} className={navLinkClass('about', `/${lang}#about`)}>{t('nav.about')}</Link>
             <Link href={`/${lang}#gallery`} className={navLinkClass('gallery', `/${lang}#gallery`)}>{t('nav.gallery')}</Link>
             <Link href={`/${lang}#booking`} className={navLinkClass('booking', `/${lang}#booking`)}>{t('nav.booking')}</Link>
             <Link href={`/${lang}/rules`} className={navLinkClass('rules', `/${lang}/rules`)}>{t('nav.rules')}</Link>

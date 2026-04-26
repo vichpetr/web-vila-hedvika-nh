@@ -1,17 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useTranslations } from '@/i18n/utils';
 
-export default function SettingsClient({ settingsMap }: { settingsMap: Record<string, string> }) {
+export default function SettingsClient({ settingsMap, lang }: { settingsMap: Record<string, string>, lang: string }) {
+  const t = useTranslations(lang as any);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
 
-  const emailTemplate = settingsMap['email_template'] || "Dobrý den,\n\nděkujeme za vaši rezervaci ve Vile Hedvika pro termín {{dateFrom}} - {{dateTo}}.\n\nVaše cena: {{price}} Kč\nVariabilní symbol: {{variableSymbol}}\n\nS pozdravem,\nVila Hedvika";
+  const emailTemplate = settingsMap['email_template'] || "";
   const seasonStart = settingsMap['season_start'] || "04-01";
   const seasonEnd = settingsMap['season_end'] || "09-30";
   const pricePerNight = settingsMap['price_per_night'] || "3500";
-  const houseRulesCs = settingsMap['house_rules_cs'] || "Zde doplňte domovní řád...";
-  const houseRulesEn = settingsMap['house_rules_en'] || "Fill in house rules here...";
+  const houseRulesCs = settingsMap['house_rules_cs'] || "";
+  const houseRulesEn = settingsMap['house_rules_en'] || "";
   const equipmentIncludedCs = settingsMap['equipment_included_cs'] || "";
   const equipmentIncludedEn = settingsMap['equipment_included_en'] || "";
   const equipmentExtraCs = settingsMap['equipment_extra_cs'] || "";
@@ -46,10 +48,10 @@ export default function SettingsClient({ settingsMap }: { settingsMap: Record<st
       });
 
       if (response.ok) {
-        setSaveMessage({ text: 'Nastavení byla úspěšně uložena.', type: 'success' });
+        setSaveMessage({ text: t('admin.settings.saveSuccess'), type: 'success' });
         setTimeout(() => setSaveMessage(null), 3000);
       } else {
-        setSaveMessage({ text: 'Chyba při ukládání.', type: 'error' });
+        setSaveMessage({ text: t('admin.settings.saveError'), type: 'error' });
       }
     } catch (err) {
       alert('Chyba spojení.');
@@ -62,59 +64,69 @@ export default function SettingsClient({ settingsMap }: { settingsMap: Record<st
     <div className="bg-white p-8 rounded-xl shadow-sm border border-stone-200">
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">Základní nastavení</h2>
+          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.general')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">Cena za noc (Kč)</label>
+              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.pricePerNight')}</label>
               <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">Začátek sezóny</label>
+              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonStart')}</label>
               <input type="text" name="season_start" defaultValue={seasonStart} placeholder="04-01" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">Konec sezóny</label>
+              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonEnd')}</label>
               <input type="text" name="season_end" defaultValue={seasonEnd} placeholder="09-30" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
             </div>
             <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">Storno zdarma (dny)</label>
+              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.cancellationDays')}</label>
               <input type="number" name="cancellation_fee_days" defaultValue={cancellationFeeDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
             </div>
           </div>
         </div>
 
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">Vybavení a Služby</h2>
+          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.equipment')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
-              <h3 className="font-medium text-stone-900">V ceně zahrnuto</h3>
-              <textarea name="equipment_included_cs" rows={5} defaultValue={equipmentIncludedCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" placeholder="Česky..." />
-              <textarea name="equipment_included_en" rows={5} defaultValue={equipmentIncludedEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" placeholder="English..." />
+              <h3 className="font-medium text-stone-900">{t('admin.settings.included')}</h3>
+              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langCs')} ({t('admin.settings.langNote')})</label>
+              <textarea name="equipment_included_cs" rows={5} defaultValue={equipmentIncludedCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
+              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langEn')}</label>
+              <textarea name="equipment_included_en" rows={5} defaultValue={equipmentIncludedEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
             </div>
             <div className="space-y-4">
-              <h3 className="font-medium text-stone-900">Za příplatek</h3>
-              <textarea name="equipment_extra_cs" rows={5} defaultValue={equipmentExtraCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" placeholder="Česky..." />
-              <textarea name="equipment_extra_en" rows={5} defaultValue={equipmentExtraEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" placeholder="English..." />
+              <h3 className="font-medium text-stone-900">{t('admin.settings.extra')}</h3>
+              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langCs')}</label>
+              <textarea name="equipment_extra_cs" rows={5} defaultValue={equipmentExtraCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
+              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langEn')}</label>
+              <textarea name="equipment_extra_en" rows={5} defaultValue={equipmentExtraEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
             </div>
           </div>
         </div>
 
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">Ubytovací podmínky</h2>
+          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.rules')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <textarea name="house_rules_cs" rows={8} defaultValue={houseRulesCs} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
-            <textarea name="house_rules_en" rows={8} defaultValue={houseRulesEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langCs')}</label>
+              <textarea name="house_rules_cs" rows={8} defaultValue={houseRulesCs} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langEn')}</label>
+              <textarea name="house_rules_en" rows={8} defaultValue={houseRulesEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
+            </div>
           </div>
         </div>
 
         <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">E-mailová šablona</h2>
+          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.email')}</h2>
           <textarea name="email_template" rows={8} defaultValue={emailTemplate} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-mono text-sm" />
         </div>
         
         <div className="flex items-center gap-4 pt-4">
           <button type="submit" disabled={isSaving} className="bg-stone-800 text-white px-8 py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors shadow-md disabled:opacity-50">
-            {isSaving ? 'Ukládám...' : 'Uložit všechna nastavení'}
+            {isSaving ? 'Ukládám...' : t('admin.settings.save')}
           </button>
           {saveMessage && (
             <div className={`px-4 py-2 rounded-md text-sm font-medium ${saveMessage.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>

@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import AvailabilityCalendar from './AvailabilityCalendar';
 import ReservationForm from './ReservationForm';
-import { useTranslations } from '../i18n/utils';
+import { useTranslations } from '@/i18n/utils';
 
 export default function BookingSection({ lang }: { lang: string }) {
   const t = useTranslations(lang as any);
@@ -22,7 +22,7 @@ export default function BookingSection({ lang }: { lang: string }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-4xl font-bold text-stone-900 mb-4">{t('nav.booking')}</h2>
-          <p className="text-stone-600 max-w-2xl mx-auto">Vyberte si termín v kalendáři a vyplňte krátký formulář. Brzy se vám ozveme.</p>
+          <p className="text-stone-600 max-w-2xl mx-auto">{t('booking.subtitle')}</p>
         </div>
 
         <div className="space-y-12">
