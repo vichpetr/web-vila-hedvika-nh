@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getDB } from "@/lib/cloudflare";
 import Link from "next/link";
 
-export const prerender = false;
+export const dynamic = "force-dynamic";
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
 	const { user } = await validateRequest();

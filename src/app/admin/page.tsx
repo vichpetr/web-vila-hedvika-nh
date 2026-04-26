@@ -5,7 +5,7 @@ import MainLayout from "@/app/[lang]/layout"; // Reusing the locale layout logic
 import Link from "next/link";
 import AdminDashboardClient from "./AdminDashboardClient";
 
-export const prerender = false;
+export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
 	const { user } = await validateRequest();

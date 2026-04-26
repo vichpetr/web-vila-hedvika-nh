@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "npx @cloudflare/next-on-pages",
+    "build": "next build",
+    "pages:build": "npx @cloudflare/next-on-pages",
     "start": "next start",
     "lint": "next lint",
     "generate-types": "wrangler types --config wrangler.d1.jsonc",
@@ -20,6 +21,7 @@
     "@astrojs/cloudflare": "^13.2.1",
     "@lucia-auth/adapter-drizzle": "^1.1.0",
     "@lucia-auth/adapter-sqlite": "^3.0.2",
+    "@react-email/render": "^2.0.7",
     "@tailwindcss/vite": "^4.2.4",
     "arctic": "^3.7.0",
     "astro": "^6.1.9",

@@ -4,7 +4,7 @@ import { getDB } from "@/lib/cloudflare";
 import Link from "next/link";
 import AccountClient from "./AccountClient";
 
-export const prerender = false;
+export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
 	const { user } = await validateRequest();
