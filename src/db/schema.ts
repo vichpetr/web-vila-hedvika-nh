@@ -18,6 +18,7 @@ export const sessions = sqliteTable('sessions', {
 
 export const reservations = sqliteTable('reservations', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: text('user_id').references(() => users.id),
   firstName: text('first_name').notNull(),
   lastName: text('last_name').notNull(),
   email: text('email').notNull(),

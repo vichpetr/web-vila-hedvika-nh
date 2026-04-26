@@ -53,6 +53,7 @@ export const ui = {
     'rules.extra': 'For extra payment',
     'nav.admin': 'Administration',
     'nav.manageReservations': 'Manage reservation',
+    'nav.myReservations': 'My Reservations',
     'hero.title': 'Vila Hedvika',
     'hero.subtitle': '',
     'booking.from': 'From',
