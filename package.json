@@ -10,10 +10,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types --config wrangler.jsonc",
-    "db:init:local": "wrangler d1 execute vila-hedvika-db --local --file=./schema.sql --config wrangler.jsonc",
-    "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.jsonc",
-    "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.jsonc",
+    "generate-types": "wrangler types --config wrangler.d1.jsonc",
+    "db:init:local": "wrangler d1 execute vila-hedvika-db --local --file=./schema.sql --config wrangler.d1.jsonc",
+    "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.d1.jsonc",
+    "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.d1.jsonc",
     "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
   },
   "dependencies": {
