@@ -3,12 +3,18 @@ pages_build_output_dir = "dist"
 compatibility_date = "2026-04-25"
 compatibility_flags = ["nodejs_compat"]
 
+[observability]
+enabled = true
+
 [[d1_databases]]
 binding = "DB"
 database_name = "vila-hedvika-db-prod"
 database_id = "760b7646-ab87-48b3-8fc1-7b48121ea526"
 
 [env.preview]
+[env.preview.observability]
+enabled = true
+
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "vila-hedvika-db-preview"
