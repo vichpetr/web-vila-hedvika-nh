@@ -86,6 +86,7 @@ export async function getOccupiedDates(env: any) {
     return (data.items || []).map((event: any) => ({
       start: event.start?.date || event.start?.dateTime,
       end: event.end?.date || event.end?.dateTime,
+      status: event.summary?.includes('[PENDING]') ? 'pending' : 'confirmed'
     }));
   } catch (error) {
     console.error('Error fetching Google Calendar events:', error);
@@ -99,8 +100,9 @@ export async function createCalendarEvent(env: any, reservation: any) {
     const calendarId = encodeURIComponent(env.GOOGLE_CALENDAR_ID);
     const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events`;
 
+    const statusPrefix = reservation.status === 'reserved' ? '[PENDING] ' : '';
     const event = {
-      summary: `Rezervace: ${reservation.firstName} ${reservation.lastName}`,
+      summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}`,
       description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nVytvořeno přes web Vila Hedvika`,
       start: { date: reservation.dateFrom },
       end: { date: reservation.dateTo },
@@ -119,6 +121,54 @@ export async function createCalendarEvent(env: any, reservation: any) {
     return data;
   } catch (error) {
     console.error('Error creating Google Calendar event:', error);
+    throw error;
+  }
+}
+
+export async function updateCalendarEvent(env: any, eventId: string, reservation: any) {
+  try {
+    const token = await getAccessToken(env, false);
+    const calendarId = encodeURIComponent(env.GOOGLE_CALENDAR_ID);
+    const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${eventId}`;
+
+    const statusPrefix = reservation.status === 'reserved' ? '[PENDING] ' : '';
+    const event = {
+      summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}`,
+      description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nAktualizováno přes web Vila Hedvika`,
+      start: { date: reservation.dateFrom },
+      end: { date: reservation.dateTo },
+    };
+
+    const response = await fetch(url, {
+      method: 'PUT',
+      headers: { 
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(event),
+    });
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error updating Google Calendar event:', error);
+    throw error;
+  }
+}
+
+export async function deleteCalendarEvent(env: any, eventId: string) {
+  try {
+    const token = await getAccessToken(env, false);
+    const calendarId = encodeURIComponent(env.GOOGLE_CALENDAR_ID);
+    const url = `https://www.googleapis.com/calendar/v3/calendars/${calendarId}/events/${eventId}`;
+
+    const response = await fetch(url, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    return response.ok;
+  } catch (error) {
+    console.error('Error deleting Google Calendar event:', error);
     throw error;
   }
 }

@@ -15,6 +15,7 @@ export const POST: APIRoute = async ({ request }) => {
     const db = env?.DB;
     let totalPrice = 0;
     let variableSymbol = '';
+    let googleEventId = '';
 
     if (db) {
       // Fetch price per night
@@ -34,22 +35,25 @@ export const POST: APIRoute = async ({ request }) => {
       const randomPart = Math.floor(1000 + Math.random() * 9000);
       variableSymbol = `${datePart}${randomPart}`;
 
+      // 3. Google Calendar Integration (Create as Pending)
+      if (env?.GOOGLE_SERVICE_ACCOUNT_EMAIL && env?.GOOGLE_SERVICE_ACCOUNT_KEY && env?.GOOGLE_CALENDAR_ID) {
+        try {
+          const { createCalendarEvent } = await import('../../lib/calendar');
+          const calendarResult = await createCalendarEvent(env, { 
+            firstName, lastName, email, phone, dateFrom, dateTo, status: 'reserved' 
+          });
+          googleEventId = calendarResult.id;
+        } catch (e) {
+          console.error('Google Calendar Sync Error:', e);
+        }
+      }
+
       try {
         await db.prepare(
-          'INSERT INTO reservations (first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-        ).bind(firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, new Date().toISOString()).run();
+          'INSERT INTO reservations (first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, new Date().toISOString()).run();
       } catch (e) {
         console.error('D1 Error:', e);
-      }
-    }
-
-    // 3. Google Calendar Integration
-    if (env?.GOOGLE_SERVICE_ACCOUNT_EMAIL && env?.GOOGLE_SERVICE_ACCOUNT_KEY && env?.GOOGLE_CALENDAR_ID) {
-      try {
-        const { createCalendarEvent } = await import('../../lib/calendar');
-        await createCalendarEvent(env, { firstName, lastName, email, phone, dateFrom, dateTo });
-      } catch (e) {
-        console.error('Google Calendar Sync Error:', e);
       }
     }
 

@@ -44,10 +44,9 @@ export const GET: APIRoute = async () => {
     }
 
     // Merge and categorize. 
-    // We'll treat Google dates as 'paid' by default if they overlap with nothing in DB, 
-    // but primarily we trust DB statuses.
+    // Primarily we trust DB statuses, but Google dates are also imported.
     const finalOccupied = [
-      ...googleOccupied.map(g => ({ ...g, status: 'confirmed' })),
+      ...googleOccupied,
       ...dbReservations.map(r => ({ start: r.date_from, end: r.date_to, status: r.status }))
     ];
     

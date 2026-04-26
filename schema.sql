@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS reservations (
   status TEXT NOT NULL DEFAULT 'reserved',
   price REAL,
   variable_symbol TEXT,
+  google_event_id TEXT,
   created_at TEXT NOT NULL
 );
 
