@@ -4,6 +4,8 @@ import { generateId } from "lucia";
 import { cookies } from "next/headers";
 import { getRuntime } from "@/lib/cloudflare";
 
+export const runtime = "edge";
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
 	const code = url.searchParams.get("code");
@@ -13,15 +15,15 @@ export async function GET(request: Request) {
 	const storedState = cookieStore.get("google_oauth_state")?.value ?? null;
 	const codeVerifier = cookieStore.get("google_oauth_code_verifier")?.value ?? null;
 
-  const runtime = getRuntime();
-  const db = runtime.env.DB;
+  const runtimeEnv = getRuntime();
+  const db = runtimeEnv.env.DB;
 
   if (!db) {
     console.error("AUTH ERROR: D1 Database binding 'DB' not found.");
     return new Response(JSON.stringify({ 
       error: "Configuration Error", 
-      detail: "Database binding not found. Ensure you are running with Cloudflare D1 local/remote bindings."
-    }), { status: 500 });
+      detail: "Database binding not found. If you are developing locally, ensure you are accessing the site via Wrangler (usually http://localhost:8788) and NOT via the standard Next.js port 3000."
+    }), { status: 500, headers: { 'Content-Type': 'application/json' } });
   }
 
 	if (!code || !state || !storedState || state !== storedState || !codeVerifier) {
@@ -30,12 +32,10 @@ export async function GET(request: Request) {
 	}
 
 	try {
-		const google = initializeGoogle(runtime.env);
+		const google = initializeGoogle(runtimeEnv.env);
 		const tokensResult = await google.validateAuthorizationCode(code, codeVerifier);
     
-    // Arctic v3 often nests the actual tokens in a 'data' property
     const tokens = (tokensResult as any).data || tokensResult;
-
 		const idToken = tokens.idToken || tokens.id_token || (tokensResult as any).idToken;
 		const accessToken = tokens.accessToken || tokens.access_token || (tokensResult as any).accessToken;
 
@@ -93,6 +93,6 @@ export async function GET(request: Request) {
 		return new Response(JSON.stringify({ 
 			error: "Auth Error", 
 			detail: e instanceof Error ? e.message : String(e) 
-		}), { status: 500 });
+		}), { status: 500, headers: { 'Content-Type': 'application/json' } });
 	}
 }
