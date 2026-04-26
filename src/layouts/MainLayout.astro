@@ -41,7 +41,13 @@ const t = useTranslations(lang);
 						<a href={`/${lang}#booking`} class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent" data-section="booking">{t('nav.booking')}</a>
             <a href={`/${lang}/rules`} class="nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 border-transparent">{t('nav.rules')}</a>
             {Astro.locals.user ? (
-              <a href="/admin" class="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.admin')}</a>
+              <>
+                {Astro.locals.user.role === 'admin' ? (
+                  <a href="/admin" class="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.admin')}</a>
+                ) : (
+                  <a href="/account" class="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.myReservations')}</a>
+                )}
+              </>
             ) : (
               <a href="/api/auth/login/google" class="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</a>
             )}

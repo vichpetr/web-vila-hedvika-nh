@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 // @ts-ignore
 import { env } from 'cloudflare:workers';
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals }) => {
   try {
     const data = await request.json();
     const { firstName, lastName, email, phone, dateFrom, dateTo } = data;
@@ -27,8 +27,17 @@ export const POST: APIRoute = async ({ request }) => {
     let totalPrice = 0;
     let variableSymbol = '';
     let googleEventId = '';
+    let userId = locals.user?.id || null;
 
     if (db) {
+      // 2. Link to user if not logged in but email exists
+      if (!userId) {
+        const existingUser = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first() as any;
+        if (existingUser) {
+          userId = existingUser.id;
+        }
+      }
+
       // Fetch price per night
       const { results: priceSettings } = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").all();
       const pricePerNight = parseInt(priceSettings?.[0]?.value || '3500');
@@ -61,8 +70,8 @@ export const POST: APIRoute = async ({ request }) => {
 
       try {
         await db.prepare(
-          'INSERT INTO reservations (first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-        ).bind(firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, new Date().toISOString()).run();
+          'INSERT INTO reservations (user_id, first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+        ).bind(userId, firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, new Date().toISOString()).run();
       } catch (e) {
         console.error('D1 Error:', e);
       }

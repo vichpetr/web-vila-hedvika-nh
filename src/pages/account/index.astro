@@ -1,0 +1,203 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
+
+export const prerender = false;
+
+const { user } = Astro.locals;
+
+if (!user) {
+	return Astro.redirect("/api/auth/login/google");
+}
+
+const db = env.DB;
+
+// Fetch all settings for cancellation logic
+const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key = 'cancellation_fee_days'").all();
+const cancellationFeeDays = parseInt(allSettings[0]?.value || "14");
+
+// Fetch user's reservations
+const { results: reservations } = await db.prepare(
+  "SELECT * FROM reservations WHERE user_id = ? OR email = ? ORDER BY date_from DESC"
+).bind(user.id, user.email).all();
+
+const statuses: Record<string, string> = {
+  reserved: 'Rezervováno',
+  paid: 'Zaplaceno',
+  cancelled: 'Zrušeno'
+};
+
+const now = new Date();
+---
+
+<MainLayout title="Moje rezervace">
+  <div class="py-12 bg-stone-50 min-h-screen">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-stone-900">Moje rezervace</h1>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-stone-600">Přihlášen jako: <strong>{user.email}</strong></span>
+          <form method="POST" action="/api/auth/logout">
+            <button class="bg-stone-200 hover:bg-stone-300 text-stone-700 px-4 py-2 rounded-md text-sm transition-colors">Odhlásit</button>
+          </form>
+        </div>
+      </div>
+
+      {reservations.length === 0 ? (
+        <div class="bg-white p-12 rounded-2xl border border-stone-200 text-center shadow-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-stone-300 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <p class="text-stone-500">Zatím nemáte žádné rezervace.</p>
+          <a href="/cs#booking" class="mt-4 inline-block text-stone-800 font-bold hover:underline">Vytvořit novou rezervaci</a>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 gap-6">
+          {reservations.map((res: any) => {
+            const startDate = new Date(res.date_from);
+            const daysUntilArrival = Math.ceil((startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+            const canCancelFree = daysUntilArrival >= cancellationFeeDays;
+            const isPast = startDate < now;
+            const isCancelled = res.status === 'cancelled';
+
+            return (
+              <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col md:flex-row">
+                <div class={`w-2 md:w-4 shrink-0 ${
+                  res.status === 'paid' ? 'bg-green-500' : 
+                  res.status === 'cancelled' ? 'bg-red-500' : 
+                  'bg-amber-500'
+                }`}></div>
+                
+                <div class="p-6 grow flex flex-col md:flex-row md:items-center justify-between gap-6">
+                  <div>
+                    <div class="flex items-center gap-3 mb-2">
+                      <span class="text-lg font-bold text-stone-900">
+                        {new Date(res.date_from).toLocaleDateString('cs-CZ')} - {new Date(res.date_to).toLocaleDateString('cs-CZ')}
+                      </span>
+                      <span class={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        res.status === 'paid' ? 'bg-green-100 text-green-700' : 
+                        res.status === 'cancelled' ? 'bg-red-100 text-red-700' : 
+                        'bg-amber-100 text-amber-700'
+                      }`}>
+                        {statuses[res.status] || res.status}
+                      </span>
+                    </div>
+                    <div class="text-sm text-stone-500 flex flex-wrap gap-x-4 gap-y-1">
+                      <span>Cena: <strong>{res.price?.toLocaleString('cs-CZ')} Kč</strong></span>
+                      <span>VS: <strong>{res.variable_symbol}</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-col items-end gap-2">
+                    {!isCancelled && !isPast && (
+                      <button 
+                        class="cancel-btn bg-white border border-red-200 text-red-600 px-6 py-2 rounded-xl text-sm font-bold hover:bg-red-50 transition-all shadow-sm"
+                        data-id={res.id}
+                        data-free={canCancelFree ? 'true' : 'false'}
+                      >
+                        Zrušit rezervaci
+                      </button>
+                    )}
+                    {!isCancelled && !isPast && (
+                      <span class={`text-[10px] font-medium ${canCancelFree ? 'text-green-600' : 'text-amber-600'}`}>
+                        {canCancelFree 
+                          ? `Bezplatné storno možné do ${new Date(startDate.getTime() - cancellationFeeDays * 24 * 60 * 60 * 1000).toLocaleDateString('cs-CZ')}`
+                          : 'Storno bude účtováno se storno poplatkem'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </div>
+
+  <!-- Cancellation Modal -->
+  <div id="cancel-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+    <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-sm" id="modal-backdrop"></div>
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full relative z-10 shadow-2xl transform scale-95 transition-transform duration-300">
+      <h3 class="text-2xl font-bold text-stone-900 mb-4">Opravdu si přejete zrušit rezervaci?</h3>
+      <p id="cancel-modal-text" class="text-stone-600 mb-8 text-sm leading-relaxed"></p>
+      
+      <div class="flex flex-col gap-3">
+        <button id="confirm-cancel" class="w-full bg-red-600 text-white py-3 rounded-xl font-bold hover:bg-red-700 transition-colors shadow-lg">
+          Ano, zrušit rezervaci
+        </button>
+        <button id="close-modal" class="w-full bg-stone-100 text-stone-700 py-3 rounded-xl font-bold hover:bg-stone-200 transition-colors">
+          Zpět
+        </button>
+      </div>
+    </div>
+  </div>
+</MainLayout>
+
+<script>
+  const cancelModal = document.getElementById('cancel-modal') as HTMLDivElement;
+  const modalText = document.getElementById('cancel-modal-text') as HTMLParagraphElement;
+  const confirmBtn = document.getElementById('confirm-cancel') as HTMLButtonElement;
+  const closeModalBtn = document.getElementById('close-modal') as HTMLButtonElement;
+  const backdrop = document.getElementById('modal-backdrop') as HTMLDivElement;
+
+  let activeReservationId: string | null = null;
+
+  document.querySelectorAll('.cancel-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const target = e.currentTarget as HTMLButtonElement;
+      activeReservationId = target.dataset.id || null;
+      const isFree = target.dataset.free === 'true';
+
+      modalText.innerText = isFree 
+        ? 'Vaše rezervace bude zrušena bez storno poplatku.'
+        : 'Pozor: Platnost bezplatného storna již vypršela. Zrušení rezervace může být spojeno s poplatkem dle ubytovacího řádu.';
+
+      showModal();
+    });
+  });
+
+  function showModal() {
+    cancelModal.classList.remove('hidden');
+    setTimeout(() => {
+      cancelModal.classList.add('opacity-100');
+      cancelModal.querySelector('div:last-child')?.classList.remove('scale-95');
+    }, 10);
+  }
+
+  function hideModal() {
+    cancelModal.classList.remove('opacity-100');
+    cancelModal.querySelector('div:last-child')?.classList.add('scale-95');
+    setTimeout(() => cancelModal.classList.add('hidden'), 300);
+  }
+
+  closeModalBtn?.addEventListener('click', hideModal);
+  backdrop?.addEventListener('click', hideModal);
+
+  confirmBtn?.addEventListener('click', async () => {
+    if (!activeReservationId) return;
+
+    confirmBtn.disabled = true;
+    confirmBtn.innerText = 'Ruším...';
+
+    try {
+      const response = await fetch('/api/booking/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: activeReservationId })
+      });
+
+      if (response.ok) {
+        window.location.reload();
+      } else {
+        alert('Chyba při rušení rezervace.');
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = 'Ano, zrušit rezervaci';
+      }
+    } catch (err) {
+      alert('Chyba spojení.');
+      confirmBtn.disabled = false;
+    }
+  });
+</script>
