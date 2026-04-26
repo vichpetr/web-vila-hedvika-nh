@@ -15,6 +15,7 @@ export const ui = {
     'rules.extra': 'Za příplatek',
     'nav.admin': 'Administrace',
     'nav.manageReservations': 'Správa rezervací',
+    'nav.myReservations': 'Moje rezervace',
     'hero.title': 'Vila Hedvika',
     'hero.subtitle': '',
     'booking.from': 'Od',
@@ -43,6 +44,8 @@ export const ui = {
     'calendar.outOfSeason': 'Mimo sezónu',
     'calendar.understand': 'Rozumím',
     'calendar.alert': 'Upozornění',
+    'admin.variableSymbol': 'Variabilní symbol',
+    'admin.price': 'Cena',
   },
   en: {
     'nav.home': 'Home',

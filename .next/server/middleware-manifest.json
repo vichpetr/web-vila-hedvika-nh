@@ -2,99 +2,6 @@
   "version": 3,
   "middleware": {},
   "functions": {
-    "/api/admin/update-settings/route": {
-      "files": [
-        "server/server-reference-manifest.js",
-        "server/app/api/admin/update-settings/route_client-reference-manifest.js",
-        "server/middleware-build-manifest.js",
-        "server/middleware-react-loadable-manifest.js",
-        "server/next-font-manifest.js",
-        "server/interception-route-rewrite-manifest.js",
-        "server/edge-runtime-webpack.js",
-        "server/edge-chunks/996.js",
-        "server/edge-chunks/860.js",
-        "server/app/api/admin/update-settings/route.js"
-      ],
-      "name": "app/api/admin/update-settings/route",
-      "page": "/api/admin/update-settings/route",
-      "matchers": [
-        {
-          "regexp": "^/api/admin/update\\-settings$",
-          "originalSource": "/api/admin/update-settings"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
-        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
-      }
-    },
-    "/api/admin/update-reservation/route": {
-      "files": [
-        "server/server-reference-manifest.js",
-        "server/app/api/admin/update-reservation/route_client-reference-manifest.js",
-        "server/middleware-build-manifest.js",
-        "server/middleware-react-loadable-manifest.js",
-        "server/next-font-manifest.js",
-        "server/interception-route-rewrite-manifest.js",
-        "server/edge-runtime-webpack.js",
-        "server/edge-chunks/996.js",
-        "server/edge-chunks/860.js",
-        "server/app/api/admin/update-reservation/route.js"
-      ],
-      "name": "app/api/admin/update-reservation/route",
-      "page": "/api/admin/update-reservation/route",
-      "matchers": [
-        {
-          "regexp": "^/api/admin/update\\-reservation$",
-          "originalSource": "/api/admin/update-reservation"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
-        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
-      }
-    },
-    "/api/admin/update-user-role/route": {
-      "files": [
-        "server/server-reference-manifest.js",
-        "server/app/api/admin/update-user-role/route_client-reference-manifest.js",
-        "server/middleware-build-manifest.js",
-        "server/middleware-react-loadable-manifest.js",
-        "server/next-font-manifest.js",
-        "server/interception-route-rewrite-manifest.js",
-        "server/edge-runtime-webpack.js",
-        "server/edge-chunks/996.js",
-        "server/edge-chunks/860.js",
-        "server/app/api/admin/update-user-role/route.js"
-      ],
-      "name": "app/api/admin/update-user-role/route",
-      "page": "/api/admin/update-user-role/route",
-      "matchers": [
-        {
-          "regexp": "^/api/admin/update\\-user\\-role$",
-          "originalSource": "/api/admin/update-user-role"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
-        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
-      }
-    },
     "/api/availability/route": {
       "files": [
         "server/server-reference-manifest.js",
@@ -104,7 +11,6 @@
         "server/next-font-manifest.js",
         "server/interception-route-rewrite-manifest.js",
         "server/edge-runtime-webpack.js",
-        "server/edge-chunks/996.js",
         "server/app/api/availability/route.js"
       ],
       "name": "app/api/availability/route",
@@ -118,75 +24,11 @@
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
+        "__NEXT_BUILD_ID": "development",
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
-        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
-      }
-    },
-    "/api/booking/cancel/route": {
-      "files": [
-        "server/server-reference-manifest.js",
-        "server/app/api/booking/cancel/route_client-reference-manifest.js",
-        "server/middleware-build-manifest.js",
-        "server/middleware-react-loadable-manifest.js",
-        "server/next-font-manifest.js",
-        "server/interception-route-rewrite-manifest.js",
-        "server/edge-runtime-webpack.js",
-        "server/edge-chunks/996.js",
-        "server/edge-chunks/860.js",
-        "server/edge-chunks/249.js",
-        "server/app/api/booking/cancel/route.js"
-      ],
-      "name": "app/api/booking/cancel/route",
-      "page": "/api/booking/cancel/route",
-      "matchers": [
-        {
-          "regexp": "^/api/booking/cancel$",
-          "originalSource": "/api/booking/cancel"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
-        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
-      }
-    },
-    "/api/booking/route": {
-      "files": [
-        "server/server-reference-manifest.js",
-        "server/app/api/booking/route_client-reference-manifest.js",
-        "server/middleware-build-manifest.js",
-        "server/middleware-react-loadable-manifest.js",
-        "server/next-font-manifest.js",
-        "server/interception-route-rewrite-manifest.js",
-        "server/edge-runtime-webpack.js",
-        "server/edge-chunks/996.js",
-        "server/edge-chunks/860.js",
-        "server/edge-chunks/249.js",
-        "server/app/api/booking/route.js"
-      ],
-      "name": "app/api/booking/route",
-      "page": "/api/booking/route",
-      "matchers": [
-        {
-          "regexp": "^/api/booking$",
-          "originalSource": "/api/booking"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
-        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
+        "__NEXT_PREVIEW_MODE_ID": "e188e8fbf12d37173d3970fa6698b7c4",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "c4a2b8de2991887db609cc6976b45b24b065d7802e8678e94e4ff68effde1fa3",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "7e2c1bc6fd1ef57ebc702330a42b380731dd0fa0a0d548f2c3777999c180f67c"
       }
     }
   },
