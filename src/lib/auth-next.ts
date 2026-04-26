@@ -29,6 +29,10 @@ export function initializeLucia(d1: D1Database) {
 
 export const validateRequest = cache(async () => {
   const db = getDB();
+  if (!db) {
+    return { user: null, session: null };
+  }
+
   const lucia = initializeLucia(db);
 	const sessionId = (await cookies()).get(lucia.sessionCookieName)?.value ?? null;
 	if (!sessionId) {
@@ -39,7 +43,7 @@ export const validateRequest = cache(async () => {
 	}
 
 	const result = await lucia.validateSession(sessionId);
-	// next.js throws when you attempt to set cookie when rendering page
+	
 	try {
 		if (result.session && result.session.fresh) {
 			const sessionCookie = lucia.createSessionCookie(result.session.id);
@@ -49,6 +53,8 @@ export const validateRequest = cache(async () => {
 			const sessionCookie = lucia.createBlankSessionCookie();
 			(await cookies()).set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
 		}
-	} catch {}
+	} catch (e) {
+    // console.error("Error setting session cookie:", e);
+  }
 	return result;
 });

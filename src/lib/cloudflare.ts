@@ -1,21 +1,26 @@
 import { getRequestContext } from "@cloudflare/next-on-pages";
 
 export function getRuntime() {
-  if (process.env.NODE_ENV === "development") {
-    // In dev, we might not have the request context easily
-    // This depends on how next-on-pages is running
-    try {
-      return getRequestContext();
-    } catch (e) {
-      return {
-        env: process.env as any
-      };
-    }
+  try {
+    const context = getRequestContext();
+    if (context && context.env) return context;
+  } catch (e) {
+    // Not in a Cloudflare context
   }
-  return getRequestContext();
+
+  // Fallback for local development
+  return {
+    env: process.env as any
+  };
 }
 
 export function getDB() {
   const runtime = getRuntime();
-  return runtime.env.DB;
+  const db = runtime.env.DB;
+  
+  if (!db && process.env.NODE_ENV === 'development') {
+    console.warn("D1 Database binding 'DB' not found. Please ensure you are running with Cloudflare bindings.");
+  }
+  
+  return db;
 }

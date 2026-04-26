@@ -1,6 +1,36 @@
 {
   "version": 3,
   "middleware": {},
-  "functions": {},
+  "functions": {
+    "/api/availability/route": {
+      "files": [
+        "server/server-reference-manifest.js",
+        "server/app/api/availability/route_client-reference-manifest.js",
+        "server/middleware-build-manifest.js",
+        "server/middleware-react-loadable-manifest.js",
+        "server/next-font-manifest.js",
+        "server/interception-route-rewrite-manifest.js",
+        "server/edge-runtime-webpack.js",
+        "server/app/api/availability/route.js"
+      ],
+      "name": "app/api/availability/route",
+      "page": "/api/availability/route",
+      "matchers": [
+        {
+          "regexp": "^/api/availability$",
+          "originalSource": "/api/availability"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
+        "__NEXT_PREVIEW_MODE_ID": "1b1dfa442f5471e8ce95fb86de07025b",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "6aafb5241741873561986f70437178774c3eccde63671422ccdbfceae8102ff6",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "8ffa77aa65c8ccdbcff5b7a1ae5cefda47f01ede78ba959d4d5fd06f458456a3"
+      }
+    }
+  },
   "sortedMiddleware": []
 }
