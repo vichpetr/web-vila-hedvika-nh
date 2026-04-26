@@ -79,7 +79,7 @@ const t = useTranslations(lang);
     const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
     const diffNights = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
-    if (diffNights > 0) {
+    if (diffNights > 0 && priceSummary && totalPriceEl && nightsCountEl && pricePerUnitEl) {
       const totalPrice = diffNights * pricePerNight;
       nightsCountEl.innerText = diffNights.toString();
       pricePerUnitEl.innerText = pricePerNight.toString();
@@ -88,11 +88,13 @@ const t = useTranslations(lang);
     }
 
     // Show form with animation
-    container.classList.remove('hidden');
-    setTimeout(() => {
-      container.classList.remove('opacity-0', 'translate-y-4');
-      container.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 10);
+    if (container) {
+      container.classList.remove('hidden');
+      setTimeout(() => {
+        container.classList.remove('opacity-0', 'translate-y-4');
+        container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 10);
+    }
   });
 
   form?.addEventListener('submit', async (e) => {
@@ -121,6 +123,22 @@ const t = useTranslations(lang);
       }
     } catch (error) {
       showMessage('Chyba spojení se serverem.', 'error');
+    }
+  });
+
+  function showMessage(msg: string, type: 'success' | 'error') {
+    if (!messageDiv) return;
+    messageDiv.innerText = msg;
+    messageDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+    
+    if (type === 'success') {
+      messageDiv.classList.add('bg-green-100', 'text-green-800');
+    } else {
+      messageDiv.classList.add('bg-red-100', 'text-red-800');
+    }
+  }
+</script>
+age('Chyba spojení se serverem.', 'error');
     }
   });
 
