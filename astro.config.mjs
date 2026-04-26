@@ -10,12 +10,9 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
-
   adapter: cloudflare({
     platformProxy: {
       enabled: true
-    },
-    mode: 'advanced', // This generates a _worker.js file in the dist directory
-    cloudflareModules: false
+    }
   })
 });
