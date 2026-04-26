@@ -63,8 +63,3 @@ export const ui = {
     'admin.price': 'Price',
   },
 } as const;
-;
-
-t;
-;
-
