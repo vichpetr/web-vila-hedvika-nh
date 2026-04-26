@@ -1,7 +1,11 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
 // @ts-ignore
 import { env } from 'cloudflare:workers';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
 
 const db = env.DB;
 const { results: allSettings } = await db.prepare("SELECT * FROM settings").all();
@@ -9,6 +13,9 @@ const settingsMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.val
 
 const houseRules = settingsMap['house_rules_en'] || "House rules will be added soon.";
 const pricePerNight = settingsMap['price_per_night'] || "3500";
+
+const included = (settingsMap['equipment_included_en'] || "").split('\n').filter((i: string) => i.trim());
+const extra = (settingsMap['equipment_extra_en'] || "").split('\n').filter((i: string) => i.trim());
 ---
 
 <MainLayout title="Rules & Prices">
@@ -20,10 +27,38 @@ const pricePerNight = settingsMap['price_per_night'] || "3500";
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
-        <div class="md:col-span-2 space-y-8">
+        <div class="md:col-span-2 space-y-12">
+          <section>
+            <h2 class="text-2xl font-bold text-stone-800 mb-6">{t('rules.included')}</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {included.map((item: string) => (
+                <li class="flex items-start">
+                  <svg class="h-5 w-5 text-green-500 mr-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                  </svg>
+                  <span class="text-stone-600 text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <h2 class="text-2xl font-bold text-stone-800 mb-6">{t('rules.extra')}</h2>
+            <ul class="space-y-4">
+              {extra.map((item: string) => (
+                <li class="flex items-start">
+                  <svg class="h-5 w-5 text-amber-500 mr-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <span class="text-stone-600 text-sm">{item}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
           <section>
             <h2 class="text-2xl font-bold text-stone-800 mb-6">House Rules</h2>
-            <div class="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap">
+            <div class="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap text-sm">
               {houseRules}
             </div>
           </section>

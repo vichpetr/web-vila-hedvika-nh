@@ -203,7 +203,7 @@ const t = useTranslations(lang);
         selectionStart = null;
       } else {
         if (isAnyOccupiedInRange(selectionStart, date)) {
-          alert('Zvolený termín obsahuje již obsazené dny.');
+          showError();
           selectionStart = date;
           selectionEnd = null;
         } else {
@@ -219,6 +219,37 @@ const t = useTranslations(lang);
 
   function checkIfOccupied(dateStr: string) {
     const checkDate = new Date(dateStr);
+    return occupiedDates.some(range => {
+      const start = new Date(range.start);
+      const end = new Date(range.end);
+      return checkDate >= start && checkDate < end;
+    });
+  }
+
+  function isAnyOccupiedInRange(startStr: string, endStr: string) {
+    const start = new Date(startStr);
+    const end = new Date(endStr);
+    let current = new Date(start);
+    while (current <= end) {
+      if (checkIfOccupied(current.toISOString().split('T')[0])) return true;
+      current.setDate(current.getDate() + 1);
+    }
+    return false;
+  }
+
+  function isDateSelected(date: string) {
+    return date === selectionStart || date === selectionEnd;
+  }
+
+  function isDateInRange(date: string) {
+    if (!selectionStart || !selectionEnd) return false;
+    const d = new Date(date);
+    return d > new Date(selectionStart) && d < new Date(selectionEnd);
+  }
+
+  initCalendar();
+</script>
+r);
     return occupiedDates.some(range => {
       const start = new Date(range.start);
       const end = new Date(range.end);

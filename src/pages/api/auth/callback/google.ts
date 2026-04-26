@@ -88,8 +88,7 @@ export const GET: APIRoute = async (context) => {
 		console.log("Creating new user for:", googleUser.email);
 		const userId = generateId(15);
 		await db.prepare("INSERT INTO users (id, google_id, email, name, role) VALUES (?, ?, ?, ?, ?)")
-			.bind(userId, googleId, googleUser.email, googleUser.name || '', 'admin').run();
-
+		.bind(userId, googleId, googleUser.email, googleUser.name || '', 'user').run();
 		const session = await lucia.createSession(userId, {});
 		const sessionCookie = lucia.createSessionCookie(session.id);
 

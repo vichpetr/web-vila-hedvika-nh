@@ -1,0 +1,121 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
+
+const { user } = Astro.locals;
+
+if (!user || user.role !== 'admin') {
+	return Astro.redirect("/api/auth/login/google");
+}
+
+const db = env.DB;
+const { results: users } = await db.prepare(
+  "SELECT * FROM users ORDER BY email ASC"
+).all();
+---
+
+<MainLayout title="Správa uživatelů">
+  <div class="py-12 bg-stone-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-stone-900">Administrace</h1>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-stone-600">Přihlášen jako: <strong>{user.email}</strong></span>
+          <form method="POST" action="/api/auth/logout">
+            <button class="bg-stone-200 hover:bg-stone-300 text-stone-700 px-4 py-2 rounded-md text-sm transition-colors">Odhlásit</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex space-x-1 bg-stone-200/50 p-1 rounded-xl mb-8 w-fit overflow-x-auto">
+        <a href="/admin" class="text-stone-600 hover:text-stone-900 px-6 py-2 rounded-lg text-sm font-medium transition-all">
+          Rezervace
+        </a>
+        <a href="/admin/settings" class="text-stone-600 hover:text-stone-900 px-6 py-2 rounded-lg text-sm font-medium transition-all">
+          Nastavení systému
+        </a>
+        <a href="/admin/users" class="bg-white text-stone-900 px-6 py-2 rounded-lg text-sm font-bold shadow-sm">
+          Uživatelé
+        </a>
+        <a href="/admin/reports" class="text-stone-600 hover:text-stone-900 px-6 py-2 rounded-lg text-sm font-medium transition-all">
+          Reporty
+        </a>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-stone-50 border-b border-stone-200">
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Uživatel</th>
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Email</th>
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Role</th>
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Akce</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              {users.map((u: any) => (
+                <tr class="hover:bg-stone-50/50 transition-colors">
+                  <td class="px-6 py-4">
+                    <div class="text-sm font-semibold text-stone-900">{u.name || 'Nepojmenovaný'}</div>
+                    <div class="text-[10px] text-stone-400 font-mono">{u.id}</div>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-stone-600">
+                    {u.email}
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
+                      u.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-stone-100 text-stone-600'
+                    }`}>
+                      {u.role}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-sm">
+                    {u.id !== user.id && (
+                      <select 
+                        class="role-select bg-stone-50 border border-stone-200 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-stone-500 outline-none"
+                        data-userid={u.id}
+                      >
+                        <option value="user" selected={u.role === 'user'}>Uživatel</option>
+                        <option value="admin" selected={u.role === 'admin'}>Administrátor</option>
+                      </select>
+                    )}
+                    {u.id === user.id && <span class="text-[10px] text-stone-400 italic">Váš účet</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</MainLayout>
+
+<script>
+  document.querySelectorAll('.role-select').forEach(select => {
+    select.addEventListener('change', async (e) => {
+      const target = e.target as HTMLSelectElement;
+      const userId = target.dataset.userid;
+      const role = target.value;
+
+      try {
+        const response = await fetch('/api/admin/update-user-role', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, role })
+        });
+        if (response.ok) {
+          window.location.reload();
+        } else {
+          const data = await response.json();
+          alert(data.error || 'Chyba při aktualizaci role.');
+        }
+      } catch (err) {
+        alert('Chyba spojení.');
+      }
+    });
+  });
+</script>

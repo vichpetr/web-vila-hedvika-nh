@@ -1,0 +1,160 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+// @ts-ignore
+import { env } from 'cloudflare:workers';
+
+const { user } = Astro.locals;
+
+if (!user || user.role !== 'admin') {
+	return Astro.redirect("/api/auth/login/google");
+}
+
+const db = env.DB;
+
+// Get current season settings
+const { results: seasonSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('season_start', 'season_end')").all();
+const settingsMap = Object.fromEntries(seasonSettings.map((s: any) => [s.key, s.value]));
+
+const seasonStart = settingsMap['season_start'] || "04-01";
+const seasonEnd = settingsMap['season_end'] || "09-30";
+const currentYear = new Date().getFullYear();
+
+// Build dates for SQL query
+const seasonStartDate = `${currentYear}-${seasonStart}`;
+const seasonEndDate = `${currentYear}-${seasonEnd}`;
+
+// Fetch all reservations for the current season
+const { results: reservations } = await db.prepare(
+  "SELECT * FROM reservations WHERE date_from >= ? AND date_from <= ? AND status != 'cancelled'"
+).bind(seasonStartDate, seasonEndDate).all();
+
+// Calculations
+let totalNights = 0;
+let totalRevenue = 0;
+let confirmedBookings = 0;
+let futureBookingsCount = 0;
+const now = new Date().toISOString().split('T')[0];
+
+reservations.forEach((res: any) => {
+  const start = new Date(res.date_from);
+  const end = new Date(res.date_to);
+  const nights = Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  
+  totalNights += nights;
+  totalRevenue += (res.price || 0);
+  confirmedBookings++;
+  
+  if (res.date_from >= now) {
+    futureBookingsCount++;
+  }
+});
+
+// Monthly breakdown
+const months = ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec'];
+const monthlyStats = Array(12).fill(0).map(() => ({ nights: 0, revenue: 0 }));
+
+reservations.forEach((res: any) => {
+  const month = new Date(res.date_from).getMonth();
+  const start = new Date(res.date_from);
+  const end = new Date(res.date_to);
+  const nights = Math.ceil(Math.abs(end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+  
+  monthlyStats[month].nights += nights;
+  monthlyStats[month].revenue += (res.price || 0);
+});
+---
+
+<MainLayout title="Reporty a statistiky">
+  <div class="py-12 bg-stone-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-stone-900">Administrace</h1>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-stone-600">Přihlášen jako: <strong>{user.email}</strong></span>
+          <form method="POST" action="/api/auth/logout">
+            <button class="bg-stone-200 hover:bg-stone-300 text-stone-700 px-4 py-2 rounded-md text-sm transition-colors">Odhlásit</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="flex space-x-1 bg-stone-200/50 p-1 rounded-xl mb-8 w-fit overflow-x-auto">
+        <a href="/admin" class="text-stone-600 hover:text-stone-900 px-6 py-2 rounded-lg text-sm font-medium transition-all">
+          Rezervace
+        </a>
+        <a href="/admin/settings" class="text-stone-600 hover:text-stone-900 px-6 py-2 rounded-lg text-sm font-medium transition-all">
+          Nastavení systému
+        </a>
+        <a href="/admin/users" class="text-stone-600 hover:text-stone-900 px-6 py-2 rounded-lg text-sm font-medium transition-all">
+          Uživatelé
+        </a>
+        <a href="/admin/reports" class="bg-white text-stone-900 px-6 py-2 rounded-lg text-sm font-bold shadow-sm">
+          Reporty
+        </a>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-sm text-stone-500 mb-1">Celkem nocí (sezóna)</p>
+          <p class="text-3xl font-bold text-stone-900">{totalNights}</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-sm text-stone-500 mb-1">Příjmy (sezóna)</p>
+          <p class="text-3xl font-bold text-stone-900">{totalRevenue.toLocaleString('cs-CZ')} Kč</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-sm text-stone-500 mb-1">Počet rezervací</p>
+          <p class="text-3xl font-bold text-stone-900">{confirmedBookings}</p>
+        </div>
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm">
+          <p class="text-sm text-stone-500 mb-1">Budoucí rezervace</p>
+          <p class="text-3xl font-bold text-stone-800">{futureBookingsCount}</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+        <div class="p-6 border-b border-stone-100">
+          <h2 class="text-xl font-bold text-stone-900">Měsíční přehled sezóny {currentYear}</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-stone-50">
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Měsíc</th>
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Počet nocí</th>
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Tržba</th>
+                <th class="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Obsazenost</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100">
+              {monthlyStats.map((stat, idx) => {
+                // Only show months within season or with data
+                if (stat.nights === 0 && (idx + 1 < parseInt(seasonStart.split('-')[0]) || idx + 1 > parseInt(seasonEnd.split('-')[0]))) return null;
+                
+                const daysInMonth = new Date(currentYear, idx + 1, 0).getDate();
+                const occupancy = Math.round((stat.nights / daysInMonth) * 100);
+                
+                return (
+                  <tr class="hover:bg-stone-50/50 transition-colors">
+                    <td class="px-6 py-4 font-medium text-stone-900">{months[idx]}</td>
+                    <td class="px-6 py-4 text-stone-600">{stat.nights}</td>
+                    <td class="px-6 py-4 text-stone-600 font-semibold">{stat.revenue.toLocaleString('cs-CZ')} Kč</td>
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-2">
+                        <div class="w-24 h-2 bg-stone-100 rounded-full overflow-hidden">
+                          <div class="h-full bg-stone-800" style={`width: ${Math.min(occupancy, 100)}%`}></div>
+                        </div>
+                        <span class="text-xs text-stone-500">{occupancy}%</span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</MainLayout>
