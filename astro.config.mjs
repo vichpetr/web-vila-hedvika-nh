@@ -15,7 +15,7 @@ export default defineConfig({
     platformProxy: {
       enabled: true
     },
-    // Prevent Astro from generating a wrangler.json that conflicts with root wrangler.toml
+    mode: 'directory', // This tells Astro to generate a _worker.js in the output directory
     cloudflareModules: false
   })
 });
