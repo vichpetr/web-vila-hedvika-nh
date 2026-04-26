@@ -13,6 +13,7 @@ export default defineConfig({
   adapter: cloudflare({
     platformProxy: {
       enabled: true
-    }
+    },
+    mode: 'advanced' // Explicitly set advanced mode to generate _worker.js in the root
   })
 });
