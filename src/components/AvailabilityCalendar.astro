@@ -155,6 +155,10 @@ const t = useTranslations(lang);
     }
   }
 
+  window.addEventListener('reservation-completed', () => {
+    initCalendar();
+  });
+
   function renderCalendars() {
     const container = document.getElementById('calendar-container');
     const prevBtn = document.getElementById('prev-month') as HTMLButtonElement;

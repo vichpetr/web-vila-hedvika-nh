@@ -15,6 +15,17 @@ const t = useTranslations(lang);
     <input type="hidden" id="dateFrom" name="dateFrom" />
     <input type="hidden" id="dateTo" name="dateTo" />
 
+    <div id="price-summary" class="bg-stone-50 p-4 rounded-lg border border-stone-200 mb-6 hidden">
+      <div class="flex justify-between items-center">
+        <span class="text-stone-600">{t('booking.totalPrice')}</span>
+        <div class="text-right">
+          <span id="calculated-total-price" class="text-2xl font-bold text-stone-900"></span>
+          <span class="text-stone-900 font-bold ml-1">Kč</span>
+          <div class="text-[10px] text-stone-500"><span id="nights-count"></span> nocí × <span id="price-per-unit"></span> Kč</div>
+        </div>
+      </div>
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
         <label for="firstName" class="block text-sm font-medium text-stone-700 mb-1">{t('booking.firstName')} *</label>
@@ -66,12 +77,12 @@ const t = useTranslations(lang);
   window.addEventListener('date-range-selected', (e: any) => {
     const { start, end } = e.detail;
     
-    inputFrom.value = start;
-    inputTo.value = end;
+    if (inputFrom) inputFrom.value = start;
+    if (inputTo) inputTo.value = end;
     
     const formattedStart = new Date(start).toLocaleDateString('cs-CZ');
     const formattedEnd = new Date(end).toLocaleDateString('cs-CZ');
-    badge.innerText = `${formattedStart} - ${formattedEnd}`;
+    if (badge) badge.innerText = `${formattedStart} - ${formattedEnd}`;
 
     // Calculate nights and price
     const startDate = new Date(start);
@@ -113,9 +124,15 @@ const t = useTranslations(lang);
 
       if (response.ok) {
         showMessage('Rezervace byla úspěšně odeslána! Ozveme se vám brzy.', 'success');
+        
+        // Dispatch event to refresh calendar
+        window.dispatchEvent(new CustomEvent('reservation-completed'));
+
         setTimeout(() => {
-          container.classList.add('opacity-0', 'translate-y-4');
-          setTimeout(() => container.classList.add('hidden'), 500);
+          if (container) {
+            container.classList.add('opacity-0', 'translate-y-4');
+            setTimeout(() => container.classList.add('hidden'), 500);
+          }
           form.reset();
         }, 3000);
       } else {
@@ -123,22 +140,6 @@ const t = useTranslations(lang);
       }
     } catch (error) {
       showMessage('Chyba spojení se serverem.', 'error');
-    }
-  });
-
-  function showMessage(msg: string, type: 'success' | 'error') {
-    if (!messageDiv) return;
-    messageDiv.innerText = msg;
-    messageDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
-    
-    if (type === 'success') {
-      messageDiv.classList.add('bg-green-100', 'text-green-800');
-    } else {
-      messageDiv.classList.add('bg-red-100', 'text-red-800');
-    }
-  }
-</script>
-age('Chyba spojení se serverem.', 'error');
     }
   });
 
