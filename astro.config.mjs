@@ -15,7 +15,7 @@ export default defineConfig({
     platformProxy: {
       enabled: true
     },
-    mode: 'directory', // This tells Astro to generate a _worker.js in the output directory
+    mode: 'advanced', // This generates a _worker.js file in the dist directory
     cloudflareModules: false
   })
 });
