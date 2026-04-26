@@ -1,6 +1,8 @@
 {
 	"compatibility_date": "2026-04-25",
-	"compatibility_flags": ["nodejs_compat"],
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
 	"name": "vila-hedvika-nh",
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"pages_build_output_dir": "dist",
@@ -13,9 +15,14 @@
 	},
 	"d1_databases": [
 		{
-			"binding": "DB",
-			"database_name": "vila-hedvika-db",
-			"database_id": "760b7646-ab87-48b3-8fc1-7b48121ea526"
+			"binding": "vila_hedvika_db_preview",
+			"database_name": "vila-hedvika-db-preview",
+			"database_id": "055802ec-d3d6-4b4c-a874-510a32564852"
+		},
+		{
+			"binding": "vila_hedvika_db_prod",
+			"database_name": "vila-hedvika-db-prod",
+			"database_id": "eaa442f5-a4a1-4e7b-891a-b5cfa2d939d3"
 		}
 	]
 }
