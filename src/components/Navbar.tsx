@@ -51,13 +51,13 @@ export default function Navbar({ lang, user }: Props) {
   };
 
   return (
-    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-stone-200 border-b">
-      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16 items-center">
-          <div class="flex-shrink-0 flex items-center">
-            <Link href={`/${lang}`} class="text-xl font-bold text-stone-800 tracking-tight">VILA HEDVIKA</Link>
+    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-stone-200 border-b">
+      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16 items-center">
+          <div className="flex-shrink-0 flex items-center">
+            <Link href={`/${lang}`} className="text-xl font-bold text-stone-800 tracking-tight">VILA HEDVIKA</Link>
           </div>
-          <div class="hidden sm:ml-6 sm:flex sm:space-x-8 nav-links">
+          <div className="hidden sm:ml-6 sm:flex sm:space-x-8 nav-links">
             <Link href={`/${lang}`} className={navLinkClass('home', `/${lang}`)}>{t('nav.home')}</Link>
             <Link href={`/${lang}#about`} className={navLinkClass('about', `/${lang}#about`)}>O vile</Link>
             <Link href={`/${lang}#gallery`} className={navLinkClass('gallery', `/${lang}#gallery`)}>{t('nav.gallery')}</Link>
@@ -76,9 +76,9 @@ export default function Navbar({ lang, user }: Props) {
               <Link href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</Link>
             )}
           </div>
-          <div class="flex items-center space-x-2">
+          <div className="flex items-center space-x-2">
             <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-xs ${lang === 'cs' ? 'font-bold' : ''}`}>CZ</Link>
-            <span class="text-stone-300">|</span>
+            <span className="text-stone-300">|</span>
             <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-xs ${lang === 'en' ? 'font-bold' : ''}`}>EN</Link>
           </div>
         </div>

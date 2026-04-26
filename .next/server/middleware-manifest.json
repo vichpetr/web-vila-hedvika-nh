@@ -2,37 +2,6 @@
   "version": 3,
   "middleware": {},
   "functions": {
-    "/api/admin/update-reservation/route": {
-      "files": [
-        "server/server-reference-manifest.js",
-        "server/app/api/admin/update-reservation/route_client-reference-manifest.js",
-        "server/middleware-build-manifest.js",
-        "server/middleware-react-loadable-manifest.js",
-        "server/next-font-manifest.js",
-        "server/interception-route-rewrite-manifest.js",
-        "server/edge-runtime-webpack.js",
-        "server/edge-chunks/996.js",
-        "server/edge-chunks/860.js",
-        "server/app/api/admin/update-reservation/route.js"
-      ],
-      "name": "app/api/admin/update-reservation/route",
-      "page": "/api/admin/update-reservation/route",
-      "matchers": [
-        {
-          "regexp": "^/api/admin/update\\-reservation$",
-          "originalSource": "/api/admin/update-reservation"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "Xif7gaO5w6vTzu4Z8jL00",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
-        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
-        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
-        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
-      }
-    },
     "/api/admin/update-settings/route": {
       "files": [
         "server/server-reference-manifest.js",
@@ -57,7 +26,38 @@
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "Xif7gaO5w6vTzu4Z8jL00",
+        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
+        "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
+        "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
+        "__NEXT_PREVIEW_MODE_ENCRYPTION_KEY": "9736e6bd6c1bcb8b3c01727f184fc9f14a659772b489cee58574687b63003623"
+      }
+    },
+    "/api/admin/update-reservation/route": {
+      "files": [
+        "server/server-reference-manifest.js",
+        "server/app/api/admin/update-reservation/route_client-reference-manifest.js",
+        "server/middleware-build-manifest.js",
+        "server/middleware-react-loadable-manifest.js",
+        "server/next-font-manifest.js",
+        "server/interception-route-rewrite-manifest.js",
+        "server/edge-runtime-webpack.js",
+        "server/edge-chunks/996.js",
+        "server/edge-chunks/860.js",
+        "server/app/api/admin/update-reservation/route.js"
+      ],
+      "name": "app/api/admin/update-reservation/route",
+      "page": "/api/admin/update-reservation/route",
+      "matchers": [
+        {
+          "regexp": "^/api/admin/update\\-reservation$",
+          "originalSource": "/api/admin/update-reservation"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
         "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
         "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
@@ -88,7 +88,7 @@
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "Xif7gaO5w6vTzu4Z8jL00",
+        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
         "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
         "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
@@ -118,7 +118,7 @@
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "Xif7gaO5w6vTzu4Z8jL00",
+        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
         "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
         "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
@@ -150,7 +150,7 @@
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "Xif7gaO5w6vTzu4Z8jL00",
+        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
         "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
         "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
@@ -182,7 +182,7 @@
       "wasm": [],
       "assets": [],
       "env": {
-        "__NEXT_BUILD_ID": "Xif7gaO5w6vTzu4Z8jL00",
+        "__NEXT_BUILD_ID": "k1NJVy2lSjtwENPDzRVfX",
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MESLsEnJjb6Sx2ErcXjbZ00pGssJ/6os3yK82tyPaLI=",
         "__NEXT_PREVIEW_MODE_ID": "120d64f653fdb1695707ad4a9e30ba4a",
         "__NEXT_PREVIEW_MODE_SIGNING_KEY": "93b4cc32ed4edc57a80eb57a5f4d8c0e655b57127f92f543758f1b157e825efd",
