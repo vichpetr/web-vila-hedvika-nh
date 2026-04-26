@@ -37,10 +37,8 @@ export const GET: APIRoute = async () => {
         console.error('Google Calendar Error:', e);
       }
     } else {
-      // Mock data for development if no Google credentials
-      googleOccupied = [
-        { start: '2026-05-01', end: '2026-05-05' }
-      ];
+      // No Google credentials, return empty list for calendar
+      googleOccupied = [];
     }
 
     // Merge and categorize. 
