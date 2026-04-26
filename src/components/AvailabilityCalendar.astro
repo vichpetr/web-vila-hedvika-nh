@@ -28,6 +28,23 @@ const t = useTranslations(lang);
     </div>
   </div>
 
+  <!-- Custom Error Modal -->
+  <div id="error-modal" class="fixed inset-0 z-[100] flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+    <div class="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" id="modal-backdrop"></div>
+    <div class="bg-white rounded-2xl p-8 max-w-sm w-full relative z-10 shadow-2xl transform scale-95 transition-transform duration-300" id="modal-content">
+      <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-6 mx-auto">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h4 class="text-xl font-bold text-stone-900 text-center mb-2">Upozornění</h4>
+      <p class="text-stone-600 text-center mb-8" id="error-modal-message">{t('booking.occupiedRangeError')}</p>
+      <button id="close-modal" class="w-full bg-stone-800 text-white py-3 rounded-xl font-bold hover:bg-stone-700 transition-colors shadow-lg">
+        Rozumím
+      </button>
+    </div>
+  </div>
+
   <div class="mt-6 flex flex-wrap justify-center gap-4 text-xs">
     <div class="flex items-center">
       <div class="w-3 h-3 bg-stone-100 border border-stone-200 rounded mr-1"></div>
@@ -56,6 +73,32 @@ const t = useTranslations(lang);
 
   const minDate = new Date();
   const maxDate = new Date(new Date().getFullYear() + 2, 11, 31);
+
+  const errorModal = document.getElementById('error-modal') as HTMLDivElement;
+  const closeModalBtn = document.getElementById('close-modal') as HTMLButtonElement;
+  const modalBackdrop = document.getElementById('modal-backdrop') as HTMLDivElement;
+  const modalContent = document.getElementById('modal-content') as HTMLDivElement;
+
+  function showError() {
+    if (!errorModal || !modalContent) return;
+    errorModal.classList.remove('hidden');
+    setTimeout(() => {
+      errorModal.classList.remove('opacity-0');
+      modalContent.classList.remove('scale-95');
+    }, 10);
+  }
+
+  function hideError() {
+    if (!errorModal || !modalContent) return;
+    errorModal.classList.add('opacity-0');
+    modalContent.classList.add('scale-95');
+    setTimeout(() => {
+      errorModal.classList.add('hidden');
+    }, 300);
+  }
+
+  closeModalBtn?.addEventListener('click', hideError);
+  modalBackdrop?.addEventListener('click', hideError);
 
   async function initCalendar() {
     const container = document.getElementById('calendar-container');
@@ -219,37 +262,6 @@ const t = useTranslations(lang);
 
   function checkIfOccupied(dateStr: string) {
     const checkDate = new Date(dateStr);
-    return occupiedDates.some(range => {
-      const start = new Date(range.start);
-      const end = new Date(range.end);
-      return checkDate >= start && checkDate < end;
-    });
-  }
-
-  function isAnyOccupiedInRange(startStr: string, endStr: string) {
-    const start = new Date(startStr);
-    const end = new Date(endStr);
-    let current = new Date(start);
-    while (current <= end) {
-      if (checkIfOccupied(current.toISOString().split('T')[0])) return true;
-      current.setDate(current.getDate() + 1);
-    }
-    return false;
-  }
-
-  function isDateSelected(date: string) {
-    return date === selectionStart || date === selectionEnd;
-  }
-
-  function isDateInRange(date: string) {
-    if (!selectionStart || !selectionEnd) return false;
-    const d = new Date(date);
-    return d > new Date(selectionStart) && d < new Date(selectionEnd);
-  }
-
-  initCalendar();
-</script>
-r);
     return occupiedDates.some(range => {
       const start = new Date(range.start);
       const end = new Date(range.end);
