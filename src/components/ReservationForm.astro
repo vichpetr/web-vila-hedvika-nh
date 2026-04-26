@@ -21,7 +21,7 @@ const t = useTranslations(lang);
         <div class="text-right">
           <span id="calculated-total-price" class="text-2xl font-bold text-stone-900"></span>
           <span class="text-stone-900 font-bold ml-1">Kč</span>
-          <div class="text-[10px] text-stone-500"><span id="nights-count"></span> nocí × <span id="price-per-unit"></span> Kč</div>
+          <div class="text-[10px] text-stone-500"><span id="nights-count"></span> <span id="nights-label">nocí</span> × <span id="price-per-unit"></span> Kč</div>
         </div>
       </div>
     </div>
@@ -52,10 +52,10 @@ const t = useTranslations(lang);
     </div>
     
     <button type="submit" class="w-full bg-stone-800 text-white py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors shadow-md mt-4">
-      Potvrdit rezervaci
+      {t('booking.submit')}
     </button>
     
-    <div id="form-message" class="hidden p-4 rounded-md text-sm mt-4 text-center"></div>
+    <div id="form-message" class="hidden p-4 rounded-md text-sm mt-4 text-center" data-success-msg={t('booking.confirmed')}></div>
   </form>
 </div>
 
@@ -70,6 +70,9 @@ const t = useTranslations(lang);
   const totalPriceEl = document.getElementById('calculated-total-price') as HTMLSpanElement;
   const nightsCountEl = document.getElementById('nights-count') as HTMLSpanElement;
   const pricePerUnitEl = document.getElementById('price-per-unit') as HTMLSpanElement;
+  const nightsLabel = document.getElementById('nights-label') as HTMLSpanElement;
+
+  const currentLang = document.documentElement.lang || 'cs';
 
   let pricePerNight = 3500;
 
@@ -84,8 +87,8 @@ const t = useTranslations(lang);
     if (inputFrom) inputFrom.value = start;
     if (inputTo) inputTo.value = end;
     
-    const formattedStart = new Date(start).toLocaleDateString('cs-CZ');
-    const formattedEnd = new Date(end).toLocaleDateString('cs-CZ');
+    const formattedStart = new Date(start).toLocaleDateString(currentLang === 'cs' ? 'cs-CZ' : 'en-GB');
+    const formattedEnd = new Date(end).toLocaleDateString(currentLang === 'cs' ? 'cs-CZ' : 'en-GB');
     if (badge) badge.innerText = `${formattedStart} - ${formattedEnd}`;
 
     // Calculate nights and price
@@ -98,7 +101,14 @@ const t = useTranslations(lang);
       const totalPrice = diffNights * pricePerNight;
       nightsCountEl.innerText = diffNights.toString();
       pricePerUnitEl.innerText = pricePerNight.toString();
-      totalPriceEl.innerText = totalPrice.toLocaleString('cs-CZ');
+      totalPriceEl.innerText = totalPrice.toLocaleString(currentLang === 'cs' ? 'cs-CZ' : 'en-GB');
+      
+      if (nightsLabel) {
+        nightsLabel.innerText = currentLang === 'cs' 
+          ? (diffNights === 1 ? 'noc' : (diffNights < 5 ? 'noci' : 'nocí')) 
+          : (diffNights === 1 ? 'night' : 'nights');
+      }
+      
       priceSummary.classList.remove('hidden');
     }
 
@@ -164,7 +174,8 @@ const t = useTranslations(lang);
       const result = await response.json();
 
       if (response.ok) {
-        showMessage('Rezervace byla úspěšně odeslána! Ozveme se vám brzy.', 'success');
+        const successMsg = messageDiv.dataset.successMsg || 'Rezervace byla úspěšně odeslána!';
+        showMessage(successMsg, 'success');
         
         // Dispatch event to refresh calendar
         window.dispatchEvent(new CustomEvent('reservation-completed'));

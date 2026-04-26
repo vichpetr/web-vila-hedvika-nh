@@ -71,16 +71,28 @@ const t = useTranslations(lang);
     });
   }, observerOptions);
 
-  function updateActiveLink(id: string) {
+  function updateActiveLink(id: string | null) {
+    const currentPath = window.location.pathname;
+    
     document.querySelectorAll('.nav-link').forEach(link => {
       link.classList.remove('active');
-      if (link.getAttribute('href') === `#${id}`) {
+      const href = link.getAttribute('href') || '';
+      
+      // 1. Handle full page matches (e.g. /rules)
+      if (href === currentPath && !href.includes('#')) {
+        link.classList.add('active');
+      }
+      // 2. Handle home page anchor matches via ID from observer
+      else if (id && href.includes(`#${id}`)) {
         link.classList.add('active');
       }
     });
   }
 
-  // Observe all sections
+  // Set initial active state based on path
+  updateActiveLink(null);
+
+  // Observe all sections for scroll-based highlighting
   document.querySelectorAll('section[id], div[id]').forEach((section) => {
     observer.observe(section);
   });

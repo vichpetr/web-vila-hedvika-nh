@@ -5,7 +5,7 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 ---
 
-<div class="bg-white p-6 rounded-xl shadow-md border border-stone-100 w-full">
+<div id="calendar-root" data-lang={lang} class="bg-white p-6 rounded-xl shadow-md border border-stone-100 w-full">
   <div class="flex justify-between items-center mb-6">
     <button id="prev-month" class="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30 disabled:cursor-not-allowed">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -20,7 +20,7 @@ const t = useTranslations(lang);
     </button>
   </div>
   
-  <p class="text-stone-500 text-sm text-center mb-6">Kliknutím vyberte datum příjezdu a odjezdu</p>
+  <p class="text-stone-500 text-sm text-center mb-6">{t('booking.calendarHelp')}</p>
   
   <div id="calendar-container" class="grid grid-cols-1 md:grid-cols-2 gap-8">
     <div class="flex justify-center items-center h-48 col-span-full">
@@ -37,10 +37,10 @@ const t = useTranslations(lang);
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
       </div>
-      <h4 class="text-xl font-bold text-stone-900 text-center mb-2">Upozornění</h4>
+      <h4 class="text-xl font-bold text-stone-900 text-center mb-2">{t('calendar.alert')}</h4>
       <p class="text-stone-600 text-center mb-8" id="error-modal-message" data-message={t('booking.occupiedRangeError')}>{t('booking.occupiedRangeError')}</p>
       <button id="close-modal" class="w-full bg-stone-800 text-white py-3 rounded-xl font-bold hover:bg-stone-700 transition-colors shadow-lg">
-        Rozumím
+        {t('calendar.understand')}
       </button>
     </div>
   </div>
@@ -48,19 +48,19 @@ const t = useTranslations(lang);
   <div class="mt-6 flex flex-wrap justify-center gap-4 text-xs">
     <div class="flex items-center">
       <div class="w-3 h-3 bg-stone-100 border border-stone-200 rounded mr-1"></div>
-      <span>Volno</span>
+      <span>{t('calendar.free')}</span>
     </div>
     <div class="flex items-center">
       <div class="w-3 h-3 bg-red-100 border border-red-200 rounded mr-1"></div>
-      <span>Obsazeno</span>
+      <span>{t('calendar.occupied')}</span>
     </div>
     <div class="flex items-center">
       <div class="w-3 h-3 bg-amber-100 border border-amber-200 rounded mr-1"></div>
-      <span>Čeká na potvrzení</span>
+      <span>{t('calendar.pending')}</span>
     </div>
     <div class="flex items-center">
       <div class="w-3 h-3 bg-stone-800 rounded mr-1"></div>
-      <span>Váš výběr</span>
+      <span>{t('calendar.selection')}</span>
     </div>
   </div>
 </div>
@@ -72,6 +72,16 @@ const t = useTranslations(lang);
   let selectionStart: string | null = null;
   let selectionEnd: string | null = null;
   
+  const root = document.getElementById('calendar-root');
+  const currentLang = root?.dataset.lang || 'cs';
+  const i18nMonths = currentLang === 'cs' 
+    ? ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec']
+    : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  
+  const i18nDays = currentLang === 'cs'
+    ? ['Po','Út','St','Čt','Pá','So','Ne']
+    : ['Mo','Tu','We','Th','Fr','Sa','Su'];
+
   let currentDisplayYear = new Date().getFullYear();
   let currentDisplayMonth = new Date().getMonth();
 
@@ -184,7 +194,7 @@ const t = useTranslations(lang);
   }
 
   function renderMonth(container: HTMLElement, year: number, month: number) {
-    const monthName = new Intl.DateTimeFormat('cs-CZ', { month: 'long', year: 'numeric' }).format(new Date(year, month));
+    const monthName = i18nMonths[month] + ' ' + year;
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const startingDay = firstDay === 0 ? 6 : firstDay - 1;
@@ -195,7 +205,7 @@ const t = useTranslations(lang);
     let html = `
       <h4 class="text-center font-semibold mb-3 capitalize text-stone-700 text-sm">${monthName}</h4>
       <div class="grid grid-cols-7 gap-1 text-center text-xs">
-        ${['Po','Út','St','Čt','Pá','So','Ne'].map(d => `<div class="font-medium text-stone-400 py-1">${d}</div>`).join('')}
+        ${i18nDays.map(d => `<div class="font-medium text-stone-400 py-1">${d}</div>`).join('')}
     `;
 
     for (let i = 0; i < startingDay; i++) {
@@ -226,7 +236,11 @@ const t = useTranslations(lang);
         classes += 'bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200 cursor-pointer';
       }
       
-      html += `<div class="calendar-day ${classes}" data-date="${dateStr}" ${status || isPast || outOfSeason ? 'disabled' : ''} title="${status === 'pending' ? 'Čeká na potvrzení' : (status ? 'Obsazeno' : (outOfSeason ? 'Mimo sezónu' : ''))}">${day}</div>`;
+      const outOfSeasonTitle = currentLang === 'cs' ? 'Mimo sezónu' : 'Out of season';
+      const occupiedTitle = currentLang === 'cs' ? 'Obsazeno' : 'Occupied';
+      const pendingTitle = currentLang === 'cs' ? 'Čeká na potvrzení' : 'Awaiting confirmation';
+
+      html += `<div class="calendar-day ${classes}" data-date="${dateStr}" ${status || isPast || outOfSeason ? 'disabled' : ''} title="${status === 'pending' ? pendingTitle : (status ? occupiedTitle : (outOfSeason ? outOfSeasonTitle : ''))}">${day}</div>`;
     }
 
     html += '</div>';
