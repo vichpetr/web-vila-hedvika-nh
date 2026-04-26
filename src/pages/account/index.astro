@@ -3,6 +3,8 @@ import MainLayout from '../../layouts/MainLayout.astro';
 // @ts-ignore
 import { env } from 'cloudflare:workers';
 
+export const prerender = false;
+
 const { user } = Astro.locals;
 
 if (!user) {
