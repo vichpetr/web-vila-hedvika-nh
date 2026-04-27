@@ -19,6 +19,7 @@ export default function AdminDashboardHeader({ email, lang }: Props) {
     { label: t('admin.tabs.settings'), href: `/${lang}/admin/settings` },
     { label: t('admin.tabs.users'), href: `/${lang}/admin/users` },
     { label: t('admin.tabs.reports'), href: `/${lang}/admin/reports` },
+    { label: t('admin.tabs.myReservations'), href: `/${lang}/admin/my-reservations` },
   ];
 
   return (
