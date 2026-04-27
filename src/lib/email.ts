@@ -55,34 +55,34 @@ export function getClientEmailHtml(data: EmailData) {
       
       <p>Těšíme se na Vaši návštěvu!</p>
       
-      \${footer(baseUrl)}
+      ${footer(baseUrl)}
     </div>
-  \`;
+  `;
 }
 
 export function getPaidEmailHtml(data: EmailData) {
   const { firstName, dateFrom, dateTo, baseUrl } = data;
 
-  return \`
+  return `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6;">
       <div style="padding: 20px 0;">
-        <img src="\${baseUrl}/logo.svg" alt="Vila Hedvika" style="height: 60px;" />
+        <img src="${baseUrl}/logo.svg" alt="Vila Hedvika" style="height: 60px;" />
       </div>
       
       <h2 style="color: #03335a;">Platba přijata</h2>
-      <p>Dobrý den, pane/paní \${firstName},</p>
+      <p>Dobrý den, pane/paní ${firstName},</p>
       <p>s radostí Vám oznamujeme, že jsme přijali platbu za Vaši rezervaci ve Vile Hedvika.</p>
       
       <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
         <h3 style="margin-top: 0; color: #03335a;">Potvrzený termín:</h3>
-        <p style="margin: 5px 0;"><strong>\${new Date(dateFrom).toLocaleDateString('cs-CZ')} - \${new Date(dateTo).toLocaleDateString('cs-CZ')}</strong></p>
+        <p style="margin: 5px 0;"><strong>${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</strong></p>
       </div>
       
       <p>Vaše rezervace je nyní plně potvrzena. Těšíme se na Vás!</p>
       
-      \${footer(baseUrl)}
+      ${footer(baseUrl)}
     </div>
-  \`;
+  `;
 }
 
 export function getAdminEmailHtml(data: EmailData) {
@@ -106,38 +106,38 @@ export function getAdminEmailHtml(data: EmailData) {
       </div>
       
       <p style="margin-top: 20px;">
-        <a href="\${baseUrl}/cs/admin" style="background-color: #03335a; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Přejít do administrace</a>
+        <a href="${baseUrl}/cs/admin" style="background-color: #03335a; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Přejít do administrace</a>
       </p>
       
-      \${footer(baseUrl)}
+      ${footer(baseUrl)}
     </div>
-  \`;
+  `;
 }
 
 export function getCancelEmailHtml(data: EmailData, isAdmin: boolean = false) {
   const { firstName, lastName, dateFrom, dateTo, baseUrl } = data;
   const title = isAdmin ? 'Rezervace byla zrušena' : 'Vaše rezervace byla zrušena';
   const intro = isAdmin 
-    ? \`Host <strong>\${firstName} \${lastName}</strong> zrušil svou rezervaci.\`
-    : \`Dobrý den, Vaše rezervace ve Vile Hedvika byla úspěšně zrušena.\`;
+    ? `Host <strong>${firstName} ${lastName}</strong> zrušil svou rezervaci.`
+    : `Dobrý den, Vaše rezervace ve Vile Hedvika byla úspěšně zrušena.`;
 
-  return \`
+  return `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6;">
       <div style="padding: 20px 0;">
-        <img src="\${baseUrl}/logo.svg" alt="Vila Hedvika" style="height: 60px;" />
+        <img src="${baseUrl}/logo.svg" alt="Vila Hedvika" style="height: 60px;" />
       </div>
       
-      <h2 style="color: #03335a;">\${title}</h2>
-      <p>\${intro}</p>
+      <h2 style="color: #03335a;">${title}</h2>
+      <p>${intro}</p>
       
       <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
         <h3 style="margin-top: 0; color: #03335a;">Detaily zrušené rezervace:</h3>
-        <p style="margin: 5px 0;"><strong>Termín:</strong> \${new Date(dateFrom).toLocaleDateString('cs-CZ')} - \${new Date(dateTo).toLocaleDateString('cs-CZ')}</p>
+        <p style="margin: 5px 0;"><strong>Termín:</strong> ${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</p>
       </div>
       
       <p>Doufáme, že se u nás ubytujete jindy!</p>
       
-      \${footer(baseUrl)}
+      ${footer(baseUrl)}
     </div>
-  \`;
+  `;
 }
