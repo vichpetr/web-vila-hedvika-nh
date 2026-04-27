@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { validateRequest } from "@/lib/auth-next";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Vila Hedvika",
@@ -11,21 +8,15 @@ export const metadata: Metadata = {
 
 export const runtime = "edge";
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const { user } = await validateRequest();
-  
   return (
-    <html lang="cs">
+    <html>
       <body className="bg-stone-50 text-stone-900 font-sans">
-        <Navbar lang="cs" user={user} />
-        <main>
-          {children}
-        </main>
-        <Footer lang="cs" />
+        {children}
       </body>
     </html>
   );

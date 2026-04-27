@@ -15,10 +15,10 @@ export default function AdminDashboardHeader({ email, lang }: Props) {
   const pathname = usePathname();
 
   const tabs = [
-    { label: t('admin.tabs.reservations'), href: '/admin' },
-    { label: t('admin.tabs.settings'), href: '/admin/settings' },
-    { label: t('admin.tabs.users'), href: '/admin/users' },
-    { label: t('admin.tabs.reports'), href: '/admin/reports' },
+    { label: t('admin.tabs.reservations'), href: `/${lang}/admin` },
+    { label: t('admin.tabs.settings'), href: `/${lang}/admin/settings` },
+    { label: t('admin.tabs.users'), href: `/${lang}/admin/users` },
+    { label: t('admin.tabs.reports'), href: `/${lang}/admin/reports` },
   ];
 
   return (

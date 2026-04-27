@@ -79,8 +79,8 @@ export async function GET(request: Request) {
 			const sessionCookie = lucia.createSessionCookie(session.id);
 			cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
       
-      // Smart redirect: Admins to dashboard, users to account page
-      const destination = existingUser.role === 'admin' ? "/admin" : "/account";
+      // Smart redirect: Admins to dashboard, users to account page (default to /cs)
+      const destination = existingUser.role === 'admin' ? "/cs/admin" : "/cs/account";
 			return new Response(null, {
         status: 302,
         headers: { Location: destination }
@@ -97,7 +97,7 @@ export async function GET(request: Request) {
 
 		return new Response(null, {
       status: 302,
-      headers: { Location: "/account" } // New users go to their account page
+      headers: { Location: "/cs/account" } // New users go to their account page
     });
 	} catch (e) {
 		console.error("AUTH ERROR:", e);

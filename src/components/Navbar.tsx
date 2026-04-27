@@ -68,9 +68,9 @@ export default function Navbar({ lang, user }: Props) {
               {user ? (
                 <>
                   {user.role === 'admin' ? (
-                    <Link href="/admin" className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.admin')}</Link>
+                    <Link href={`/${lang}/admin`} className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.admin')}</Link>
                   ) : (
-                    <Link href="/account" className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.myReservations')}</Link>
+                    <Link href={`/${lang}/account`} className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.myReservations')}</Link>
                   )}
                 </>
               ) : (
