@@ -9,6 +9,9 @@ export interface EmailData {
   totalPrice: number;
   variableSymbol: string;
   baseUrl: string;
+  bankAccount?: string;
+  templateCs?: string;
+  templateEn?: string;
 }
 
 const footer = (baseUrl: string) => `
@@ -20,69 +23,78 @@ const footer = (baseUrl: string) => `
   </div>
 `;
 
-export function getClientEmailHtml(data: EmailData) {
-  const { firstName, dateFrom, dateTo, totalPrice, variableSymbol, baseUrl } = data;
+function generateQrCodeUrl(bankAccount: string, amount: number, variableSymbol: string) {
+  // Format bank account for SPAYD: remove slash and add IBAN format or just use the czech format if the API supports it
+  // Paylibo API uses: acc={account}/{bank}&am={amount}&cc=CZK&vs={vs}
+  const [account, bank] = bankAccount.split('/');
+  return `https://api.paylibo.com/paylibo/generator/czech/image?acc=${account}%2F${bank}&am=${amount}&cc=CZK&vs=${variableSymbol}&size=250`;
+}
+
+function processTemplate(template: string, data: EmailData) {
+  return template
+    .replace(/{{firstName}}/g, data.firstName)
+    .replace(/{{lastName}}/g, data.lastName)
+    .replace(/{{dateFrom}}/g, new Date(data.dateFrom).toLocaleDateString('cs-CZ'))
+    .replace(/{{dateTo}}/g, new Date(data.dateTo).toLocaleDateString('cs-CZ'))
+    .replace(/{{price}}/g, data.totalPrice.toLocaleString('cs-CZ') + ' Kč')
+    .replace(/{{variableSymbol}}/g, data.variableSymbol)
+    .replace(/{{bankAccount}}/g, data.bankAccount || '')
+    .replace(/\n/g, '<br>');
+}
+
+export function getBilingualEmailHtml(data: EmailData) {
+  const { baseUrl, bankAccount, totalPrice, variableSymbol, templateCs, templateEn } = data;
   
+  const defaultCs = `Dobrý den, děkujeme za Vaši rezervaci v termínu {{dateFrom}} - {{dateTo}}.`;
+  const defaultEn = `Hello, thank you for your reservation for the dates {{dateFrom}} - {{dateTo}}.`;
+
+  const processedCs = processTemplate(templateCs || defaultCs, data);
+  const processedEn = processTemplate(templateEn || defaultEn, data);
+
+  let qrCodeHtml = '';
+  if (bankAccount && totalPrice > 0 && variableSymbol) {
+    const qrUrl = generateQrCodeUrl(bankAccount, totalPrice, variableSymbol);
+    qrCodeHtml = `
+      <div style="margin: 30px 0; text-align: center; background-color: #f9f9f9; padding: 20px; border-radius: 8px;">
+        <h3 style="color: #03335a; margin-top: 0;">QR platba / QR Payment</h3>
+        <img src="${qrUrl}" alt="QR platba" style="max-width: 200px; height: auto;" />
+        <p style="font-size: 12px; color: #666; margin-top: 10px;">
+          Číslo účtu: ${bankAccount}<br>
+          Variabilní symbol: ${variableSymbol}<br>
+          Částka: ${totalPrice.toLocaleString('cs-CZ')} Kč
+        </p>
+      </div>
+    `;
+  }
+
   return `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6;">
       <div style="padding: 20px 0;">
         <img src="${baseUrl}/logo.svg" alt="Vila Hedvika" style="height: 60px;" />
       </div>
       
-      <h2 style="color: #03335a;">Potvrzení přijetí rezervace</h2>
-      <p>Dobrý den, pane/paní ${firstName},</p>
-      <p>děkujeme za Váš zájem o ubytování ve Vile Hedvika. Vaše rezervace byla úspěšně přijata do našeho systému a nyní čeká na zpracování.</p>
-      
-      <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
-        <h3 style="margin-top: 0; color: #03335a;">Detaily rezervace:</h3>
-        <table style="width: 100%; border-collapse: collapse;">
-          <tr>
-            <td style="padding: 5px 0; font-weight: bold;">Termín:</td>
-            <td style="padding: 5px 0;">${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</td>
-          </tr>
-          <tr>
-            <td style="padding: 5px 0; font-weight: bold;">Celková cena:</td>
-            <td style="padding: 5px 0;">${totalPrice.toLocaleString('cs-CZ')} Kč</td>
-          </tr>
-          <tr>
-            <td style="padding: 5px 0; font-weight: bold;">Variabilní symbol:</td>
-            <td style="padding: 5px 0;">${variableSymbol}</td>
-          </tr>
-        </table>
+      <div style="margin-bottom: 40px;">
+        ${processedCs}
       </div>
-      
-      <p>V nejbližší době Vás budeme kontaktovat s dalšími informacemi k platbě a nástupu na ubytování.</p>
-      
-      <p>Těšíme se na Vaši návštěvu!</p>
+
+      <div style="border-top: 1px dashed #ccc; margin: 20px 0; padding-top: 10px; color: #888; font-size: 12px; text-align: center;">
+        --- English text below ---
+      </div>
+
+      <div style="margin-bottom: 20px; color: #555;">
+        ${processedEn}
+      </div>
+
+      ${qrCodeHtml}
       
       ${footer(baseUrl)}
     </div>
   `;
 }
 
-export function getPaidEmailHtml(data: EmailData) {
-  const { firstName, dateFrom, dateTo, baseUrl } = data;
-
-  return `
-    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6;">
-      <div style="padding: 20px 0;">
-        <img src="${baseUrl}/logo.svg" alt="Vila Hedvika" style="height: 60px;" />
-      </div>
-      
-      <h2 style="color: #03335a;">Platba přijata</h2>
-      <p>Dobrý den, pane/paní ${firstName},</p>
-      <p>s radostí Vám oznamujeme, že jsme přijali platbu za Vaši rezervaci ve Vile Hedvika.</p>
-      
-      <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
-        <h3 style="margin-top: 0; color: #03335a;">Potvrzený termín:</h3>
-        <p style="margin: 5px 0;"><strong>${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</strong></p>
-      </div>
-      
-      <p>Vaše rezervace je nyní plně potvrzena. Těšíme se na Vás!</p>
-      
-      ${footer(baseUrl)}
-    </div>
-  `;
+// Keep older functions for backward compatibility if needed, but updated to use footer correctly
+export function getClientEmailHtml(data: EmailData) {
+  return getBilingualEmailHtml(data);
 }
 
 export function getAdminEmailHtml(data: EmailData) {
@@ -136,6 +148,31 @@ export function getCancelEmailHtml(data: EmailData, isAdmin: boolean = false) {
       </div>
       
       <p>Doufáme, že se u nás ubytujete jindy!</p>
+      
+      ${footer(baseUrl)}
+    </div>
+  `;
+}
+
+export function getPaidEmailHtml(data: EmailData) {
+  const { firstName, dateFrom, dateTo, baseUrl } = data;
+
+  return `
+    <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #333; line-height: 1.6;">
+      <div style="padding: 20px 0;">
+        <img src="${baseUrl}/logo.svg" alt="Vila Hedvika" style="height: 60px;" />
+      </div>
+      
+      <h2 style="color: #03335a;">Platba přijata</h2>
+      <p>Dobrý den, pane/paní ${firstName},</p>
+      <p>s radostí Vám oznamujeme, že jsme přijali platbu za Vaši rezervaci ve Vile Hedvika.</p>
+      
+      <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; margin: 20px 0;">
+        <h3 style="margin-top: 0; color: #03335a;">Potvrzený termín:</h3>
+        <p style="margin: 5px 0;"><strong>${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</strong></p>
+      </div>
+      
+      <p>Vaše rezervace je nyní plně potvrzena. Těšíme se na Vás!</p>
       
       ${footer(baseUrl)}
     </div>

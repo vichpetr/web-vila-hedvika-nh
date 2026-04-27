@@ -9,6 +9,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
 
   const emailTemplate = settingsMap['email_template'] || "";
+  const emailTemplateEn = settingsMap['email_template_en'] || "";
+  const bankAccount = settingsMap['bank_account'] || "";
   const seasonStart = settingsMap['season_start'] || "04-01";
   const seasonEnd = settingsMap['season_end'] || "09-30";
   const pricePerNight = settingsMap['price_per_night'] || "3500";
@@ -16,8 +18,6 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const houseRulesEn = settingsMap['house_rules_en'] || "";
   const equipmentIncludedCs = settingsMap['equipment_included_cs'] || "";
   const equipmentIncludedEn = settingsMap['equipment_included_en'] || "";
-  const equipmentExtraCs = settingsMap['equipment_extra_cs'] || "";
-  const equipmentExtraEn = settingsMap['equipment_extra_en'] || "";
   const cancellationFeeDays = settingsMap['cancellation_fee_days'] || "14";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -28,6 +28,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
     const formData = new FormData(e.currentTarget);
     const data = [
       { key: 'price_per_night', value: formData.get('price_per_night') },
+      { key: 'bank_account', value: formData.get('bank_account') },
       { key: 'season_start', value: formData.get('season_start') },
       { key: 'season_end', value: formData.get('season_end') },
       { key: 'cancellation_fee_days', value: formData.get('cancellation_fee_days') },
@@ -35,9 +36,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'house_rules_en', value: formData.get('house_rules_en') },
       { key: 'equipment_included_cs', value: formData.get('equipment_included_cs') },
       { key: 'equipment_included_en', value: formData.get('equipment_included_en') },
-      { key: 'equipment_extra_cs', value: formData.get('equipment_extra_cs') },
-      { key: 'equipment_extra_en', value: formData.get('equipment_extra_en') },
       { key: 'email_template', value: formData.get('email_template') },
+      { key: 'email_template_en', value: formData.get('email_template_en') },
     ];
 
     try {
@@ -65,10 +65,22 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.general')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.pricePerNight')}</label>
               <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.bankAccount')}</label>
+              <input 
+                type="text" 
+                name="bank_account" 
+                defaultValue={bankAccount} 
+                pattern="^(\d+-)?\d+/\d{4}$"
+                placeholder="12-34567890/0100"
+                className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" 
+              />
+              <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bankAccountHint')}</p>
             </div>
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonStart')}</label>
@@ -90,17 +102,10 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
               <h3 className="font-medium text-stone-900">{t('admin.settings.included')}</h3>
-              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langCs')} ({t('admin.settings.langNote')})</label>
+              <label className="block text-xs text-stone-400 -mb-3">{t('admin.settings.langCs')} ({t('admin.settings.langNote')})</label>
               <textarea name="equipment_included_cs" rows={5} defaultValue={equipmentIncludedCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
-              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langEn')}</label>
+              <label className="block text-xs text-stone-400 -mb-3">{t('admin.settings.langEn')}</label>
               <textarea name="equipment_included_en" rows={5} defaultValue={equipmentIncludedEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
-            </div>
-            <div className="space-y-4">
-              <h3 className="font-medium text-stone-900">{t('admin.settings.extra')}</h3>
-              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langCs')}</label>
-              <textarea name="equipment_extra_cs" rows={5} defaultValue={equipmentExtraCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
-              <label className="block text-[10px] text-stone-400 -mb-3">{t('admin.settings.langEn')}</label>
-              <textarea name="equipment_extra_en" rows={5} defaultValue={equipmentExtraEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
             </div>
           </div>
         </div>
@@ -121,7 +126,17 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
 
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.email')}</h2>
-          <textarea name="email_template" rows={8} defaultValue={emailTemplate} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-mono text-sm" />
+          <p className="text-xs text-stone-500 mb-4">{t('admin.settings.emailNote')}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langCs')}</label>
+              <textarea name="email_template" rows={12} defaultValue={emailTemplate} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-mono text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langEn')}</label>
+              <textarea name="email_template_en" rows={12} defaultValue={emailTemplateEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-mono text-sm" />
+            </div>
+          </div>
         </div>
         
         <div className="flex items-center gap-4 pt-4">

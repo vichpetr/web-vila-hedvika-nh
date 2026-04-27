@@ -68,6 +68,18 @@ export async function POST(request: Request) {
         const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://vila-hedvika.cz';
 
+        let bankAccount = '';
+        let templateCs = '';
+        let templateEn = '';
+
+        if (db) {
+          const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en')").all();
+          const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
+          bankAccount = sMap['bank_account'] || '';
+          templateCs = sMap['email_template'] || '';
+          templateEn = sMap['email_template_en'] || '';
+        }
+
         const emailData = {
           firstName,
           lastName,
@@ -77,7 +89,10 @@ export async function POST(request: Request) {
           dateTo,
           totalPrice,
           variableSymbol,
-          baseUrl
+          baseUrl,
+          bankAccount,
+          templateCs,
+          templateEn
         };
 
         // Send to client

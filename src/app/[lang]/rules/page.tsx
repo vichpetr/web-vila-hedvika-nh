@@ -25,11 +25,11 @@ export default async function RulesPage({
     }
   }
 
-  const houseRules = settingsMap[`house_rules_${lang}`] || (lang === 'cs' ? "Domovní řád bude brzy doplněn." : "House rules will be added soon.");
+  const houseRules = settingsMap[`house_rules_${lang}`] || t('rules.houseRulesItems');
   const pricePerNight = settingsMap['price_per_night'] || "3500";
 
-  const included = (settingsMap[`equipment_included_${lang}`] || "").split('\n').filter((i: string) => i.trim());
-  const extra = (settingsMap[`equipment_extra_${lang}`] || "").split('\n').filter((i: string) => i.trim());
+  const includedRaw = settingsMap[`equipment_included_${lang}`];
+  const included = includedRaw ? includedRaw.split('\n').filter((i: string) => i.trim()) : t('rules.includedItems').split('\n');
 
   return (
     <div className="py-24 bg-white">
@@ -43,33 +43,19 @@ export default async function RulesPage({
           <div className="md:col-span-2 space-y-12">
             <section>
               <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.included')}</h2>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <ul className="grid grid-cols-1 gap-4">
                 {included.map((item: string, idx: number) => (
                   <li key={idx} className="flex items-start">
                     <Check className="h-5 w-5 text-green-500 mr-2 shrink-0" />
-                    <span className="text-stone-600 text-sm">{item}</span>
+                    <span className="text-stone-600 text-base">{item}</span>
                   </li>
                 ))}
-                {included.length === 0 && <li className="text-stone-400 italic text-sm">Informace o vybavení připravujeme.</li>}
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.extra')}</h2>
-              <ul className="space-y-4">
-                {extra.map((item: string, idx: number) => (
-                  <li key={idx} className="flex items-start">
-                    <AlertTriangle className="h-5 w-5 text-amber-500 mr-2 shrink-0" />
-                    <span className="text-stone-600 text-sm">{item}</span>
-                  </li>
-                ))}
-                {extra.length === 0 && <li className="text-stone-400 italic text-sm">Informace o službách za příplatek připravujeme.</li>}
               </ul>
             </section>
 
             <section>
               <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.houseRulesTitle')}</h2>
-              <div className="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap text-sm">
+              <div className="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap text-base">
                 {houseRules}
               </div>
             </section>
