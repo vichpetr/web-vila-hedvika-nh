@@ -5,6 +5,8 @@ import { useTranslations } from '../i18n/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import Image from 'next/image';
+
 interface Props {
   lang: string;
   user: any;
@@ -53,9 +55,18 @@ export default function Navbar({ lang, user }: Props) {
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-stone-200 border-b">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
+        <div className="flex justify-between h-20 items-center">
           <div className="flex-shrink-0 flex items-center">
-            <Link href={`/${lang}`} className="text-xl font-bold text-stone-800 tracking-tight">VILA HEDVIKA</Link>
+            <Link href={`/${lang}`} className="flex items-center">
+              <Image 
+                src="/images/Vila_Hedvika_Visual_Identity/logo/logo-horizontal.svg" 
+                alt="Vila Hedvika" 
+                width={200} 
+                height={60} 
+                className="h-12 w-auto"
+                priority
+              />
+            </Link>
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:space-x-8 nav-links">
             <Link href={`/${lang}`} className={navLinkClass('home', `/${lang}`)}>{t('nav.home')}</Link>
