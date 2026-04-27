@@ -58,7 +58,7 @@ export async function POST(request: Request) {
           baseUrl
         };
 
-        const html = getPaidEmailHtml(emailData);
+        const html = await getPaidEmailHtml(emailData);
 
         // Send to client
         await resend.emails.send({

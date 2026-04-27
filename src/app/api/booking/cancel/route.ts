@@ -55,7 +55,7 @@ export async function POST(request: Request) {
           from: 'Vila Hedvika <info@vila-hedvika.net>',
           to: [reservation.email],
           subject: `Potvrzení zrušení rezervace: Vila Hedvika`,
-          html: getCancelEmailHtml(emailData),
+          html: await getCancelEmailHtml(emailData),
         });
 
         // Send to admins
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
               from: 'Vila Hedvika <info@vila-hedvika.net>',
               to: adminEmails,
               subject: `ZRUŠENÍ REZERVACE: ${reservation.first_name} ${reservation.last_name}`,
-              html: getCancelEmailHtml(emailData, true),
+              html: await getCancelEmailHtml(emailData, true),
             });
           }
         }

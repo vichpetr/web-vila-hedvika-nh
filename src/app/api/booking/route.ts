@@ -100,7 +100,7 @@ export async function POST(request: Request) {
           from: 'Vila Hedvika <info@vila-hedvika.net>',
           to: [email],
           subject: `Potvrzení přijetí rezervace: Vila Hedvika`,
-          html: getClientEmailHtml(emailData),
+          html: await getClientEmailHtml(emailData),
         });
 
         // Send to admins
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
               from: 'Vila Hedvika <info@vila-hedvika.net>',
               to: adminEmails,
               subject: `NOVÁ REZERVACE: ${firstName} ${lastName}`,
-              html: getAdminEmailHtml(emailData),
+              html: await getAdminEmailHtml(emailData),
             });
           }
         }
