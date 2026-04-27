@@ -58,14 +58,7 @@ export default function Navbar({ lang, user }: Props) {
         <div className="flex justify-between h-20 items-center">
           <div className="flex-shrink-0 flex items-center">
             <Link href={`/${lang}`} className="flex items-center">
-              <Image 
-                src="/logo.svg" 
-                alt="Vila Hedvika" 
-                width={200} 
-                height={60} 
-                className="h-12 w-auto"
-                priority
-              />
+              <span className="text-2xl font-bold text-stone-900 tracking-tight uppercase">Vila Hedvika</span>
             </Link>
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:space-x-8 nav-links">
