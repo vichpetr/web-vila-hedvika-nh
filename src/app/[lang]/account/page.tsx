@@ -19,8 +19,8 @@ export default async function AccountPage({
 
   const db = getDB();
   const { results: reservations } = db ? await db.prepare(
-    "SELECT * FROM reservations WHERE user_id = ? OR email = ? ORDER BY date_from DESC"
-  ).bind(user.id, user.email).all() : { results: [] };
+    "SELECT * FROM reservations WHERE email = ? ORDER BY date_from DESC"
+  ).bind(user.email).all() : { results: [] };
 
   const { results: allSettings } = db ? await db.prepare("SELECT * FROM settings").all() : { results: [] };
   const settingsMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
