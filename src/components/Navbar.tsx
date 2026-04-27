@@ -64,17 +64,19 @@ export default function Navbar({ lang, user }: Props) {
             <Link href={`/${lang}#booking`} className={navLinkClass('booking', `/${lang}#booking`)}>{t('nav.booking')}</Link>
             <Link href={`/${lang}/rules`} className={navLinkClass('rules', `/${lang}/rules`)}>{t('nav.rules')}</Link>
             
-            {user ? (
-              <div className="flex items-center">
-                {user.role === 'admin' ? (
-                  <Link href="/admin" className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.admin')}</Link>
-                ) : (
-                  <Link href="/account" className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.myReservations')}</Link>
-                )}
-              </div>
-            ) : (
-              <a href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</a>
-            )}
+            <div className="flex items-center">
+              {user ? (
+                <>
+                  {user.role === 'admin' ? (
+                    <Link href="/admin" className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.admin')}</Link>
+                  ) : (
+                    <Link href="/account" className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.myReservations')}</Link>
+                  )}
+                </>
+              ) : (
+                <a href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</a>
+              )}
+            </div>
           </div>
           <div className="flex items-center space-x-2">
             <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-xs ${lang === 'cs' ? 'font-bold' : ''}`}>CZ</Link>

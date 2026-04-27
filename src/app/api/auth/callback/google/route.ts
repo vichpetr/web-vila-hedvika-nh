@@ -78,9 +78,12 @@ export async function GET(request: Request) {
 			const session = await lucia.createSession(existingUser.id, {});
 			const sessionCookie = lucia.createSessionCookie(session.id);
 			cookieStore.set(sessionCookie.name, sessionCookie.value, sessionCookie.attributes);
+      
+      // Smart redirect: Admins to dashboard, users to home
+      const destination = existingUser.role === 'admin' ? "/admin" : "/";
 			return new Response(null, {
         status: 302,
-        headers: { Location: "/admin" }
+        headers: { Location: destination }
       });
 		}
 
@@ -94,7 +97,7 @@ export async function GET(request: Request) {
 
 		return new Response(null, {
       status: 302,
-      headers: { Location: "/admin" }
+      headers: { Location: "/" } // New users are 'user' role by default
     });
 	} catch (e) {
 		console.error("AUTH ERROR:", e);
