@@ -61,51 +61,59 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   };
 
   return (
-    <div className="bg-white p-8 rounded-xl shadow-sm border border-stone-200">
+    <div className="bg-white p-8 rounded-xl shadow-sm border border-stone-200 max-w-7xl mx-auto">
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.general')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.pricePerNight')}</label>
-              <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.pricePerNight')}</label>
+                <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.bankAccount')}</label>
+                <input 
+                  type="text" 
+                  name="bank_account" 
+                  defaultValue={bankAccount} 
+                  pattern="^(\d+-)?\d+/\d{4}$"
+                  placeholder="12-34567890/0100"
+                  className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" 
+                />
+                <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bankAccountHint')}</p>
+              </div>
             </div>
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.bankAccount')}</label>
-              <input 
-                type="text" 
-                name="bank_account" 
-                defaultValue={bankAccount} 
-                pattern="^(\d+-)?\d+/\d{4}$"
-                placeholder="12-34567890/0100"
-                className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" 
-              />
-              <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bankAccountHint')}</p>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonStart')}</label>
-              <input type="text" name="season_start" defaultValue={seasonStart} placeholder="04-01" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonEnd')}</label>
-              <input type="text" name="season_end" defaultValue={seasonEnd} placeholder="09-30" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.cancellationDays')}</label>
-              <input type="number" name="cancellation_fee_days" defaultValue={cancellationFeeDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonStart')}</label>
+                <input type="text" name="season_start" defaultValue={seasonStart} placeholder="04-01" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonEnd')}</label>
+                <input type="text" name="season_end" defaultValue={seasonEnd} placeholder="09-30" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.cancellationDays')}</label>
+                <input type="number" name="cancellation_fee_days" defaultValue={cancellationFeeDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
             </div>
           </div>
         </div>
 
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.equipment')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <h3 className="font-medium text-stone-900">{t('admin.settings.included')}</h3>
-              <label className="block text-xs text-stone-400 -mb-3">{t('admin.settings.langCs')} ({t('admin.settings.langNote')})</label>
-              <textarea name="equipment_included_cs" rows={5} defaultValue={equipmentIncludedCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
-              <label className="block text-xs text-stone-400 -mb-3">{t('admin.settings.langEn')}</label>
-              <textarea name="equipment_included_en" rows={5} defaultValue={equipmentIncludedEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
+          <div className="space-y-4">
+            <h3 className="font-medium text-stone-900">{t('admin.settings.included')}</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-xs text-stone-400 mb-2">{t('admin.settings.langCs')} ({t('admin.settings.langNote')})</label>
+                <textarea name="equipment_included_cs" rows={6} defaultValue={equipmentIncludedCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs text-stone-400 mb-2">{t('admin.settings.langEn')}</label>
+                <textarea name="equipment_included_en" rows={6} defaultValue={equipmentIncludedEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
+              </div>
             </div>
           </div>
         </div>
