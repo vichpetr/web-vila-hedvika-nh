@@ -9,7 +9,16 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
   const [reservations, setReservations] = useState(initialReservations);
   const router = useRouter();
 
+  // Sync state when props change (after router.refresh())
+  React.useEffect(() => {
+    setReservations(initialReservations);
+  }, [initialReservations]);
+
   const handleStatusChange = async (id: number, status: string) => {
+    // Optimistic update
+    const previousReservations = [...reservations];
+    setReservations(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+
     try {
       const response = await fetch('/api/admin/update-reservation', {
         method: 'POST',
@@ -20,9 +29,11 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
         router.refresh();
       } else {
         const data = await response.json() as { error?: string };
+        setReservations(previousReservations); // Rollback
         alert(data.error || t('admin.settings.saveError'));
       }
     } catch (err) {
+      setReservations(previousReservations); // Rollback
       alert('Chyba spojení.');
     }
   };

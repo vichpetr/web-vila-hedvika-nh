@@ -4,11 +4,21 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from '@/i18n/utils';
 
-export default function UsersClient({ users, currentUserId, lang }: { users: any[], currentUserId: string, lang: string }) {
+export default function UsersClient({ users: initialUsers, currentUserId, lang }: { users: any[], currentUserId: string, lang: string }) {
   const t = useTranslations(lang as any);
+  const [users, setUsers] = React.useState(initialUsers);
   const router = useRouter();
 
+  // Sync state when props change
+  React.useEffect(() => {
+    setUsers(initialUsers);
+  }, [initialUsers]);
+
   const handleRoleChange = async (userId: string, role: string) => {
+    // Optimistic update
+    const previousUsers = [...users];
+    setUsers(prev => prev.map(u => u.id === userId ? { ...u, role } : u));
+
     try {
       const response = await fetch('/api/admin/update-user-role', {
         method: 'POST',
@@ -19,9 +29,11 @@ export default function UsersClient({ users, currentUserId, lang }: { users: any
         router.refresh();
       } else {
         const data = await response.json() as { error?: string };
+        setUsers(previousUsers); // Rollback
         alert(data.error || 'Chyba při aktualizaci role.');
       }
     } catch (err) {
+      setUsers(previousUsers); // Rollback
       alert('Chyba spojení.');
     }
   };
