@@ -76,9 +76,11 @@ export default function Navbar({ lang, user }: Props) {
                   ) : (
                     <Link href={`/${lang}/account`} className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.myReservations')}</Link>
                   )}
-                  <a href="/api/auth/logout" className="text-stone-500 hover:text-stone-900 px-3 py-1.5 text-xs font-medium transition-colors border border-stone-200 rounded-md">
-                    {t('nav.logout')}
-                  </a>
+                  <form action="/api/auth/logout" method="POST">
+                    <button type="submit" className="text-stone-500 hover:text-stone-900 px-3 py-1.5 text-xs font-medium transition-colors border border-stone-200 rounded-md">
+                      {t('nav.logout')}
+                    </button>
+                  </form>
                 </div>
               ) : (
                 <a href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</a>
