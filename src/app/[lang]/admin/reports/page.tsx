@@ -40,7 +40,7 @@ export default async function ReportsPage({
   }
 
   const { results: reservations } = await db.prepare(
-    "SELECT * FROM reservations WHERE status = 'paid' AND strftime('%Y', date_from) = ? ORDER BY date_from ASC"
+    "SELECT * FROM reservations WHERE status IN ('paid', 'reserved') AND strftime('%Y', date_from) = ? ORDER BY date_from ASC"
   ).bind(selectedYear).all();
 
   // Basic stats
