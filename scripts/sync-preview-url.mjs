@@ -24,17 +24,11 @@ try {
   if (!config.env.preview) config.env.preview = {};
   if (!config.env.preview.vars) config.env.preview.vars = {};
 
-  // 4. Handle Production (Main)
-  const prodUrl = `https://${BASE_DOMAIN}/api/auth/callback/google`;
-  config.vars.GOOGLE_REDIRECT_URI = prodUrl;
-
   // 5. Handle Preview (Feature branches)
   if (cleanBranch !== 'main') {
     const previewUrl = `https://${cleanBranch}.${BASE_DOMAIN}/api/auth/callback/google`;
     config.env.preview.vars.GOOGLE_REDIRECT_URI = previewUrl;
     console.log(`✅ Updated wrangler.jsonc with Preview URL: ${previewUrl}`);
-  } else {
-    console.log(`✅ Updated wrangler.jsonc with Production URL: ${prodUrl}`);
   }
 
   // 6. Write back to file
