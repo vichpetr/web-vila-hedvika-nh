@@ -24,6 +24,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showError, setShowError] = useState(false);
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const i18nMonths = lang === 'cs' 
     ? ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec']
@@ -34,6 +35,19 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
     : ['Mo','Tu','We','Th','Fr','Sa','Su'];
 
   useEffect(() => {
+    const handleRefresh = () => {
+      setRefreshTrigger(prev => prev + 1);
+      // Reset selection when calendar refreshes from a submission
+      setSelection({ start: null, end: null });
+      onRangeSelect(null, null);
+    };
+
+    window.addEventListener('reservation-completed', handleRefresh);
+    return () => window.removeEventListener('reservation-completed', handleRefresh);
+  }, [onRangeSelect]);
+
+  useEffect(() => {
+    setLoading(true);
     fetch('/api/availability')
       .then(res => res.json())
       .then(json => {
@@ -43,7 +57,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, []);
+  }, [refreshTrigger]);
 
   // Use a temporary variable to track selection to avoid excessive calls to onRangeSelect
   const handleDateClick = (date: string, disabled: boolean) => {
