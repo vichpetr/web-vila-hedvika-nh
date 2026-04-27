@@ -2,8 +2,10 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from '@/i18n/utils';
 
-export default function UsersClient({ users, currentUserId }: { users: any[], currentUserId: string }) {
+export default function UsersClient({ users, currentUserId, lang }: { users: any[], currentUserId: string, lang: string }) {
+  const t = useTranslations(lang as any);
   const router = useRouter();
 
   const handleRoleChange = async (userId: string, role: string) => {
@@ -30,17 +32,17 @@ export default function UsersClient({ users, currentUserId }: { users: any[], cu
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-stone-50 border-b border-stone-200">
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Uživatel</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Email</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Role</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">Akce</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.user')}</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('booking.email')}</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.role')}</th>
+              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
             {users.map((u: any) => (
               <tr key={u.id} className="hover:bg-stone-50/50 transition-colors">
                 <td className="px-6 py-4">
-                  <div className="text-sm font-semibold text-stone-900">{u.name || 'Nepojmenovaný'}</div>
+                  <div className="text-sm font-semibold text-stone-900">{u.name || (lang === 'cs' ? 'Nepojmenovaný' : 'Unnamed')}</div>
                   <div className="text-[10px] text-stone-400 font-mono">{u.id}</div>
                 </td>
                 <td className="px-6 py-4 text-sm text-stone-600">
@@ -50,7 +52,7 @@ export default function UsersClient({ users, currentUserId }: { users: any[], cu
                   <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
                     u.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-stone-100 text-stone-600'
                   }`}>
-                    {u.role}
+                    {u.role === 'admin' ? t('admin.role.admin') : t('admin.role.user')}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-sm">
@@ -60,11 +62,11 @@ export default function UsersClient({ users, currentUserId }: { users: any[], cu
                       value={u.role}
                       onChange={(e) => handleRoleChange(u.id, e.target.value)}
                     >
-                      <option value="user">Uživatel</option>
-                      <option value="admin">Administrátor</option>
+                      <option value="user">{t('admin.role.user')}</option>
+                      <option value="admin">{t('admin.role.admin')}</option>
                     </select>
                   )}
-                  {u.id === currentUserId && <span className="text-[10px] text-stone-400 italic">Váš účet</span>}
+                  {u.id === currentUserId && <span className="text-[10px] text-stone-400 italic">{t('admin.role.self')}</span>}
                 </td>
               </tr>
             ))}

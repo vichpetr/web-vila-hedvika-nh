@@ -116,6 +116,10 @@ export const ui = {
     'account.processing': 'Ruším...',
     'account.freeCancelUntil': 'Bezplatné storno možné do',
     'account.feeWillApply': 'Storno bude účtováno se storno poplatkem',
+    'status.reserved': 'Rezervováno',
+    'status.paid': 'Zaplaceno',
+    'status.cancelled': 'Zrušeno',
+    'common.saving': 'Ukládám...',
   },
   en: {
     'nav.home': 'Home',
@@ -227,5 +231,9 @@ export const ui = {
     'account.processing': 'Cancelling...',
     'account.freeCancelUntil': 'Free cancellation possible until',
     'account.feeWillApply': 'Cancellation fee will apply',
+    'status.reserved': 'Reserved',
+    'status.paid': 'Paid',
+    'status.cancelled': 'Cancelled',
+    'common.saving': 'Saving...',
   },
 } as const;

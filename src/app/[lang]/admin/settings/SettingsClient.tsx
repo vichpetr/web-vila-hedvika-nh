@@ -126,7 +126,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         
         <div className="flex items-center gap-4 pt-4">
           <button type="submit" disabled={isSaving} className="bg-stone-800 text-white px-8 py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors shadow-md disabled:opacity-50">
-            {isSaving ? 'Ukládám...' : t('admin.settings.save')}
+            {isSaving ? t('common.saving') : t('admin.settings.save')}
           </button>
           {saveMessage && (
             <div className={`px-4 py-2 rounded-md text-sm font-medium ${saveMessage.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>

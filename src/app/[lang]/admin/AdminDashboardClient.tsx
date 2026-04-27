@@ -45,7 +45,7 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
             {reservations.map((res: any) => (
               <tr key={res.id} className="hover:bg-stone-50/50 transition-colors">
                 <td className="px-6 py-4 text-sm text-stone-500">
-                  {new Date(res.created_at).toLocaleString('cs-CZ')}
+                  {new Date(res.created_at).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}
                 </td>
                 <td className="px-6 py-4">
                   <div className="text-sm font-semibold text-stone-900">{res.first_name} {res.last_name}</div>
@@ -53,10 +53,10 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                   <div className="text-xs text-stone-500">{res.phone}</div>
                 </td>
                 <td className="px-6 py-4 text-sm text-stone-700 font-medium">
-                  {new Date(res.date_from).toLocaleDateString('cs-CZ')} - {new Date(res.date_to).toLocaleDateString('cs-CZ')}
+                  {new Date(res.date_from).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US')} - {new Date(res.date_to).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US')}
                 </td>
                 <td className="px-6 py-4">
-                  <div className="text-sm font-bold text-stone-900">{res.price?.toLocaleString('cs-CZ')} Kč</div>
+                  <div className="text-sm font-bold text-stone-900">{res.price?.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')} {lang === 'cs' ? 'Kč' : 'CZK'}</div>
                   <div className="text-[10px] text-stone-500 uppercase tracking-tighter">VS: {res.variable_symbol}</div>
                 </td>
                 <td className="px-6 py-4">
@@ -65,7 +65,7 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                     res.status === 'cancelled' ? 'bg-red-100 text-red-700' : 
                     'bg-amber-100 text-amber-700'
                   }`}>
-                    {res.status === 'reserved' ? t('admin.tabs.reservations') : res.status}
+                    {t(`status.${res.status}` as any)}
                   </span>
                 </td>
                 <td className="px-6 py-4 text-sm">
@@ -74,9 +74,9 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                     value={res.status}
                     onChange={(e) => handleStatusChange(res.id, e.target.value)}
                   >
-                    <option value="reserved">Reserved</option>
-                    <option value="paid">Paid</option>
-                    <option value="cancelled">Cancelled</option>
+                    <option value="reserved">{t('status.reserved')}</option>
+                    <option value="paid">{t('status.paid')}</option>
+                    <option value="cancelled">{t('status.cancelled')}</option>
                   </select>
                 </td>
               </tr>
