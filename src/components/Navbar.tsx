@@ -59,7 +59,7 @@ export default function Navbar({ lang, user }: Props) {
           <div className="flex-shrink-0 flex items-center">
             <Link href={`/${lang}`} className="flex items-center">
               <Image 
-                src="/images/Vila_Hedvika_Visual_Identity/logo/logo-horizontal.svg" 
+                src="/logo.svg" 
                 alt="Vila Hedvika" 
                 width={200} 
                 height={60} 
