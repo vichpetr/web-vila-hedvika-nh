@@ -11,21 +11,20 @@
   },
   "vars": {
     "NODE_VERSION": "22.12.0",
-    "APP_URL": "http://localhost:3000",
     "GOOGLE_REDIRECT_URI": "https://web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "vila-hedvika-db-prod",
-      "database_id": "760b7646-ab87-48b3-8fc1-7b48121ea526"
+      "database_id": "eaa442f5-a4a1-4e7b-891a-b5cfa2d939d3"
     }
   ],
   "env": {
     "preview": {
       "vars": {
         "NODE_VERSION": "22.12.0",
-        "GOOGLE_REDIRECT_URI": "https://feature-nextjs-migration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+        "GOOGLE_REDIRECT_URI": "https://fix-prod-issue.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
       },
       "d1_databases": [
         {
