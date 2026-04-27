@@ -44,7 +44,7 @@ export async function POST(request: Request) {
         const { Resend } = await import('resend');
         const { getPaidEmailHtml } = await import('@/lib/email');
         const resend = new Resend(runtime.env.RESEND_API_KEY);
-        const baseUrl = runtime.env.APP_URL || 'https://vila-hedvika.cz';
+        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
         const emailData = {
           firstName: reservation.first_name,
