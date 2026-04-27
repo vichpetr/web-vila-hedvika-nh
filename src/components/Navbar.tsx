@@ -5,6 +5,8 @@ import { useTranslations } from '../i18n/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import Image from 'next/image';
+
 interface Props {
   lang: string;
   user: any;
@@ -53,9 +55,11 @@ export default function Navbar({ lang, user }: Props) {
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-stone-200 border-b">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16 items-center">
+        <div className="flex justify-between h-20 items-center">
           <div className="flex-shrink-0 flex items-center">
-            <Link href={`/${lang}`} className="text-xl font-bold text-stone-800 tracking-tight">VILA HEDVIKA</Link>
+            <Link href={`/${lang}`} className="flex items-center">
+              <span className="text-2xl font-bold text-stone-900 tracking-tight uppercase">Vila Hedvika</span>
+            </Link>
           </div>
           <div className="hidden sm:ml-6 sm:flex sm:space-x-8 nav-links">
             <Link href={`/${lang}`} className={navLinkClass('home', `/${lang}`)}>{t('nav.home')}</Link>
@@ -66,13 +70,18 @@ export default function Navbar({ lang, user }: Props) {
             
             <div className="flex items-center">
               {user ? (
-                <>
+                <div className="flex items-center gap-2">
                   {user.role === 'admin' ? (
                     <Link href={`/${lang}/admin`} className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.admin')}</Link>
                   ) : (
                     <Link href={`/${lang}/account`} className="bg-stone-800 text-white px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-700 transition-colors ml-4">{t('nav.myReservations')}</Link>
                   )}
-                </>
+                  <form action="/api/auth/logout" method="POST">
+                    <button type="submit" className="text-stone-500 hover:text-stone-900 px-3 py-1.5 text-xs font-medium transition-colors border border-stone-200 rounded-md">
+                      {t('nav.logout')}
+                    </button>
+                  </form>
+                </div>
               ) : (
                 <a href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-4 py-1.5 rounded-md text-sm font-medium hover:bg-stone-200 transition-colors ml-4">{t('nav.manageReservations')}</a>
               )}

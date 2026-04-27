@@ -38,6 +38,55 @@ export async function POST(request: Request) {
 
     await db.prepare("UPDATE reservations SET status = ? WHERE id = ?").bind(status, id).run();
 
+    // Email notification if status is 'paid'
+    if (status === 'paid' && runtime.env.RESEND_API_KEY) {
+      try {
+        const { Resend } = await import('resend');
+        const { getPaidEmailHtml } = await import('@/lib/email');
+        const resend = new Resend(runtime.env.RESEND_API_KEY);
+        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+
+        const emailData = {
+          firstName: reservation.first_name,
+          lastName: reservation.last_name,
+          email: reservation.email,
+          phone: reservation.phone,
+          dateFrom: reservation.date_from,
+          dateTo: reservation.date_to,
+          totalPrice: reservation.price || 0,
+          variableSymbol: reservation.variable_symbol || '',
+          baseUrl
+        };
+
+        const html = await getPaidEmailHtml(emailData);
+
+        // Send to client
+        await resend.emails.send({
+          from: 'Vila Hedvika <info@vila-hedvika.net>',
+          to: [reservation.email],
+          subject: `Platba přijata: Vila Hedvika`,
+          html,
+        });
+
+        // Send to admins
+        if (db) {
+          const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+          const adminEmails = (admins || []).map(a => a.email);
+
+          if (adminEmails.length > 0) {
+            await resend.emails.send({
+              from: 'Vila Hedvika <info@vila-hedvika.net>',
+              to: adminEmails,
+              subject: `PLATBA PŘIJATA: ${reservation.first_name} ${reservation.last_name}`,
+              html,
+            });
+          }
+        }
+      } catch (e) {
+        console.error('Email notification error:', e);
+      }
+    }
+
     return Response.json({ success: true });
   } catch (error) {
     console.error('Update reservation API error:', error);

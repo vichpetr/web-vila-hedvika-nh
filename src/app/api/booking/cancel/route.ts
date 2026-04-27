@@ -30,23 +30,47 @@ export async function POST(request: Request) {
 
     await db.prepare("UPDATE reservations SET status = 'cancelled' WHERE id = ?").bind(id).run();
 
-    // Admin notifications
+    // Email notifications
     if (runtime.env.RESEND_API_KEY) {
       try {
         const { Resend } = await import('resend');
+        const { getCancelEmailHtml } = await import('@/lib/email');
         const resend = new Resend(runtime.env.RESEND_API_KEY);
-        const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all();
-        const adminEmails = (admins || []).map((a: any) => a.email);
+        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
-        if (adminEmails.length > 0) {
-          const startDate = new Date(reservation.date_from).toLocaleDateString('cs-CZ');
-          const endDate = new Date(reservation.date_to).toLocaleDateString('cs-CZ');
-          await resend.emails.send({
-            from: 'Vila Hedvika <info@vila-hedvika.cz>',
-            to: adminEmails,
-            subject: `ZRUŠENÍ REZERVACE: ${reservation.first_name} ${reservation.last_name}`,
-            html: `<h1>Rezervace byla zrušena</h1><p>Host <strong>${reservation.first_name} ${reservation.last_name}</strong> zrušil svou rezervaci.</p><ul><li><strong>Termín:</strong> ${startDate} - ${endDate}</li></ul>`,
-          });
+        const emailData = {
+          firstName: reservation.first_name,
+          lastName: reservation.last_name,
+          email: reservation.email,
+          phone: reservation.phone,
+          dateFrom: reservation.date_from,
+          dateTo: reservation.date_to,
+          totalPrice: reservation.price || 0,
+          variableSymbol: reservation.variable_symbol || '',
+          baseUrl
+        };
+
+        // Send to client
+        await resend.emails.send({
+          from: 'Vila Hedvika <info@vila-hedvika.net>',
+          to: [reservation.email],
+          subject: `Potvrzení zrušení rezervace: Vila Hedvika`,
+          html: await getCancelEmailHtml(emailData),
+        });
+
+        // Send to admins
+        if (db) {
+          const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+          const adminEmails = (admins || []).map(a => a.email);
+
+          if (adminEmails.length > 0) {
+            await resend.emails.send({
+              from: 'Vila Hedvika <info@vila-hedvika.net>',
+              to: adminEmails,
+              subject: `ZRUŠENÍ REZERVACE: ${reservation.first_name} ${reservation.last_name}`,
+              html: await getCancelEmailHtml(emailData, true),
+            });
+          }
         }
       } catch (e) {
         console.error('Resend error:', e);

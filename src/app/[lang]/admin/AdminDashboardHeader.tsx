@@ -19,6 +19,7 @@ export default function AdminDashboardHeader({ email, lang }: Props) {
     { label: t('admin.tabs.settings'), href: `/${lang}/admin/settings` },
     { label: t('admin.tabs.users'), href: `/${lang}/admin/users` },
     { label: t('admin.tabs.reports'), href: `/${lang}/admin/reports` },
+    { label: t('admin.tabs.myReservations'), href: `/${lang}/admin/my-reservations` },
   ];
 
   return (
@@ -27,9 +28,6 @@ export default function AdminDashboardHeader({ email, lang }: Props) {
         <h1 className="text-3xl font-bold text-stone-900">{t('admin.title')}</h1>
         <div className="flex items-center gap-4">
           <span className="text-sm text-stone-600">{t('admin.loggedInAs')}: <strong>{email}</strong></span>
-          <form method="POST" action="/api/auth/logout">
-            <button className="bg-stone-200 hover:bg-stone-300 text-stone-700 px-4 py-2 rounded-md text-sm transition-colors">{t('nav.logout')}</button>
-          </form>
         </div>
       </div>
 

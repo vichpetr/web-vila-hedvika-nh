@@ -20,11 +20,16 @@ export default async function HomePage({
       </div>
 
       <section id="about" className="py-24 bg-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-stone-900 mb-8 tracking-tight">{t('nav.about')}</h2>
-          <div className="prose prose-stone prose-lg mx-auto text-stone-600 leading-relaxed space-y-6">
-            <p>{t('about.p1')}</p>
-            <p>{t('about.p2')}</p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-4xl font-bold text-stone-900 mb-12 tracking-tight text-center">{t('nav.about')}</h2>
+          <div className="flex flex-col md:flex-row gap-12 items-center">
+            <div className="md:w-[70%] prose prose-stone prose-lg text-stone-600 leading-relaxed space-y-6">
+              <p>{t('about.p1')}</p>
+              <p>{t('about.p2')}</p>
+            </div>
+            <div className="md:w-[30%] flex justify-center">
+              <img src="/logo.svg" alt="Vila Hedvika" className="w-full max-w-[280px] h-auto" />
+            </div>
           </div>
         </div>
       </section>

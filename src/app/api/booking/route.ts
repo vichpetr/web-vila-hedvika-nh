@@ -64,29 +64,59 @@ export async function POST(request: Request) {
     if (runtime.env.RESEND_API_KEY) {
       try {
         const { Resend } = await import('resend');
+        const { getClientEmailHtml, getAdminEmailHtml } = await import('@/lib/email');
         const resend = new Resend(runtime.env.RESEND_API_KEY);
-        let emailHtml = `<p>Rezervace: ${dateFrom} - ${dateTo}</p>`;
-        
+        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+
+        let bankAccount = '';
+        let templateCs = '';
+        let templateEn = '';
+
         if (db) {
-          const { results: s } = await db.prepare("SELECT value FROM settings WHERE key = 'email_template'").all();
-          if (s?.[0]?.value) {
-            emailHtml = s[0].value
-              .replace(/{{dateFrom}}/g, new Date(dateFrom).toLocaleDateString('cs-CZ'))
-              .replace(/{{dateTo}}/g, new Date(dateTo).toLocaleDateString('cs-CZ'))
-              .replace(/{{firstName}}/g, firstName)
-              .replace(/{{lastName}}/g, lastName)
-              .replace(/{{price}}/g, totalPrice.toString())
-              .replace(/{{variableSymbol}}/g, variableSymbol)
-              .replace(/\n/g, '<br>');
-          }
+          const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en')").all();
+          const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
+          bankAccount = sMap['bank_account'] || '';
+          templateCs = sMap['email_template'] || '';
+          templateEn = sMap['email_template_en'] || '';
         }
 
+        const emailData = {
+          firstName,
+          lastName,
+          email,
+          phone,
+          dateFrom,
+          dateTo,
+          totalPrice,
+          variableSymbol,
+          baseUrl,
+          bankAccount,
+          templateCs,
+          templateEn
+        };
+
+        // Send to client
         await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.cz>',
+          from: 'Vila Hedvika <info@vila-hedvika.net>',
           to: [email],
-          subject: `Potvrzení rezervace: Vila Hedvika`,
-          html: emailHtml,
+          subject: `Potvrzení přijetí rezervace: Vila Hedvika`,
+          html: await getClientEmailHtml(emailData),
         });
+
+        // Send to admins
+        if (db) {
+          const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+          const adminEmails = admins.map(a => a.email);
+
+          if (adminEmails.length > 0) {
+            await resend.emails.send({
+              from: 'Vila Hedvika <info@vila-hedvika.net>',
+              to: adminEmails,
+              subject: `NOVÁ REZERVACE: ${firstName} ${lastName}`,
+              html: await getAdminEmailHtml(emailData),
+            });
+          }
+        }
       } catch (e) {
         console.error('Email Error:', e);
       }

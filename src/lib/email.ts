@@ -1,0 +1,261 @@
+import QRCode from 'qrcode';
+
+export interface EmailData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dateFrom: string;
+  dateTo: string;
+  totalPrice: number;
+  variableSymbol: string;
+  baseUrl: string;
+  bankAccount?: string;
+  templateCs?: string;
+  templateEn?: string;
+}
+
+const colors = {
+  primary: '#03335a',
+  stone900: '#1c1917',
+  stone600: '#57534e',
+  stone100: '#f5f5f4',
+  white: '#ffffff'
+};
+
+// Use hosted PNG for best email compatibility
+const LOGO_URL = "https://www.vila-hedvika.net/logo-email.png";
+
+const footer = () => `
+  <div style="margin-top: 48px; padding-top: 32px; border-top: 1px solid #e5e5e0; color: ${colors.stone600}; font-size: 14px; text-align: center;">
+    <div style="margin-bottom: 16px;">
+      <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 40px; width: auto;" />
+    </div>
+    <p style="margin: 0; font-weight: 600; color: ${colors.stone900};">Vila Hedvika</p>
+    <p style="margin: 4px 0;">Nové Hrady, Česká republika</p>
+    <p style="margin: 12px 0;">
+      <a href="https://www.vila-hedvika.net" style="color: ${colors.primary}; text-decoration: none; font-weight: 500;">www.vila-hedvika.net</a>
+      <span style="margin: 0 8px; color: #d1d5db;">|</span>
+      <a href="mailto:info@vila-hedvika.net" style="color: ${colors.primary}; text-decoration: none; font-weight: 500;">info@vila-hedvika.net</a>
+    </p>
+  </div>
+`;
+
+async function fetchQrCodeBase64(bankAccount: string, amount: number, variableSymbol: string) {
+  try {
+    const [account, bank] = bankAccount.split('/');
+    // SPD format: SPD*1.0*ACC:{account}*AM:{amount}*CC:CZK*VS:{vs}
+    const spdString = `SPD*1.0*ACC:${account}${bank}*AM:${amount.toFixed(2)}*CC:CZK*VS:${variableSymbol}`;
+    
+    // We generate PNG locally using the library
+    const dataUrl = await QRCode.toDataURL(spdString, {
+      margin: 1,
+      width: 250,
+      color: {
+        dark: colors.primary,
+        light: '#ffffff'
+      }
+    });
+    return dataUrl;
+  } catch (e) {
+    console.error('QR Code generation error:', e);
+    return null;
+  }
+}
+
+function processTemplate(template: string, data: EmailData) {
+  return template
+    .replace(/{{firstName}}/g, data.firstName)
+    .replace(/{{lastName}}/g, data.lastName)
+    .replace(/{{dateFrom}}/g, new Date(data.dateFrom).toLocaleDateString('cs-CZ'))
+    .replace(/{{dateTo}}/g, new Date(data.dateTo).toLocaleDateString('cs-CZ'))
+    .replace(/{{price}}/g, data.totalPrice.toLocaleString('cs-CZ') + ' Kč')
+    .replace(/{{variableSymbol}}/g, data.variableSymbol)
+    .replace(/{{bankAccount}}/g, data.bankAccount || '')
+    .replace(/\n/g, '<br>');
+}
+
+export async function getBilingualEmailHtml(data: EmailData) {
+  const { bankAccount, totalPrice, variableSymbol, templateCs, templateEn } = data;
+  
+  const defaultCs = `Dobrý den, děkujeme za Vaši rezervaci v termínu {{dateFrom}} - {{dateTo}}.`;
+  const defaultEn = `Hello, thank you for your reservation for the dates {{dateFrom}} - {{dateTo}}.`;
+
+  const processedCs = processTemplate(templateCs || defaultCs, data);
+  const processedEn = processTemplate(templateEn || defaultEn, data);
+
+  let qrCodeHtml = '';
+  if (bankAccount && totalPrice > 0 && variableSymbol) {
+    const qrBase64 = await fetchQrCodeBase64(bankAccount, totalPrice, variableSymbol);
+    if (qrBase64) {
+      qrCodeHtml = `
+        <div style="margin: 40px 0; text-align: center; background-color: ${colors.stone100}; padding: 32px; border-radius: 16px;">
+          <h3 style="color: ${colors.primary}; margin-top: 0; margin-bottom: 20px; font-size: 18px; letter-spacing: -0.025em;">QR platba / QR Payment</h3>
+          <div style="background: white; display: inline-block; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <img src="${qrBase64}" alt="QR platba" style="width: 200px; height: 200px; display: block;" />
+          </div>
+          <div style="margin-top: 20px; font-size: 14px; color: ${colors.stone600}; line-height: 1.5;">
+            <p style="margin: 0;">Číslo účtu: <strong>${bankAccount}</strong></p>
+            <p style="margin: 4px 0;">Variabilní symbol: <strong>${variableSymbol}</strong></p>
+            <p style="margin: 4px 0;">Částka: <strong>${totalPrice.toLocaleString('cs-CZ')} Kč</strong></p>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  return `
+    <!DOCTYPE html>
+    <html lang="cs">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Vila Hedvika</title>
+    </head>
+    <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: ${colors.stone900};">
+      <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+        <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
+          <div style="text-align: center; margin-bottom: 40px;">
+            <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 60px; width: auto;" />
+          </div>
+          
+          <div style="font-size: 16px; line-height: 1.6; color: ${colors.stone900};">
+            ${processedCs}
+          </div>
+
+          <div style="border-top: 1px dashed #e5e7eb; margin: 32px 0; padding-top: 16px; color: #9ca3af; font-size: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em;">
+            English version below
+          </div>
+
+          <div style="font-size: 15px; line-height: 1.6; color: ${colors.stone600};">
+            ${processedEn}
+          </div>
+
+          ${qrCodeHtml}
+          
+          ${footer()}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+}
+
+export async function getAdminEmailHtml(data: EmailData) {
+  const { firstName, lastName, email, phone, dateFrom, dateTo, totalPrice, variableSymbol, baseUrl } = data;
+  
+  return `
+    <!DOCTYPE html>
+    <html lang="cs">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: ${colors.stone900};">
+      <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+        <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
+          <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 24px; letter-spacing: -0.025em;">Nová rezervace na webu</h2>
+          <p style="color: ${colors.stone600}; font-size: 16px;">V systému byla vytvořena nová rezervace.</p>
+          
+          <div style="background-color: ${colors.stone100}; padding: 24px; border-radius: 16px; margin: 32px 0;">
+            <h3 style="margin-top: 0; color: ${colors.primary}; font-size: 18px;">Detaily hosta</h3>
+            <p style="margin: 8px 0; font-size: 14px;"><strong>Jméno:</strong> ${firstName} ${lastName}</p>
+            <p style="margin: 8px 0; font-size: 14px;"><strong>Email:</strong> <a href="mailto:${email}" style="color: ${colors.primary};">${email}</a></p>
+            <p style="margin: 8px 0; font-size: 14px;"><strong>Telefon:</strong> ${phone}</p>
+            
+            <h3 style="margin-top: 24px; color: ${colors.primary}; font-size: 18px;">Detaily ubytování</h3>
+            <p style="margin: 8px 0; font-size: 14px;"><strong>Termín:</strong> ${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</p>
+            <p style="margin: 8px 0; font-size: 14px;"><strong>Cena:</strong> ${totalPrice.toLocaleString('cs-CZ')} Kč</p>
+            <p style="margin: 8px 0; font-size: 14px;"><strong>Variabilní symbol:</strong> ${variableSymbol}</p>
+          </div>
+          
+          <div style="text-align: center; margin-top: 32px;">
+            <a href="${baseUrl}/cs/admin" style="display: inline-block; background-color: ${colors.primary}; color: white; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 16px; transition: background-color 0.2s;">Přejít do administrace</a>
+          </div>
+          
+          ${footer()}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+}
+
+export async function getCancelEmailHtml(data: EmailData, isAdmin: boolean = false) {
+  const { firstName, lastName, dateFrom, dateTo } = data;
+  const title = isAdmin ? 'Rezervace byla zrušena' : 'Vaše rezervace byla zrušena';
+  const intro = isAdmin 
+    ? `Host <strong>${firstName} ${lastName}</strong> zrušil svou rezervaci.`
+    : `Dobrý den, Vaše rezervace ve Vile Hedvika byla úspěšně zrušena.`;
+
+  return `
+    <!DOCTYPE html>
+    <html lang="cs">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: ${colors.stone900};">
+      <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+        <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
+          <div style="text-align: center; margin-bottom: 40px;">
+            <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 60px; width: auto;" />
+          </div>
+          
+          <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 24px; letter-spacing: -0.025em; text-align: center;">${title}</h2>
+          <p style="color: ${colors.stone600}; font-size: 16px; text-align: center;">${intro}</p>
+          
+          <div style="background-color: #fee2e2; padding: 24px; border-radius: 16px; margin: 32px 0; text-align: center;">
+            <p style="margin: 0; font-size: 14px; color: #991b1b;"><strong>Termín:</strong> ${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</p>
+          </div>
+          
+          <p style="text-align: center; color: ${colors.stone600}; margin-top: 32px;">Doufáme, že se u nás ubytujete jindy!</p>
+          
+          ${footer()}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+}
+
+export async function getPaidEmailHtml(data: EmailData) {
+  const { firstName, dateFrom, dateTo } = data;
+
+  return `
+    <!DOCTYPE html>
+    <html lang="cs">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: ${colors.stone900};">
+      <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+        <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
+          <div style="text-align: center; margin-bottom: 40px;">
+            <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 60px; width: auto;" />
+          </div>
+          
+          <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 24px; letter-spacing: -0.025em; text-align: center;">Platba přijata</h2>
+          <p style="color: ${colors.stone600}; font-size: 16px; text-align: center;">Dobrý den, pane/paní ${firstName},</p>
+          <p style="color: ${colors.stone600}; font-size: 16px; text-align: center;">s radostí Vám oznamujeme, že jsme přijali platbu za Vaši rezervaci.</p>
+          
+          <div style="background-color: #f0fdf4; padding: 24px; border-radius: 16px; margin: 32px 0; text-align: center; border: 1px solid #bbf7d0;">
+            <p style="margin: 0; font-size: 16px; color: #166534;">Potvrzený termín:</p>
+            <p style="margin: 8px 0 0 0; font-size: 20px; font-weight: 700; color: #166534;">${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</p>
+          </div>
+          
+          <p style="text-align: center; color: ${colors.stone600}; margin-top: 32px;">Vaše rezervace je nyní plně potvrzena. Těšíme se na Vás!</p>
+          
+          ${footer()}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+}
+
+// Ensure the older function also returns the new bilingual version
+export async function getClientEmailHtml(data: EmailData) {
+  return await getBilingualEmailHtml(data);
+}

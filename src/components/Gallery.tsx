@@ -16,8 +16,6 @@ export default function Gallery({ lang }: { lang: string }) {
     { url: '/images/465810724.jpg', alt: 'Interiér 6' },
     { url: '/images/465810725.jpg', alt: 'Interiér 7' },
     { url: '/images/465810727.jpg', alt: 'Interiér 8' },
-    { url: '/images/465813503.jpg', alt: 'Exteriér 2' },
-    { url: '/images/465813504.jpg', alt: 'Exteriér 3' },
     { url: '/images/685733515.jpg', alt: 'Okolí 1' },
     { url: '/images/685733516.jpg', alt: 'Okolí 2' },
     { url: '/images/685733517.jpg', alt: 'Okolí 3' },
