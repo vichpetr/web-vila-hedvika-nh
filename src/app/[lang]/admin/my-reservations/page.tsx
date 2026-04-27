@@ -21,7 +21,7 @@ export default async function AdminMyReservationsPage({
 
   const db = getDB();
   const { results: reservations } = db ? await db.prepare(
-    "SELECT * FROM reservations WHERE user_id = ? OR email = ? ORDER BY date_from DESC"
+    "SELECT * FROM reservations WHERE user_id = ? OR (email = ? AND user_id IS NULL) ORDER BY date_from DESC"
   ).bind(user.id, user.email).all() : { results: [] };
 
   const { results: allSettings } = db ? await db.prepare("SELECT * FROM settings").all() : { results: [] };
@@ -36,6 +36,7 @@ export default async function AdminMyReservationsPage({
           user={user} 
           lang={lang} 
           settingsMap={settingsMap} 
+          hideHeader={true}
         />
       </div>
     </div>

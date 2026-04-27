@@ -9,12 +9,14 @@ export default function AccountClient({
   initialReservations, 
   user,
   lang,
-  settingsMap
+  settingsMap,
+  hideHeader = false
 }: { 
   initialReservations: any[], 
   user: any,
   lang: string,
-  settingsMap: Record<string, string>
+  settingsMap: Record<string, string>,
+  hideHeader?: boolean
 }) {
   const t = useTranslations(lang as any);
   const router = useRouter();
@@ -58,10 +60,12 @@ export default function AccountClient({
 
   return (
     <>
-      <div className="mb-12">
-        <h1 className="text-3xl font-bold text-stone-900 mb-2">{t('account.title')}</h1>
-        <p className="text-stone-500">{t('admin.loggedInAs')}: <strong>{user.email}</strong></p>
-      </div>
+      {!hideHeader && (
+        <div className="mb-12">
+          <h1 className="text-3xl font-bold text-stone-900 mb-2">{t('account.title')}</h1>
+          <p className="text-stone-500">{t('admin.loggedInAs')}: <strong>{user.email}</strong></p>
+        </div>
+      )}
 
       {initialReservations.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-stone-200 text-center shadow-sm">
