@@ -1,0 +1,40 @@
+'use client';
+
+import React from 'react';
+import { useTranslations } from '@/i18n/utils';
+import Link from 'next/link';
+
+export default function Hero({ lang }: { lang: string }) {
+  const t = useTranslations(lang as any);
+
+  return (
+    <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 z-0">
+        <img 
+          src="/images/456361517.jpg" 
+          alt="Vila Hedvika" 
+          className="w-full h-full object-cover brightness-50"
+        />
+      </div>
+      <div className="relative z-10 text-center text-white px-4 max-w-4xl">
+        <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight animate-fade-in">{t('hero.title')}</h1>
+        {t('hero.subtitle') && (
+          <p className="text-xl md:text-2xl mb-8 font-light italic text-stone-200">{t('hero.subtitle')}</p>
+        )}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link href="#booking" className="bg-white text-stone-900 px-8 py-3 rounded-full text-lg font-semibold hover:bg-stone-200 transition-all shadow-xl">
+            {t('nav.booking')}
+          </Link>
+        </div>
+      </div>
+
+      {/* Scroll Down Indicator */}
+      <Link href="#about" className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 text-white flex flex-col items-center gap-2 animate-bounce opacity-80 hover:opacity-100 transition-opacity">
+        <span className="text-[10px] uppercase tracking-[0.2em] font-medium">{t('hero.scrollDown')}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+      </Link>
+    </section>
+  );
+}

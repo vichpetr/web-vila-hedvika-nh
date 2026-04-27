@@ -1,9 +1,8 @@
 import { Lucia } from "lucia";
-import { D1Adapter } from "@lucia-auth/adapter-sqlite"; // Try direct D1 adapter
+import { D1Adapter } from "@lucia-auth/adapter-sqlite";
 import { Google } from "arctic";
 
 export function initializeLucia(d1: D1Database) {
-	// Use the basic D1 adapter which is often more stable in Vite SSR
 	const adapter = new D1Adapter(d1, {
 		user: "users",
 		session: "sessions"
@@ -13,7 +12,7 @@ export function initializeLucia(d1: D1Database) {
 		sessionCookie: {
       name: "auth_session",
 			attributes: {
-				secure: !import.meta.env.DEV
+				secure: process.env.NODE_ENV === "production"
 			}
 		},
 		getUserAttributes: (attributes: any) => {

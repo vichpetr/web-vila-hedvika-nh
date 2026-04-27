@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vila-hedvika-nh",
+  "compatibility_date": "2026-04-25",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "pages_build_output_dir": ".vercel/output/static",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NODE_VERSION": "22.12.0",
+    "APP_URL": "http://localhost:3000",
+    "GOOGLE_REDIRECT_URI": "https://web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vila-hedvika-db-prod",
+      "database_id": "760b7646-ab87-48b3-8fc1-7b48121ea526"
+    }
+  ],
+  "env": {
+    "preview": {
+      "vars": {
+        "NODE_VERSION": "22.12.0",
+        "GOOGLE_REDIRECT_URI": "https://feature-nextjs-migration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "vila-hedvika-db-preview",
+          "database_id": "055802ec-d3d6-4b4c-a874-510a32564852"
+        }
+      ]
+    }
+  }
+}

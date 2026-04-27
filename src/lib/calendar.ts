@@ -24,7 +24,11 @@ async function getAccessToken(env: any, readOnly = true) {
   const encodedClaim = b64url(JSON.stringify(claim));
   const signatureInput = `${encodedHeader}.${encodedClaim}`;
 
-  const privateKeyPem = env.GOOGLE_SERVICE_ACCOUNT_KEY.replace(/\\n/g, '\n');
+  const privateKeyPem = (env.GOOGLE_SERVICE_ACCOUNT_KEY || '').replace(/\\n/g, '\n');
+  if (!privateKeyPem || !privateKeyPem.includes('BEGIN PRIVATE KEY')) {
+    throw new Error('Google Calendar Private Key is missing or invalid.');
+  }
+  
   const pemContents = privateKeyPem
     .replace('-----BEGIN PRIVATE KEY-----', '')
     .replace('-----END PRIVATE KEY-----', '')

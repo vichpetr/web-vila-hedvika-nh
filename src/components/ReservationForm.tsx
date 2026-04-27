@@ -1,0 +1,221 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { useTranslations } from '@/i18n/utils';
+import { Loader2, CheckCircle2 } from 'lucide-react';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+interface Props {
+  lang: string;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export default function ReservationForm({ lang, startDate, endDate }: Props) {
+  const t = useTranslations(lang as any);
+  const containerRef = useRef<HTMLDivElement>(null);
+  
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [pricePerNight, setPricePerNight] = useState(3500);
+
+  useEffect(() => {
+    fetch('/api/availability')
+      .then(res => res.json())
+      .then(json => {
+        const data = json as { pricePerNight?: number };
+        if (data.pricePerNight) setPricePerNight(data.pricePerNight);
+      });
+  }, []);
+
+  const diffNights = startDate && endDate 
+    ? Math.ceil(Math.abs(new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24))
+    : 0;
+
+  const totalPrice = diffNights * pricePerNight;
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {};
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^(\+420|\+421)?\s?[1-9][0-9]{2}\s?[0-9]{3}\s?[0-9]{3}$/;
+
+    if (!formData.firstName) newErrors.firstName = t('booking.validation.firstName');
+    if (!formData.lastName) newErrors.lastName = t('booking.validation.lastName');
+    if (!emailRegex.test(formData.email)) newErrors.email = t('booking.validation.email');
+    if (!phoneRegex.test(formData.phone)) newErrors.phone = t('booking.validation.phone');
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...formData,
+          dateFrom: startDate,
+          dateTo: endDate,
+        }),
+      });
+
+      if (response.ok) {
+        setSuccess(true);
+        window.dispatchEvent(new CustomEvent('reservation-completed'));
+        setTimeout(() => {
+          setSuccess(false);
+          setFormData({ firstName: '', lastName: '', email: '', phone: '' });
+        }, 5000);
+      } else {
+        const res = await response.json() as { message?: string };
+        alert(res.message || 'Chyba při rezervaci');
+      }
+    } catch (err) {
+      alert('Chyba spojení');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (!startDate) return null;
+
+  return (
+    <div 
+      ref={containerRef}
+      className="bg-white p-8 rounded-xl shadow-lg border border-stone-100 max-w-2xl mx-auto animate-fade-in"
+    >
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold text-stone-800">{t('nav.booking')}</h2>
+        <div className="bg-stone-100 text-stone-600 px-3 py-1 rounded-full text-xs font-medium border border-stone-200">
+          {new Date(startDate).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB')} 
+          {endDate && ` - ${new Date(endDate).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB')}`}
+        </div>
+      </div>
+      
+      {success ? (
+        <div className="bg-green-50 border border-green-100 p-8 rounded-xl text-center space-y-4">
+          <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto" />
+          <p className="text-green-800 font-medium">{t('booking.confirmed')}</p>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          {endDate && (
+            <div className="bg-stone-50 p-4 rounded-lg border border-stone-200 mb-6">
+              <div className="flex justify-between items-center">
+                <span className="text-stone-600">{t('booking.totalPrice')}</span>
+                <div className="text-right">
+                  <span className="text-2xl font-bold text-stone-900">{totalPrice.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-GB')}</span>
+                  <span className="text-stone-900 font-bold ml-1">Kč</span>
+                  <div className="text-[10px] text-stone-500">
+                    {diffNights} {lang === 'cs' ? (diffNights === 1 ? 'noc' : (diffNights < 5 ? 'noci' : 'nocí')) : (diffNights === 1 ? 'night' : 'nights')} × {pricePerNight} Kč
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="firstName" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.firstName')} *</label>
+              <input 
+                type="text" 
+                id="firstName" 
+                value={formData.firstName}
+                onChange={e => {
+                  setFormData(prev => ({ ...prev, firstName: e.target.value }));
+                  setErrors(prev => ({ ...prev, firstName: '' }));
+                }}
+                className={cn(
+                  "w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-stone-500 outline-none transition-all",
+                  errors.firstName ? "border-red-500" : "border-stone-300"
+                )} 
+              />
+              {errors.firstName && <p className="text-red-500 text-[10px] mt-1">{errors.firstName}</p>}
+            </div>
+            <div>
+              <label htmlFor="lastName" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.lastName')} *</label>
+              <input 
+                type="text" 
+                id="lastName" 
+                value={formData.lastName}
+                onChange={e => {
+                  setFormData(prev => ({ ...prev, lastName: e.target.value }));
+                  setErrors(prev => ({ ...prev, lastName: '' }));
+                }}
+                className={cn(
+                  "w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-stone-500 outline-none transition-all",
+                  errors.lastName ? "border-red-500" : "border-stone-300"
+                )} 
+              />
+              {errors.lastName && <p className="text-red-500 text-[10px] mt-1">{errors.lastName}</p>}
+            </div>
+          </div>
+          
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
+            <input 
+              type="email" 
+              id="email" 
+              placeholder="email@priklad.cz"
+              value={formData.email}
+              onChange={e => {
+                setFormData(prev => ({ ...prev, email: e.target.value }));
+                setErrors(prev => ({ ...prev, email: '' }));
+              }}
+              className={cn(
+                "w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-stone-500 outline-none transition-all",
+                errors.email ? "border-red-500" : "border-stone-300"
+              )} 
+            />
+            {errors.email && <p className="text-red-500 text-[10px] mt-1">{errors.email}</p>}
+          </div>
+          
+          <div>
+            <label htmlFor="phone" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
+            <input 
+              type="tel" 
+              id="phone" 
+              placeholder="+420 123 456 789"
+              value={formData.phone}
+              onChange={e => {
+                setFormData(prev => ({ ...prev, phone: e.target.value }));
+                setErrors(prev => ({ ...prev, phone: '' }));
+              }}
+              className={cn(
+                "w-full px-4 py-2 border rounded-md focus:ring-2 focus:ring-stone-500 outline-none transition-all",
+                errors.phone ? "border-red-500" : "border-stone-300"
+              )} 
+            />
+            {errors.phone && <p className="text-red-500 text-[10px] mt-1">{errors.phone}</p>}
+          </div>
+          
+          <button 
+            type="submit" 
+            disabled={isSubmitting || !endDate}
+            className="w-full bg-stone-800 text-white py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors shadow-md mt-4 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {isSubmitting && <Loader2 className="animate-spin h-4 w-4" />}
+            {t('booking.submit')}
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
