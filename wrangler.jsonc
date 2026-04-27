@@ -21,6 +21,19 @@
     }
   ],
   "env": {
+    "local": {
+      "vars": {
+        "NODE_VERSION": "22.12.0",
+        "GOOGLE_REDIRECT_URI": "http://localhost:8788/api/auth/callback/google"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "vila-hedvika-db-local",
+          "database_id": "eaa442f5-a4a1-4e7b-891a-b5cfa2d939d3"
+        }
+      ]
+    },
     "preview": {
       "vars": {
         "NODE_VERSION": "22.12.0",

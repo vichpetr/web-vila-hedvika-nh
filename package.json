@@ -7,10 +7,10 @@
   },
   "scripts": {
     "dev": "next dev",
-    "dev:pages": "npm run pages:build && npx wrangler pages dev .vercel/output/static --d1 DB=vila-hedvika-db-prod --persist-to .wrangler/state/v3 --local --compatibility-flag nodejs_compat",
+    "dev:pages": "npm run pages:build && npx wrangler pages dev .vercel/output/static --env local --persist-to .wrangler/state/v3 --local --compatibility-flag nodejs_compat",
     "build": "next build",
     "pages:build": "npx @cloudflare/next-on-pages",
-    "db:init:local": "wrangler d1 execute vila-hedvika-db-prod --local --file=./schema.sql --config wrangler.jsonc --persist-to .wrangler/state/v3",
+    "db:init:local": "npx wrangler d1 execute vila-hedvika-db-local --local --env local --file=./schema.sql --config wrangler.jsonc --persist-to .wrangler/state/v3 && npx wrangler d1 execute vila-hedvika-db-local --local --env local --file=./migrations/0001_seed_new_settings.sql --config wrangler.jsonc --persist-to .wrangler/state/v3",
     "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.jsonc",
     "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.jsonc",
     "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
