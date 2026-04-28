@@ -24,11 +24,24 @@ try {
   if (!config.env.preview) config.env.preview = {};
   if (!config.env.preview.vars) config.env.preview.vars = {};
 
-  // 5. Handle Preview (Feature branches)
-  if (cleanBranch !== 'main') {
-    const previewUrl = `https://${cleanBranch}.${BASE_DOMAIN}/api/auth/callback/google`;
-    config.env.preview.vars.GOOGLE_REDIRECT_URI = previewUrl;
-    console.log(`✅ Updated wrangler.jsonc with Preview URL: ${previewUrl}`);
+  // 5. Handle URL Synchronization
+  if (cleanBranch === 'main' || cleanBranch === 'master') {
+    const prodBase = 'https://www.vila-hedvika.net';
+    const redirectUrl = 'https://vila-hedvika.net/api/auth/callback/google';
+    
+    config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
+    config.env.preview.vars.APP_URL = prodBase;
+    
+    console.log(`✅ Updated wrangler.jsonc with Production URLs for branch: ${cleanBranch}`);
+  } else {
+    const previewBase = `https://${cleanBranch}.${BASE_DOMAIN}`;
+    const redirectUrl = `${previewBase}/api/auth/callback/google`;
+    
+    config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
+    config.env.preview.vars.APP_URL = previewBase;
+    
+    console.log(`✅ Updated wrangler.jsonc with Preview URL: ${redirectUrl}`);
+    console.log(`✅ Updated wrangler.jsonc with APP_URL: ${previewBase}`);
   }
 
   // 6. Write back to file
