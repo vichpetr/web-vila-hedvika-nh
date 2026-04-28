@@ -78,10 +78,10 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
 
       if (response.ok) {
         setSuccess(true);
-        window.dispatchEvent(new CustomEvent('reservation-completed'));
         setTimeout(() => {
           setSuccess(false);
           setFormData({ firstName: '', lastName: '', email: '', phone: '' });
+          window.dispatchEvent(new CustomEvent('reservation-completed'));
         }, 5000);
       } else {
         const res = await response.json() as { message?: string };
