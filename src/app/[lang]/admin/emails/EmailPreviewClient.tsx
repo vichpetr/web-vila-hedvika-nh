@@ -76,10 +76,10 @@ export default function EmailPreviewClient() {
 
         {/* Preview Area */}
         <div className="flex-grow">
-          <div className="bg-stone-200 rounded-2xl p-4 sm:p-8 flex justify-center items-start min-h-[800px] border border-stone-300">
+          <div className="bg-stone-200 rounded-3xl p-4 sm:p-8 flex justify-center items-center h-[900px] border border-stone-300">
             <div 
               className={`bg-white shadow-2xl transition-all duration-300 overflow-hidden ${
-                viewMode === 'desktop' ? 'w-full' : 'w-[375px] h-[667px] rounded-[3rem] border-[12px] border-stone-900 shadow-stone-400'
+                viewMode === 'desktop' ? 'w-full h-full rounded-xl' : 'w-[375px] h-[667px] rounded-[3rem] border-[12px] border-stone-900 shadow-stone-400'
               }`}
             >
               <iframe 
