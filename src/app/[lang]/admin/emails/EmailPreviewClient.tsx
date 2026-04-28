@@ -11,6 +11,7 @@ export default function EmailPreviewClient() {
     { id: 'client', label: 'Potvrzení rezervace (Klient)', icon: Mail, color: 'text-blue-600' },
     { id: 'admin', label: 'Nová rezervace (Admin)', icon: ShieldCheck, color: 'text-stone-700' },
     { id: 'paid', label: 'Platba přijata (Klient)', icon: CheckCircle, color: 'text-green-600' },
+    { id: 'thank-you', label: 'Poděkování (Klient)', icon: CheckCircle, color: 'text-purple-600' },
     { id: 'cancel', label: 'Zrušení rezervace (Klient)', icon: XCircle, color: 'text-red-600' },
     { id: 'cancel-admin', label: 'Zrušení rezervace (Admin)', icon: User, color: 'text-orange-600' },
   ];

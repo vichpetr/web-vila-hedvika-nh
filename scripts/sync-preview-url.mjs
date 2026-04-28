@@ -31,6 +31,7 @@ try {
     
     config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
     config.env.preview.vars.APP_URL = prodBase;
+    config.env.preview.vars.CRON_SECRET = config.vars.CRON_SECRET || 'replace-with-secure-token';
     
     console.log(`✅ Updated wrangler.jsonc with Production URLs for branch: ${cleanBranch}`);
   } else {
@@ -39,6 +40,7 @@ try {
     
     config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
     config.env.preview.vars.APP_URL = previewBase;
+    config.env.preview.vars.CRON_SECRET = 'preview-secret';
     
     console.log(`✅ Updated wrangler.jsonc with Preview URL: ${redirectUrl}`);
     console.log(`✅ Updated wrangler.jsonc with APP_URL: ${previewBase}`);

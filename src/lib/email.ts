@@ -311,6 +311,83 @@ export async function getPaidEmailHtml(data: EmailData): Promise<EmailResponse> 
   return { html };
 }
 
+export async function getThankYouEmailHtml(data: EmailData): Promise<EmailResponse> {
+  const { firstName } = data;
+  const reviewLink = 'https://share.google/bjR0jPC7AdqFIlqdO';
+
+  const processedCs = `
+    Dobrý den, ${firstName},<br><br>
+    děkujeme, že jste si pro svůj pobyt vybrali Vilu Hedvika. Doufáme, že jste si čas u nás užili a odvezli si krásné vzpomínky.<br><br>
+    Budeme velmi rádi, pokud se o svou zkušenost podělíte s ostatními a napíšete nám krátkou recenzi na Google. Pomůže nám to neustále se zlepšovat.<br><br>
+    Přejeme Vám krásný den a doufáme, že se u nás v budoucnu znovu ubytujete.
+  `;
+
+  const processedEn = `
+    Hello ${firstName},<br><br>
+    thank you for choosing Vila Hedvika for your stay. We hope you enjoyed your time with us and made some wonderful memories.<br><br>
+    We would be very grateful if you could share your experience with others and write a short review on Google. It helps us to keep improving.<br><br>
+    We wish you a wonderful day and hope to welcome you back in the future.
+  `;
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="cs">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Vila Hedvika</title>
+      <style>
+        @media only screen and (max-width: 600px) {
+          .mobile-only { display: block !important; max-height: none !important; overflow: visible !important; padding: 12px 0 !important; border-bottom: 1px solid #f3f4f6 !important; }
+        }
+      </style>
+    </head>
+    <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: ${colors.stone900};">
+      <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+        <div style="background-color: ${colors.white}; border-radius: 24px; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid #e5e5e0;">
+          
+          <div style="text-align: center; margin-bottom: 24px;">
+            <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 50px; width: auto;" />
+          </div>
+
+          <div class="mobile-only" style="display: none; max-height: 0px; overflow: hidden; color: #9ca3af; font-size: 11px; text-align: center; text-transform: uppercase; letter-spacing: 0.1em;">
+            English version below / Anglická verze níže
+          </div>
+          
+          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top; margin-top: 32px; margin-bottom: 32px;">
+            <div style="padding-right: 20px;">
+              <div style="font-size: 15px; line-height: 1.6; color: ${colors.stone900};">
+                ${processedCs}
+              </div>
+              <div style="margin-top: 32px;">
+                <a href="${reviewLink}" style="display: inline-block; background-color: ${colors.primary}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;">Napsat recenzi na Google</a>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top; margin-top: 32px;">
+            <div style="padding-left: 20px; border-left: 1px solid #f3f4f6;">
+              <div style="font-size: 15px; line-height: 1.6; color: ${colors.stone900};">
+                ${processedEn}
+              </div>
+              <div style="margin-top: 32px;">
+                <a href="${reviewLink}" style="display: inline-block; background-color: ${colors.primary}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;">Write a review on Google</a>
+              </div>
+            </div>
+          </div>
+
+          <div style="clear: both;"></div>
+          
+          ${footer(data)}
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return { html };
+}
+
 // Ensure the older function also returns the new bilingual version
 export async function getClientEmailHtml(data: EmailData): Promise<EmailResponse> {
   return await getBilingualEmailHtml(data);

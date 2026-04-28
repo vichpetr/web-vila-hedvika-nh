@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS reservations (
   price REAL,
   variable_symbol TEXT,
   google_event_id TEXT,
+  thank_you_sent INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 

@@ -1,6 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { getClientEmailHtml, getAdminEmailHtml, getPaidEmailHtml, getCancelEmailHtml, EmailData } from "@/lib/email";
+import { getClientEmailHtml, getAdminEmailHtml, getPaidEmailHtml, getCancelEmailHtml, getThankYouEmailHtml, EmailData } from "@/lib/email";
 
 export const runtime = "edge";
 
@@ -55,6 +55,9 @@ export async function GET(request: Request) {
         break;
       case 'cancel-admin':
         result = await getCancelEmailHtml(sampleData, true);
+        break;
+      case 'thank-you':
+        result = await getThankYouEmailHtml(sampleData);
         break;
       default:
         result = await getClientEmailHtml(sampleData);
