@@ -38,22 +38,25 @@ const footer = (data: EmailData) => `
   </div>
 `;
 
-async function fetchQrCodeBase64(bankAccount: string, amount: number, variableSymbol: string) {
+async function generateQrCodeBuffer(bankAccount: string, amount: number, variableSymbol: string) {
   try {
     const [account, bank] = bankAccount.split('/');
     // SPD format: SPD*1.0*ACC:{account}*AM:{amount}*CC:CZK*VS:{vs}
     const spdString = `SPD*1.0*ACC:${account}${bank}*AM:${amount.toFixed(2)}*CC:CZK*VS:${variableSymbol}`;
     
-    // We generate PNG locally using the library
+    // Generate PNG as Data URL and convert to Buffer for Resend
     const dataUrl = await QRCode.toDataURL(spdString, {
       margin: 1,
-      width: 250,
+      width: 400,
+      errorCorrectionLevel: 'M',
       color: {
         dark: colors.primary,
         light: '#ffffff'
       }
     });
-    return dataUrl;
+
+    const base64Data = dataUrl.split(',')[1];
+    return Buffer.from(base64Data, 'base64');
   } catch (e) {
     console.error('QR Code generation error:', e);
     return null;
@@ -72,7 +75,12 @@ function processTemplate(template: string, data: EmailData) {
     .replace(/\n/g, '<br>');
 }
 
-export async function getBilingualEmailHtml(data: EmailData) {
+export interface EmailResponse {
+  html: string;
+  attachments?: any[];
+}
+
+export async function getBilingualEmailHtml(data: EmailData): Promise<EmailResponse> {
   const { bankAccount, totalPrice, variableSymbol, templateCs, templateEn } = data;
   
   const defaultCs = `Dobrý den, děkujeme za Vaši rezervaci v termínu {{dateFrom}} - {{dateTo}}.`;
@@ -82,14 +90,23 @@ export async function getBilingualEmailHtml(data: EmailData) {
   const processedEn = processTemplate(templateEn || defaultEn, data);
 
   let qrCodeHtml = '';
+  const attachments = [];
+
   if (bankAccount && totalPrice > 0 && variableSymbol) {
-    const qrBase64 = await fetchQrCodeBase64(bankAccount, totalPrice, variableSymbol);
-    if (qrBase64) {
+    const qrBuffer = await generateQrCodeBuffer(bankAccount, totalPrice, variableSymbol);
+    if (qrBuffer) {
+      const contentId = 'qr-payment-code';
+      attachments.push({
+        filename: `qr-platba-${variableSymbol}.png`,
+        content: qrBuffer,
+        content_id: contentId,
+      });
+
       qrCodeHtml = `
         <div style="margin: 40px 0; text-align: center; background-color: ${colors.stone100}; padding: 32px; border-radius: 16px;">
           <h3 style="color: ${colors.primary}; margin-top: 0; margin-bottom: 20px; font-size: 18px; letter-spacing: -0.025em;">QR platba / QR Payment</h3>
           <div style="background: white; display: inline-block; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb;">
-            <img src="${qrBase64}" alt="QR platba" style="width: 200px; height: 200px; display: block;" />
+            <img src="cid:${contentId}" alt="QR platba" style="width: 200px; height: 200px; display: block;" />
           </div>
           <div style="margin-top: 20px; font-size: 14px; color: ${colors.stone600}; line-height: 1.5;">
             <p style="margin: 0;">Číslo účtu: <strong>${bankAccount}</strong></p>
@@ -101,7 +118,7 @@ export async function getBilingualEmailHtml(data: EmailData) {
     }
   }
 
-  return `
+  const html = `
     <!DOCTYPE html>
     <html lang="cs">
     <head>
@@ -136,12 +153,14 @@ export async function getBilingualEmailHtml(data: EmailData) {
     </body>
     </html>
   `;
+
+  return { html, attachments };
 }
 
-export async function getAdminEmailHtml(data: EmailData) {
+export async function getAdminEmailHtml(data: EmailData): Promise<EmailResponse> {
   const { firstName, lastName, email, phone, dateFrom, dateTo, totalPrice, variableSymbol, baseUrl } = data;
   
-  return `
+  const html = `
     <!DOCTYPE html>
     <html lang="cs">
     <head>
@@ -176,16 +195,17 @@ export async function getAdminEmailHtml(data: EmailData) {
     </body>
     </html>
   `;
+  return { html };
 }
 
-export async function getCancelEmailHtml(data: EmailData, isAdmin: boolean = false) {
+export async function getCancelEmailHtml(data: EmailData, isAdmin: boolean = false): Promise<EmailResponse> {
   const { firstName, lastName, dateFrom, dateTo } = data;
   const title = isAdmin ? 'Rezervace byla zrušena' : 'Vaše rezervace byla zrušena';
   const intro = isAdmin 
     ? `Host <strong>${firstName} ${lastName}</strong> zrušil svou rezervaci.`
     : `Dobrý den, Vaše rezervace ve Vile Hedvika byla úspěšně zrušena.`;
 
-  return `
+  const html = `
     <!DOCTYPE html>
     <html lang="cs">
     <head>
@@ -214,12 +234,13 @@ export async function getCancelEmailHtml(data: EmailData, isAdmin: boolean = fal
     </body>
     </html>
   `;
+  return { html };
 }
 
-export async function getPaidEmailHtml(data: EmailData) {
+export async function getPaidEmailHtml(data: EmailData): Promise<EmailResponse> {
   const { firstName, dateFrom, dateTo } = data;
 
-  return `
+  const html = `
     <!DOCTYPE html>
     <html lang="cs">
     <head>
@@ -250,9 +271,10 @@ export async function getPaidEmailHtml(data: EmailData) {
     </body>
     </html>
   `;
+  return { html };
 }
 
 // Ensure the older function also returns the new bilingual version
-export async function getClientEmailHtml(data: EmailData) {
+export async function getClientEmailHtml(data: EmailData): Promise<EmailResponse> {
   return await getBilingualEmailHtml(data);
 }

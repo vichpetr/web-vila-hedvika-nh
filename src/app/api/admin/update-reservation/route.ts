@@ -58,14 +58,15 @@ export async function POST(request: Request) {
           baseUrl
         };
 
-        const html = await getPaidEmailHtml(emailData);
+        const emailResponse = await getPaidEmailHtml(emailData);
 
         // Send to client
         await resend.emails.send({
           from: 'Vila Hedvika <info@vila-hedvika.net>',
           to: [reservation.email],
           subject: `Platba přijata: Vila Hedvika`,
-          html,
+          html: emailResponse.html,
+          attachments: emailResponse.attachments,
         });
 
         // Send to admins
@@ -78,7 +79,8 @@ export async function POST(request: Request) {
               from: 'Vila Hedvika <info@vila-hedvika.net>',
               to: adminEmails,
               subject: `PLATBA PŘIJATA: ${reservation.first_name} ${reservation.last_name}`,
-              html,
+              html: emailResponse.html,
+              attachments: emailResponse.attachments,
             });
           }
         }

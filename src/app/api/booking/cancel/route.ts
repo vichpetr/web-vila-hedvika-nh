@@ -50,12 +50,14 @@ export async function POST(request: Request) {
           baseUrl
         };
 
+        const clientEmail = await getCancelEmailHtml(emailData);
         // Send to client
         await resend.emails.send({
           from: 'Vila Hedvika <info@vila-hedvika.net>',
           to: [reservation.email],
           subject: `Potvrzení zrušení rezervace: Vila Hedvika`,
-          html: await getCancelEmailHtml(emailData),
+          html: clientEmail.html,
+          attachments: clientEmail.attachments,
         });
 
         // Send to admins
@@ -64,11 +66,13 @@ export async function POST(request: Request) {
           const adminEmails = (admins || []).map(a => a.email);
 
           if (adminEmails.length > 0) {
+            const adminEmail = await getCancelEmailHtml(emailData, true);
             await resend.emails.send({
               from: 'Vila Hedvika <info@vila-hedvika.net>',
               to: adminEmails,
               subject: `ZRUŠENÍ REZERVACE: ${reservation.first_name} ${reservation.last_name}`,
-              html: await getCancelEmailHtml(emailData, true),
+              html: adminEmail.html,
+              attachments: adminEmail.attachments,
             });
           }
         }
