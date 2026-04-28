@@ -54,7 +54,7 @@ export async function GET(request: Request) {
       // For the first attachment (QR code)
       const attachment = result.attachments[0];
       const base64 = attachment.content.toString('base64');
-      html = html.replace('cid:qr-payment-code', `data:image/png;base64,${base64}`);
+      html = html.replace(/cid:qr-payment-code/g, `data:image/png;base64,${base64}`);
     }
 
     return new Response(html, {

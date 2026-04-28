@@ -26,7 +26,7 @@ const colors = {
 const footer = (data: EmailData) => `
   <div style="margin-top: 48px; padding-top: 32px; border-top: 1px solid #e5e5e0; color: ${colors.stone600}; font-size: 14px; text-align: center;">
     <div style="margin-bottom: 16px;">
-      <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 40px; width: auto;" />
+      <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 50px; width: auto;" />
     </div>
     <p style="margin: 0; font-weight: 600; color: ${colors.stone900};">Vila Hedvika</p>
     <p style="margin: 4px 0;">Nové Hrady, Česká republika</p>
@@ -122,6 +122,17 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>Vila Hedvika</title>
+      <style>
+        @media only screen and (max-width: 600px) {
+          .mobile-only {
+            display: block !important;
+            max-height: none !important;
+            overflow: visible !important;
+            padding: 12px 0 !important;
+            border-bottom: 1px solid #f3f4f6 !important;
+          }
+        }
+      </style>
     </head>
     <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: ${colors.stone900};">
       <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
@@ -131,7 +142,7 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
             <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 50px; width: auto;" />
           </div>
 
-          <div style="margin-bottom: 32px; color: #9ca3af; font-size: 11px; text-align: center; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid #f3f4f6; padding-bottom: 12px;">
+          <div class="mobile-only" style="display: none; max-height: 0px; overflow: hidden; color: #9ca3af; font-size: 11px; text-align: center; text-transform: uppercase; letter-spacing: 0.1em;">
             English version below / Anglická verze níže
           </div>
           
@@ -140,7 +151,7 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
           <tr>
           <td style="width: 50%; vertical-align: top;">
           <![endif]-->
-          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top; margin-bottom: 32px;">
+          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top; margin-top: 32px; margin-bottom: 32px;">
             <div style="padding-right: 20px;">
               <div style="font-size: 15px; line-height: 1.6; color: ${colors.stone900};">
                 ${processedCs}
@@ -152,9 +163,9 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
           </td>
           <td style="width: 50%; vertical-align: top;">
           <![endif]-->
-          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top;">
+          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top; margin-top: 32px;">
             <div style="padding-left: 20px; border-left: 1px solid #f3f4f6;">
-              <div style="font-size: 14px; line-height: 1.6; color: ${colors.stone600};">
+              <div style="font-size: 15px; line-height: 1.6; color: ${colors.stone900};">
                 ${processedEn}
               </div>
               ${qrImgTag}
