@@ -23,18 +23,15 @@ const colors = {
   white: '#ffffff'
 };
 
-// Use hosted PNG for best email compatibility
-const LOGO_URL = "https://www.vila-hedvika.net/logo-email.png";
-
-const footer = () => `
+const footer = (data: EmailData) => `
   <div style="margin-top: 48px; padding-top: 32px; border-top: 1px solid #e5e5e0; color: ${colors.stone600}; font-size: 14px; text-align: center;">
     <div style="margin-bottom: 16px;">
-      <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 40px; width: auto;" />
+      <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 40px; width: auto;" />
     </div>
     <p style="margin: 0; font-weight: 600; color: ${colors.stone900};">Vila Hedvika</p>
     <p style="margin: 4px 0;">Nové Hrady, Česká republika</p>
     <p style="margin: 12px 0;">
-      <a href="https://www.vila-hedvika.net" style="color: ${colors.primary}; text-decoration: none; font-weight: 500;">www.vila-hedvika.net</a>
+      <a href="${data.baseUrl}" style="color: ${colors.primary}; text-decoration: none; font-weight: 500;">${data.baseUrl.replace(/^https?:\/\//, '')}</a>
       <span style="margin: 0 8px; color: #d1d5db;">|</span>
       <a href="mailto:info@vila-hedvika.net" style="color: ${colors.primary}; text-decoration: none; font-weight: 500;">info@vila-hedvika.net</a>
     </p>
@@ -116,7 +113,7 @@ export async function getBilingualEmailHtml(data: EmailData) {
       <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
         <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
           <div style="text-align: center; margin-bottom: 40px;">
-            <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 60px; width: auto;" />
+            <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 60px; width: auto;" />
           </div>
           
           <div style="font-size: 16px; line-height: 1.6; color: ${colors.stone900};">
@@ -133,7 +130,7 @@ export async function getBilingualEmailHtml(data: EmailData) {
 
           ${qrCodeHtml}
           
-          ${footer()}
+          ${footer(data)}
         </div>
       </div>
     </body>
@@ -173,7 +170,7 @@ export async function getAdminEmailHtml(data: EmailData) {
             <a href="${baseUrl}/cs/admin" style="display: inline-block; background-color: ${colors.primary}; color: white; padding: 14px 32px; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 16px; transition: background-color 0.2s;">Přejít do administrace</a>
           </div>
           
-          ${footer()}
+          ${footer(data)}
         </div>
       </div>
     </body>
@@ -199,7 +196,7 @@ export async function getCancelEmailHtml(data: EmailData, isAdmin: boolean = fal
       <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
         <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
           <div style="text-align: center; margin-bottom: 40px;">
-            <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 60px; width: auto;" />
+            <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 60px; width: auto;" />
           </div>
           
           <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 24px; letter-spacing: -0.025em; text-align: center;">${title}</h2>
@@ -211,7 +208,7 @@ export async function getCancelEmailHtml(data: EmailData, isAdmin: boolean = fal
           
           <p style="text-align: center; color: ${colors.stone600}; margin-top: 32px;">Doufáme, že se u nás ubytujete jindy!</p>
           
-          ${footer()}
+          ${footer(data)}
         </div>
       </div>
     </body>
@@ -233,7 +230,7 @@ export async function getPaidEmailHtml(data: EmailData) {
       <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
         <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
           <div style="text-align: center; margin-bottom: 40px;">
-            <img src="${LOGO_URL}" alt="Vila Hedvika" style="height: 60px; width: auto;" />
+            <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 60px; width: auto;" />
           </div>
           
           <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 24px; letter-spacing: -0.025em; text-align: center;">Platba přijata</h2>
@@ -247,7 +244,7 @@ export async function getPaidEmailHtml(data: EmailData) {
           
           <p style="text-align: center; color: ${colors.stone600}; margin-top: 32px;">Vaše rezervace je nyní plně potvrzena. Těšíme se na Vás!</p>
           
-          ${footer()}
+          ${footer(data)}
         </div>
       </div>
     </body>
