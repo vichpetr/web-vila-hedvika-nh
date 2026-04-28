@@ -12,6 +12,9 @@ export const metadata: Metadata = {
     apple: "/apple-touch-icon.png",
   },
   manifest: "/site.webmanifest",
+  other: {
+    "seznam-wmt": "9SD1jb4jaHP1TPNSPpa2tg1L9nt4GGpu",
+  },
 };
 
 export const runtime = "edge";
