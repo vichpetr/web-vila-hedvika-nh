@@ -89,8 +89,8 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
   const processedCs = processTemplate(templateCs || defaultCs, data);
   const processedEn = processTemplate(templateEn || defaultEn, data);
 
-  let qrCodeHtml = '';
   const attachments = [];
+  let qrImgTag = '';
 
   if (bankAccount && totalPrice > 0 && variableSymbol) {
     const qrBuffer = await generateQrCodeBuffer(bankAccount, totalPrice, variableSymbol);
@@ -101,17 +101,14 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
         content: qrBuffer,
         content_id: contentId,
       });
-
-      qrCodeHtml = `
-        <div style="margin: 40px 0; text-align: center; background-color: ${colors.stone100}; padding: 32px; border-radius: 16px;">
-          <h3 style="color: ${colors.primary}; margin-top: 0; margin-bottom: 20px; font-size: 18px; letter-spacing: -0.025em;">QR platba / QR Payment</h3>
-          <div style="background: white; display: inline-block; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb;">
-            <img src="cid:${contentId}" alt="QR platba" style="width: 200px; height: 200px; display: block;" />
+      qrImgTag = `
+        <div style="margin-top: 24px; text-align: center;">
+          <div style="background: white; display: inline-block; padding: 8px; border-radius: 8px; border: 1px solid #e5e7eb;">
+            <img src="cid:${contentId}" alt="QR platba" style="width: 150px; height: 150px; display: block;" />
           </div>
-          <div style="margin-top: 20px; font-size: 14px; color: ${colors.stone600}; line-height: 1.5;">
-            <p style="margin: 0;">Číslo účtu: <strong>${bankAccount}</strong></p>
-            <p style="margin: 4px 0;">Variabilní symbol: <strong>${variableSymbol}</strong></p>
-            <p style="margin: 4px 0;">Částka: <strong>${totalPrice.toLocaleString('cs-CZ')} Kč</strong></p>
+          <div style="margin-top: 12px; font-size: 12px; color: ${colors.stone600}; line-height: 1.4;">
+            <p style="margin: 0;">VS: <strong>${variableSymbol}</strong></p>
+            <p style="margin: 2px 0;"><strong>${totalPrice.toLocaleString('cs-CZ')} Kč</strong></p>
           </div>
         </div>
       `;
@@ -127,25 +124,49 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
       <title>Vila Hedvika</title>
     </head>
     <body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f9fafb; color: ${colors.stone900};">
-      <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-        <div style="background-color: ${colors.white}; border-radius: 24px; padding: 48px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); border: 1px solid #e5e5e0;">
-          <div style="text-align: center; margin-bottom: 40px;">
-            <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 60px; width: auto;" />
+      <div style="max-width: 800px; margin: 0 auto; padding: 20px;">
+        <div style="background-color: ${colors.white}; border-radius: 24px; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border: 1px solid #e5e5e0;">
+          
+          <div style="text-align: center; margin-bottom: 24px;">
+            <img src="${data.baseUrl}/logo-email.png" alt="Vila Hedvika" style="height: 50px; width: auto;" />
+          </div>
+
+          <div style="margin-bottom: 32px; color: #9ca3af; font-size: 11px; text-align: center; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid #f3f4f6; padding-bottom: 12px;">
+            English version below / Anglická verze níže
           </div>
           
-          <div style="font-size: 16px; line-height: 1.6; color: ${colors.stone900};">
-            ${processedCs}
+          <!--[if mso]>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+          <tr>
+          <td style="width: 50%; vertical-align: top;">
+          <![endif]-->
+          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top; margin-bottom: 32px;">
+            <div style="padding-right: 20px;">
+              <div style="font-size: 15px; line-height: 1.6; color: ${colors.stone900};">
+                ${processedCs}
+              </div>
+              ${qrImgTag}
+            </div>
           </div>
-
-          <div style="border-top: 1px dashed #e5e7eb; margin: 32px 0; padding-top: 16px; color: #9ca3af; font-size: 12px; text-align: center; text-transform: uppercase; letter-spacing: 0.05em;">
-            English version below
+          <!--[if mso]>
+          </td>
+          <td style="width: 50%; vertical-align: top;">
+          <![endif]-->
+          <div style="display: inline-block; width: 100%; max-width: 340px; vertical-align: top;">
+            <div style="padding-left: 20px; border-left: 1px solid #f3f4f6;">
+              <div style="font-size: 14px; line-height: 1.6; color: ${colors.stone600};">
+                ${processedEn}
+              </div>
+              ${qrImgTag}
+            </div>
           </div>
+          <!--[if mso]>
+          </td>
+          </tr>
+          </table>
+          <![endif]-->
 
-          <div style="font-size: 15px; line-height: 1.6; color: ${colors.stone600};">
-            ${processedEn}
-          </div>
-
-          ${qrCodeHtml}
+          <div style="clear: both;"></div>
           
           ${footer(data)}
         </div>
