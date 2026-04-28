@@ -12,7 +12,20 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const type = url.searchParams.get('type') || 'client';
     const runtime = getRuntime();
+    const db = runtime.env.DB;
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+
+    let bankAccount = '123456789/0100';
+    let templateCs = '';
+    let templateEn = '';
+
+    if (db) {
+      const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en')").all();
+      const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
+      if (sMap['bank_account']) bankAccount = sMap['bank_account'];
+      templateCs = sMap['email_template'] || '';
+      templateEn = sMap['email_template_en'] || '';
+    }
 
     const sampleData: EmailData = {
       firstName: 'Petr',
@@ -24,9 +37,9 @@ export async function GET(request: Request) {
       totalPrice: 10500,
       variableSymbol: '2604286726',
       baseUrl: baseUrl,
-      bankAccount: '123456789/0100',
-      templateCs: '',
-      templateEn: ''
+      bankAccount: bankAccount,
+      templateCs: templateCs,
+      templateEn: templateEn
     };
 
     let result;
@@ -55,6 +68,11 @@ export async function GET(request: Request) {
       const attachment = result.attachments[0];
       const base64 = attachment.content.toString('base64');
       html = html.replace(/cid:qr-payment-code/g, `data:image/png;base64,${base64}`);
+    }
+
+    // Add debug info if available
+    if (result.debugSpd) {
+      html = html.replace('</body>', `<div style="background: #fffbeb; border: 1px solid #fef3c7; padding: 12px; margin: 20px; font-family: monospace; font-size: 11px; color: #92400e; border-radius: 8px;"><strong>DEBUG - QR SPD String:</strong><br>${result.debugSpd}</div></body>`);
     }
 
     return new Response(html, {

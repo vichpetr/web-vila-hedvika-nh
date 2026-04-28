@@ -43,6 +43,7 @@ async function generateQrCodeBuffer(bankAccount: string, amount: number, variabl
     const [account, bank] = bankAccount.split('/');
     // SPD format: SPD*1.0*ACC:{account}*AM:{amount}*CC:CZK*VS:{vs}
     const spdString = `SPD*1.0*ACC:${account}${bank}*AM:${amount.toFixed(2)}*CC:CZK*VS:${variableSymbol}`;
+    console.log('Generating QR Code for SPD string:', spdString);
     
     // Generate PNG as Data URL and convert to Buffer for Resend
     const dataUrl = await QRCode.toDataURL(spdString, {
@@ -56,7 +57,7 @@ async function generateQrCodeBuffer(bankAccount: string, amount: number, variabl
     });
 
     const base64Data = dataUrl.split(',')[1];
-    return Buffer.from(base64Data, 'base64');
+    return { buffer: Buffer.from(base64Data, 'base64'), spdString };
   } catch (e) {
     console.error('QR Code generation error:', e);
     return null;
@@ -78,6 +79,7 @@ function processTemplate(template: string, data: EmailData) {
 export interface EmailResponse {
   html: string;
   attachments?: any[];
+  debugSpd?: string;
 }
 
 export async function getBilingualEmailHtml(data: EmailData): Promise<EmailResponse> {
@@ -91,14 +93,17 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
 
   const attachments = [];
   let qrImgTag = '';
+  let debugSpd = '';
 
   if (bankAccount && totalPrice > 0 && variableSymbol) {
-    const qrBuffer = await generateQrCodeBuffer(bankAccount, totalPrice, variableSymbol);
-    if (qrBuffer) {
+    const qrResult = await generateQrCodeBuffer(bankAccount, totalPrice, variableSymbol);
+    if (qrResult) {
+      const { buffer, spdString } = qrResult;
+      debugSpd = spdString;
       const contentId = 'qr-payment-code';
       attachments.push({
         filename: `qr-platba-${variableSymbol}.png`,
-        content: qrBuffer,
+        content: buffer,
         content_id: contentId,
       });
       qrImgTag = `
@@ -106,7 +111,7 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
           <div style="background: white; display: inline-block; padding: 8px; border-radius: 8px; border: 1px solid #e5e7eb;">
             <img src="cid:${contentId}" alt="QR platba" style="width: 150px; height: 150px; display: block;" />
           </div>
-          <div style="margin-top: 12px; font-size: 12px; color: ${colors.stone600}; line-height: 1.4;">
+          <div style="margin-top: 12px; font-size: 12px; color: ${colors.stone900}; line-height: 1.4;">
             <p style="margin: 0;">VS: <strong>${variableSymbol}</strong></p>
             <p style="margin: 2px 0;"><strong>${totalPrice.toLocaleString('cs-CZ')} Kč</strong></p>
           </div>
@@ -186,7 +191,7 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
     </html>
   `;
 
-  return { html, attachments };
+  return { html, attachments, debugSpd };
 }
 
 export async function getAdminEmailHtml(data: EmailData): Promise<EmailResponse> {
