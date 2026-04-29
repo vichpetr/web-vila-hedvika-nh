@@ -1,0 +1,38 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "vila-hedvika-cron",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-25",
+  "vars": {
+    "APP_URL": "https://www.vila-hedvika.net",
+    "CRON_SECRET": "replace-with-secure-token"
+  },
+  "triggers": {
+    "crons": [
+      "0 9 * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vila-hedvika-db-prod",
+      "database_id": "eaa442f5-a4a1-4e7b-891a-b5cfa2d939d3"
+    }
+  ],
+  "env": {
+    "preview": {
+      "vars": {
+        "APP_URL": "https://feature-tests.web-vila-hedvika-nh.pages.dev",
+        "CRON_SECRET": "preview-secret",
+        "GOOGLE_REDIRECT_URI": "https://feature-tests.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "vila-hedvika-db-preview",
+          "database_id": "055802ec-d3d6-4b4c-a874-510a32564852"
+        }
+      ]
+    }
+  }
+}

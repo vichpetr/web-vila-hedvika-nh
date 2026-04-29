@@ -1,0 +1,7 @@
+{
+  "/api/availability/route": "app/api/availability/route.js",
+  "/api/auth/login/google/route": "app/api/auth/login/google/route.js",
+  "/page": "app/page.js",
+  "/[lang]/admin/page": "app/[lang]/admin/page.js",
+  "/[lang]/page": "app/[lang]/page.js"
+}
