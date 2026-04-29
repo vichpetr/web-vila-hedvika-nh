@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from '@/i18n/utils';
+import { Heart } from 'lucide-react';
 
 export default function AdminDashboardClient({ initialReservations, lang }: { initialReservations: any[], lang: string }) {
   const t = useTranslations(lang as any);
   const [reservations, setReservations] = useState(initialReservations);
+  const [isSending, setIsSending] = useState<number | null>(null);
   const router = useRouter();
 
   // Sync state when props change (after router.refresh())
@@ -35,6 +37,27 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
     } catch (err) {
       setReservations(previousReservations); // Rollback
       alert('Chyba spojení.');
+    }
+  };
+
+  const handleSendThankYou = async (id: number) => {
+    setIsSending(id);
+    try {
+      const response = await fetch('/api/admin/send-thank-you', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (response.ok) {
+        alert(lang === 'cs' ? 'Děkovný e-mail byl odeslán.' : 'Thank you email has been sent.');
+        router.refresh();
+      } else {
+        alert(lang === 'cs' ? 'Chyba při odesílání.' : 'Error while sending.');
+      }
+    } catch (err) {
+      alert('Chyba spojení.');
+    } finally {
+      setIsSending(null);
     }
   };
 
@@ -80,15 +103,32 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                   </span>
                 </td>
                 <td className="px-6 py-4 text-sm">
-                  <select 
-                    className="status-select bg-stone-50 border border-stone-200 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-stone-500 outline-none"
-                    value={res.status}
-                    onChange={(e) => handleStatusChange(res.id, e.target.value)}
-                  >
-                    <option value="reserved">{t('status.reserved')}</option>
-                    <option value="paid">{t('status.paid')}</option>
-                    <option value="cancelled">{t('status.cancelled')}</option>
-                  </select>
+                  <div className="flex items-center gap-2">
+                    <select 
+                      className="status-select bg-stone-50 border border-stone-200 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-stone-500 outline-none"
+                      value={res.status}
+                      onChange={(e) => handleStatusChange(res.id, e.target.value)}
+                    >
+                      <option value="reserved">{t('status.reserved')}</option>
+                      <option value="paid">{t('status.paid')}</option>
+                      <option value="cancelled">{t('status.cancelled')}</option>
+                    </select>
+
+                    {res.status === 'paid' && (
+                      <button
+                        onClick={() => handleSendThankYou(res.id)}
+                        disabled={isSending === res.id}
+                        title={res.thank_you_sent ? (lang === 'cs' ? 'Znovu odeslat poděkování' : 'Resend thank you') : (lang === 'cs' ? 'Odeslat poděkování' : 'Send thank you')}
+                        className={`p-1.5 rounded transition-colors ${
+                          res.thank_you_sent 
+                            ? 'bg-purple-100 text-purple-600 hover:bg-purple-200' 
+                            : 'bg-stone-100 text-stone-400 hover:bg-purple-50 hover:text-purple-600'
+                        } ${isSending === res.id ? 'animate-pulse opacity-50' : ''}`}
+                      >
+                        <Heart className={`h-4 w-4 ${res.thank_you_sent ? 'fill-current' : ''}`} />
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
