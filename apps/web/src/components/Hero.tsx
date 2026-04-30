@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { useTranslations } from '@/i18n/utils';
 import Link from 'next/link';
 
@@ -10,10 +11,13 @@ export default function Hero({ lang }: { lang: string }) {
   return (
     <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
-        <img 
+        <Image 
           src="/images/456361517.jpg" 
           alt="Vila Hedvika" 
-          className="w-full h-full object-cover brightness-50"
+          fill
+          priority
+          className="object-cover brightness-50"
+          sizes="100vw"
         />
       </div>
       <div className="relative z-10 text-center text-white px-4 max-w-4xl">

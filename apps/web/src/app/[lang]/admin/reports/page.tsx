@@ -71,6 +71,9 @@ export default async function ReportsPage({
     };
   }).filter(m => m.count > 0 || (m.month >= 4 && m.month <= 10)); // Show only season or active months
 
+  const maxRevenue = Math.max(...monthlyStats.map(m => m.revenue), 1);
+  const maxNights = Math.max(...monthlyStats.map(m => m.nights), 1);
+
 	return (
     <div className="py-12 bg-stone-50 min-h-screen">
       <AdminDashboardHeader email={user.email} lang={lang as any} />
@@ -107,6 +110,63 @@ export default async function ReportsPage({
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
             <h3 className="text-stone-500 text-xs font-bold uppercase tracking-wider mb-2">{t('admin.reports.bookingsCount')}</h3>
             <div className="text-3xl font-black text-stone-900">{reservations.length}</div>
+          </div>
+        </div>
+
+        {/* Visual Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Revenue Chart */}
+          <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
+            <h3 className="text-stone-800 font-bold mb-8">{t('admin.reports.revenue')} ({selectedYear})</h3>
+            <div className="flex items-end gap-2 h-48">
+              {monthlyStats.map(stat => (
+                <div key={stat.month} className="flex-1 flex flex-col items-center gap-2 group relative">
+                  <div 
+                    className="w-full bg-stone-100 group-hover:bg-stone-200 transition-all rounded-t-sm relative flex flex-col justify-end"
+                    style={{ height: '100%' }}
+                  >
+                    <div 
+                      className="w-full bg-stone-800 rounded-t-sm transition-all duration-500"
+                      style={{ height: `${(stat.revenue / maxRevenue) * 100}%` }}
+                    />
+                    {/* Tooltip */}
+                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                      {stat.revenue.toLocaleString('cs-CZ')} Kč
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-stone-500 font-bold uppercase">
+                    {new Date(2000, stat.month - 1).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US', { month: 'short' }).replace('.', '')}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Nights Chart */}
+          <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
+            <h3 className="text-stone-800 font-bold mb-8">{t('admin.reports.nights')} ({selectedYear})</h3>
+            <div className="flex items-end gap-2 h-48">
+              {monthlyStats.map(stat => (
+                <div key={stat.month} className="flex-1 flex flex-col items-center gap-2 group relative">
+                  <div 
+                    className="w-full bg-stone-100 group-hover:bg-stone-50 transition-all rounded-t-sm relative flex flex-col justify-end"
+                    style={{ height: '100%' }}
+                  >
+                    <div 
+                      className="w-full bg-amber-500 rounded-t-sm transition-all duration-500"
+                      style={{ height: `${(stat.nights / 31) * 100}%` }}
+                    />
+                     {/* Tooltip */}
+                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
+                      {stat.nights} {lang === 'cs' ? 'nocí' : 'nights'}
+                    </div>
+                  </div>
+                  <span className="text-[10px] text-stone-500 font-bold uppercase">
+                    {new Date(2000, stat.month - 1).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US', { month: 'short' }).replace('.', '')}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

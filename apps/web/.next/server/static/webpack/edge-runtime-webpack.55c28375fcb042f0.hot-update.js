@@ -7,11 +7,11 @@
  * or disable the default devtool with "devtool: false".
  * If you are looking for production-ready output files, see mode: "production" (https://webpack.js.org/configuration/mode/).
  */
-self["webpackHotUpdate_N_E"]("webpack",{},
+self["webpackHotUpdate_N_E"]("edge-runtime-webpack",{},
 /******/ function(__webpack_require__) { // webpackRuntimeModules
 /******/ /* webpack/runtime/getFullHash */
 /******/ (() => {
-/******/ 	__webpack_require__.h = () => ("231b60179c6847ef")
+/******/ 	__webpack_require__.h = () => ("f1184db5b061813d")
 /******/ })();
 /******/ 
 /******/ }

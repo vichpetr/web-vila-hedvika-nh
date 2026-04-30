@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Image from 'next/image';
 import { useTranslations } from '@/i18n/utils';
 
 export default function Gallery({ lang }: { lang: string }) {
@@ -32,12 +33,13 @@ export default function Gallery({ lang }: { lang: string }) {
         <h2 className="text-4xl font-bold text-stone-900 mb-12 text-center tracking-tight">{t('nav.gallery')}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {photos.map((photo, idx) => (
-            <div key={idx} className="aspect-[4/3] overflow-hidden rounded-xl shadow-sm hover:shadow-xl transition-all group">
-              <img 
+            <div key={idx} className="aspect-[4/3] overflow-hidden rounded-xl shadow-sm hover:shadow-xl transition-all group relative">
+              <Image 
                 src={photo.url} 
                 alt={photo.alt} 
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
+                fill
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
               />
             </div>
           ))}

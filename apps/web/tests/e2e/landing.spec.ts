@@ -10,7 +10,15 @@ for (const lang of languages) {
 
     test('should have correct title and basic sections', async ({ page }) => {
       // Check title
-      await expect(page).toHaveTitle(/Vila Hedvika/);
+      if (lang === 'cs') {
+        await expect(page).toHaveTitle(/Vila Hedvika | Luxusní ubytování v Nových Hradech/);
+      } else {
+        await expect(page).toHaveTitle(/Vila Hedvika | Luxury accommodation in the heart of Nové Hrady/);
+      }
+
+      // Check lang attribute
+      const html = page.locator('html');
+      await expect(html).toHaveAttribute('lang', lang);
 
       // Check Hero section
       const hero = page.locator('#home');

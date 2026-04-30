@@ -24,11 +24,5 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <html>
-      <body className="bg-stone-50 text-stone-900 font-sans">
-        {children}
-      </body>
-    </html>
-  );
+  return children;
 }

@@ -80,32 +80,6 @@
         "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MfaXRxjN3wO5Rqur1uczkm5OiPat9TrEYldjzIQsFSg="
       }
     },
-    "/[lang]/admin/page": {
-      "files": [
-        "server/server-reference-manifest.js",
-        "server/app/[lang]/admin/page_client-reference-manifest.js",
-        "server/middleware-build-manifest.js",
-        "server/middleware-react-loadable-manifest.js",
-        "server/next-font-manifest.js",
-        "server/interception-route-rewrite-manifest.js",
-        "server/edge-runtime-webpack.js",
-        "server/app/[lang]/admin/page.js"
-      ],
-      "name": "app/[lang]/admin/page",
-      "page": "/[lang]/admin/page",
-      "matchers": [
-        {
-          "regexp": "^/(?<lang>[^/]+?)/admin$",
-          "originalSource": "/[lang]/admin"
-        }
-      ],
-      "wasm": [],
-      "assets": [],
-      "env": {
-        "__NEXT_BUILD_ID": "development",
-        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MfaXRxjN3wO5Rqur1uczkm5OiPat9TrEYldjzIQsFSg="
-      }
-    },
     "/[lang]/page": {
       "files": [
         "server/server-reference-manifest.js",
@@ -123,6 +97,32 @@
         {
           "regexp": "^/(?<lang>[^/]+?)$",
           "originalSource": "/[lang]"
+        }
+      ],
+      "wasm": [],
+      "assets": [],
+      "env": {
+        "__NEXT_BUILD_ID": "development",
+        "NEXT_SERVER_ACTIONS_ENCRYPTION_KEY": "MfaXRxjN3wO5Rqur1uczkm5OiPat9TrEYldjzIQsFSg="
+      }
+    },
+    "/[lang]/admin/page": {
+      "files": [
+        "server/server-reference-manifest.js",
+        "server/app/[lang]/admin/page_client-reference-manifest.js",
+        "server/middleware-build-manifest.js",
+        "server/middleware-react-loadable-manifest.js",
+        "server/next-font-manifest.js",
+        "server/interception-route-rewrite-manifest.js",
+        "server/edge-runtime-webpack.js",
+        "server/app/[lang]/admin/page.js"
+      ],
+      "name": "app/[lang]/admin/page",
+      "page": "/[lang]/admin/page",
+      "matchers": [
+        {
+          "regexp": "^/(?<lang>[^/]+?)/admin$",
+          "originalSource": "/[lang]/admin"
         }
       ],
       "wasm": [],
