@@ -29,7 +29,7 @@ export const reservations = sqliteTable('reservations', {
   price: integer('price'), // Store as cents or real
   variableSymbol: text('variable_symbol'),
   googleEventId: text('google_event_id'),
-  thankYouSent: integer('thank_you_sent', { mode: 'boolean' }).default(0).notNull(),
+  thankYouSent: integer('thank_you_sent', { mode: 'boolean' }).default(false).notNull(),
   createdAt: text('created_at').notNull(),
 });
 

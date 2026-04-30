@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     if (runtime.env.RESEND_API_KEY) {
       try {
         const { Resend } = await import('resend');
-        const { getCancelEmailHtml } = await import('@/lib/email');
+        const { getCancelEmailHtml } = await import('@vila-hedvika/shared');
         const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 

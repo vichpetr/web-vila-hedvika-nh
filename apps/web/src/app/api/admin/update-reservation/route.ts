@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     if (status === 'paid' && runtime.env.RESEND_API_KEY) {
       try {
         const { Resend } = await import('resend');
-        const { getPaidEmailHtml } = await import('@/lib/email');
+        const { getPaidEmailHtml } = await import('@vila-hedvika/shared');
         const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
