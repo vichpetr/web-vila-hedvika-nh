@@ -1,24 +1,30 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { generateId } from "lucia";
+import { 
+  bookingSchema, 
+  calculatePrice, 
+  generateVariableSymbol,
+  getClientEmailHtml,
+  getAdminEmailHtml
+} from "@vila-hedvika/shared";
 
 export const runtime = "edge";
 
 export async function POST(request: Request) {
   try {
     const data = await request.json();
-    const { firstName, lastName, email, phone, dateFrom, dateTo } = data as any;
-    const { user } = await validateRequest();
-
-    // 1. Validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phoneRegex = /^(\+420|\+421)?\s?[1-9][0-9]{2}\s?[0-9]{3}\s?[0-9]{3}$/;
-
-    if (!firstName || !lastName || !email || !phone || !dateFrom || !dateTo) {
-      return Response.json({ message: 'Všechna pole jsou povinná.' }, { status: 400 });
+    
+    // 1. Validation with Zod
+    const result = bookingSchema.safeParse(data);
+    if (!result.success) {
+      return Response.json({ 
+        message: result.error.errors[0].message,
+        errors: result.error.errors 
+      }, { status: 400 });
     }
-    if (!emailRegex.test(email)) return Response.json({ message: 'Neplatný email.' }, { status: 400 });
-    if (!phoneRegex.test(phone)) return Response.json({ message: 'Neplatný telefon.' }, { status: 400 });
+
+    const { firstName, lastName, email, phone, dateFrom, dateTo } = result.data;
+    const { user } = await validateRequest();
 
     const runtime = getRuntime();
     const db = runtime.env.DB;
@@ -30,18 +36,15 @@ export async function POST(request: Request) {
     if (db) {
       // Link to user if not logged in but email matches
       if (!userId) {
-        const existing = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first() as any;
+        const existing = await db.prepare("SELECT id FROM users WHERE email = ?").bind(email).first() as { id: string } | null;
         if (existing) userId = existing.id;
       }
 
       const { results: priceSettings } = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").all();
-      const pricePerNight = parseInt(priceSettings?.[0]?.value || '3500');
+      const pricePerNight = parseInt((priceSettings?.[0]?.value as string) || '3500');
 
-      const diffNights = Math.ceil(Math.abs(new Date(dateTo).getTime() - new Date(dateFrom).getTime()) / (1000 * 60 * 60 * 24));
-      totalPrice = diffNights * pricePerNight;
-
-      const now = new Date();
-      variableSymbol = `${now.toISOString().slice(2, 10).replace(/-/g, '')}${Math.floor(1000 + Math.random() * 9000)}`;
+      totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight);
+      variableSymbol = generateVariableSymbol();
 
       if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID) {
         try {
@@ -64,7 +67,6 @@ export async function POST(request: Request) {
     if (runtime.env.RESEND_API_KEY) {
       try {
         const { Resend } = await import('resend');
-        const { getClientEmailHtml, getAdminEmailHtml } = await import('@vila-hedvika/shared');
         const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
