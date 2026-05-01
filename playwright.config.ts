@@ -89,7 +89,7 @@ export default defineConfig({
 
   /* Run your local dev server before starting the tests */
   webServer: {
-    command: 'npm run dev:web',
+    command: process.env.CI ? 'npx wrangler pages dev .vercel/output/static --local --persist-to .wrangler --compatibility-flag nodejs_compat --port 3000' : 'npm run dev:web',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,

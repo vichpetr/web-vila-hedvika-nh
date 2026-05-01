@@ -22,6 +22,8 @@ jobs:
       run: npx playwright install --with-deps
     - name: Build web project
       run: npm run build:web
+    - name: Initialize local database
+      run: npm run db:init:local --workspace=apps/web
     - name: Run Playwright tests
       run: npm run test:e2e
     - name: Cleanup report
