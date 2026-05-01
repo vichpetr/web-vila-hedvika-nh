@@ -93,8 +93,6 @@ export default function Gallery({ lang }: { lang: string }) {
             </div>
           ),
           // Clean interface - only photo and text
-          header: () => null,
-          footer: () => null,
         }}
       />
     </section>

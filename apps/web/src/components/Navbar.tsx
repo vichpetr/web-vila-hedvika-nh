@@ -66,6 +66,7 @@ export default function Navbar({ lang, user }: Props) {
             <Link href={`/${lang}#about`} className={navLinkClass('about', `/${lang}#about`)}>{t('nav.about')}</Link>
             <Link href={`/${lang}#gallery`} className={navLinkClass('gallery', `/${lang}#gallery`)}>{t('nav.gallery')}</Link>
             <Link href={`/${lang}#booking`} className={navLinkClass('booking', `/${lang}#booking`)}>{t('nav.booking')}</Link>
+            <Link href={`/${lang}/trips`} className={navLinkClass('trips', `/${lang}/trips`)}>{t('nav.trips')}</Link>
             <Link href={`/${lang}/rules`} className={navLinkClass('rules', `/${lang}/rules`)}>{t('nav.rules')}</Link>
             
             <div className="flex items-center">
