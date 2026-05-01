@@ -1,0 +1,1 @@
+ALTER TABLE reservations ADD COLUMN thank_you_sent INTEGER NOT NULL DEFAULT 0;

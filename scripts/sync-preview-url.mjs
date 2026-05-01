@@ -1,7 +1,7 @@
 import fs from 'fs';
 import { execSync } from 'child_process';
 
-const CONFIG_PATH = './wrangler.jsonc';
+const CONFIG_PATHS = ['./apps/web/wrangler.jsonc', './apps/cron/wrangler.jsonc'];
 const BASE_DOMAIN = 'web-vila-hedvika-nh.pages.dev';
 
 try {
@@ -14,29 +14,48 @@ try {
     .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '');
 
-  // 3. Read and parse wrangler.jsonc
-  const content = fs.readFileSync(CONFIG_PATH, 'utf8');
-  const config = JSON.parse(content);
+  for (const configPath of CONFIG_PATHS) {
+    if (!fs.existsSync(configPath)) continue;
 
-  // Initialize structures
-  if (!config.vars) config.vars = {};
-  if (!config.env) config.env = {};
-  if (!config.env.preview) config.env.preview = {};
-  if (!config.env.preview.vars) config.env.preview.vars = {};
+    // 3. Read and parse wrangler.jsonc
+    const content = fs.readFileSync(configPath, 'utf8');
+    const config = JSON.parse(content);
 
-  // 5. Handle Preview (Feature branches)
-  if (cleanBranch !== 'main') {
-    const previewUrl = `https://${cleanBranch}.${BASE_DOMAIN}/api/auth/callback/google`;
-    config.env.preview.vars.GOOGLE_REDIRECT_URI = previewUrl;
-    console.log(`✅ Updated wrangler.jsonc with Preview URL: ${previewUrl}`);
+    // Initialize structures
+    if (!config.vars) config.vars = {};
+    if (!config.env) config.env = {};
+    if (!config.env.preview) config.env.preview = {};
+    if (!config.env.preview.vars) config.env.preview.vars = {};
+
+    // 5. Handle URL Synchronization
+    if (cleanBranch === 'main' || cleanBranch === 'master') {
+      const prodBase = 'https://www.vila-hedvika.net';
+      const redirectUrl = 'https://vila-hedvika.net/api/auth/callback/google';
+      
+      config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
+      config.env.preview.vars.APP_URL = prodBase;
+      config.env.preview.vars.CRON_SECRET = config.vars.CRON_SECRET || 'replace-with-secure-token';
+      
+      console.log(`✅ Updated ${configPath} with Production URLs for branch: ${cleanBranch}`);
+    } else {
+      const previewBase = `https://${cleanBranch}.${BASE_DOMAIN}`;
+      const redirectUrl = `${previewBase}/api/auth/callback/google`;
+      
+      config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
+      config.env.preview.vars.APP_URL = previewBase;
+      config.env.preview.vars.CRON_SECRET = 'preview-secret';
+      
+      console.log(`✅ Updated ${configPath} with Preview URL: ${redirectUrl}`);
+      console.log(`✅ Updated ${configPath} with APP_URL: ${previewBase}`);
+    }
+
+    // 6. Write back to file
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + '\n');
+    
+    // 7. Stage the change for the current commit
+    execSync(`git add ${configPath}`);
   }
 
-  // 6. Write back to file
-  fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2) + '\n');
-  
-  // 7. Stage the change for the current commit
-  execSync(`git add ${CONFIG_PATH}`);
-
 } catch (error) {
-  console.error('❌ Failed to sync preview URL:', error.message);
+  console.error('❌ Failed to sync preview URLs:', error.message);
 }

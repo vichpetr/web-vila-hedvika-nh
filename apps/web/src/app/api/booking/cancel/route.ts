@@ -1,0 +1,89 @@
+import { getRuntime } from "@/lib/cloudflare";
+import { validateRequest } from "@/lib/auth-next";
+
+export const runtime = "edge";
+
+export async function POST(request: Request) {
+  try {
+    const { user } = await validateRequest();
+    if (!user) return new Response(null, { status: 401 });
+
+    const { id } = await request.json() as any;
+    const runtime = getRuntime();
+    const db = runtime.env.DB;
+
+    const reservation = await db.prepare("SELECT * FROM reservations WHERE id = ?").bind(id).first() as any;
+    if (!reservation) return Response.json({ error: "Not found" }, { status: 404 });
+
+    if (reservation.user_id !== user.id && reservation.email !== user.email && user.role !== 'admin') {
+      return Response.json({ error: "Unauthorized" }, { status: 403 });
+    }
+
+    if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID && reservation.google_event_id) {
+      try {
+        const { deleteCalendarEvent } = await import('@/lib/calendar');
+        await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+      } catch (e) {
+        console.error('Calendar error during cancel:', e);
+      }
+    }
+
+    await db.prepare("UPDATE reservations SET status = 'cancelled' WHERE id = ?").bind(id).run();
+
+    // Email notifications
+    if (runtime.env.RESEND_API_KEY) {
+      try {
+        const { Resend } = await import('resend');
+        const { getCancelEmailHtml } = await import('@vila-hedvika/shared');
+        const resend = new Resend(runtime.env.RESEND_API_KEY);
+        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+
+        const emailData = {
+          firstName: reservation.first_name,
+          lastName: reservation.last_name,
+          email: reservation.email,
+          phone: reservation.phone,
+          dateFrom: reservation.date_from,
+          dateTo: reservation.date_to,
+          totalPrice: reservation.price || 0,
+          variableSymbol: reservation.variable_symbol || '',
+          baseUrl
+        };
+
+        const clientEmail = await getCancelEmailHtml(emailData);
+        // Send to client
+        await resend.emails.send({
+          from: 'Vila Hedvika <info@vila-hedvika.net>',
+          to: [reservation.email],
+          subject: `Potvrzení zrušení rezervace: Vila Hedvika`,
+          html: clientEmail.html,
+          attachments: clientEmail.attachments,
+        });
+
+        // Send to admins
+        if (db) {
+          const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+          const adminEmails = (admins || []).map(a => a.email);
+
+          if (adminEmails.length > 0) {
+            const adminEmail = await getCancelEmailHtml(emailData, true);
+            await resend.emails.send({
+              from: 'Vila Hedvika <info@vila-hedvika.net>',
+              to: adminEmails,
+              subject: `ZRUŠENÍ REZERVACE: ${reservation.first_name} ${reservation.last_name}`,
+              html: adminEmail.html,
+              attachments: adminEmail.attachments,
+            });
+          }
+        }
+      } catch (e) {
+        console.error('Resend error:', e);
+      }
+    }
+
+    return Response.json({ success: true });
+  } catch (error) {
+    console.error('Cancel API Error:', error);
+    return new Response(null, { status: 500 });
+  }
+}

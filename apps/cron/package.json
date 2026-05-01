@@ -1,0 +1,18 @@
+{
+  "name": "vila-hedvika-cron",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "start": "wrangler dev"
+  },
+  "dependencies": {
+    "@vila-hedvika/shared": "*",
+    "wrangler": "^4.85.0"
+  }
+}

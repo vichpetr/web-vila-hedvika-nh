@@ -1,0 +1,39 @@
+import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
+
+export const users = sqliteTable('users', {
+  id: text('id').primaryKey(),
+  googleId: text('google_id').unique(),
+  email: text('email').notNull().unique(),
+  name: text('name'),
+  role: text('role').default('user').notNull(), // 'admin' or 'user'
+});
+
+export const sessions = sqliteTable('sessions', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id),
+  expiresAt: integer('expires_at').notNull(),
+});
+
+export const reservations = sqliteTable('reservations', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: text('user_id').references(() => users.id),
+  firstName: text('first_name').notNull(),
+  lastName: text('last_name').notNull(),
+  email: text('email').notNull(),
+  phone: text('phone').notNull(),
+  dateFrom: text('date_from').notNull(),
+  dateTo: text('date_to').notNull(),
+  status: text('status').default('reserved').notNull(), // 'reserved', 'paid', 'cancelled'
+  price: integer('price'), // Store as cents or real
+  variableSymbol: text('variable_symbol'),
+  googleEventId: text('google_event_id'),
+  thankYouSent: integer('thank_you_sent', { mode: 'boolean' }).default(false).notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value').notNull(),
+});
