@@ -24,8 +24,9 @@ export default async function HomePage({
           <h2 className="text-4xl font-bold text-stone-900 mb-12 tracking-tight text-center">{t('nav.about')}</h2>
           <div className="flex flex-col md:flex-row gap-12 items-center">
             <div className="md:w-[70%] prose prose-stone prose-lg text-stone-600 leading-relaxed space-y-6">
-              <p>{t('about.p1')}</p>
+              <p className="font-medium text-stone-900 text-xl">{t('about.p1')}</p>
               <p>{t('about.p2')}</p>
+              <p>{t('about.p3')}</p>
             </div>
             <div className="md:w-[30%] flex justify-center">
               <img src="/logo.svg" alt="Vila Hedvika" className="w-full max-w-[280px] h-auto" />
