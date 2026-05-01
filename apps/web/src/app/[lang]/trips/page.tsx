@@ -74,6 +74,23 @@ export default async function TripsPage({
                 </p>
               </div>
 
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-2">
+                  <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.kupadla.title')}</h4>
+                  <div className="flex gap-2">
+                    <a href="https://www.turistika.cz/mista/kupadla/detail" target="_blank" rel="noopener noreferrer" className="text-stone-400 hover:text-stone-800 transition-colors">
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                    <a href="https://blog.veruce.cz/kolumbovo-vejce-a-kupadla-z-boru-u-skutce/" target="_blank" rel="noopener noreferrer" className="text-stone-400 hover:text-stone-800 transition-colors">
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  </div>
+                </div>
+                <p className="text-stone-600 leading-relaxed text-base">
+                  {t('trips.cycling.kupadla.text')}
+                </p>
+              </div>
+
               <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 italic text-stone-500 text-sm">
                 <div className="flex items-start gap-3 mb-3">
                   <ExternalLink className="h-4 w-4 shrink-0 mt-0.5" />
@@ -159,10 +176,19 @@ export default async function TripsPage({
             <p className="text-stone-500 mb-8 font-medium text-base">{t('trips.lookout.subtitle')}</p>
 
             <div className="grid grid-cols-1 gap-4 flex-1">
-              {['toulovec', 'boruvka', 'terezka'].map(key => (
-                <div key={key} className="bg-stone-50 p-6 rounded-2xl border border-stone-100 hover:border-stone-300 transition-colors">
-                  <h4 className="text-base font-bold text-stone-800 mb-2">{t(`trips.lookout.${key}.title` as any)}</h4>
-                  <p className="text-sm text-stone-600 line-clamp-3">{t(`trips.lookout.${key}.text` as any)}</p>
+              {[
+                { key: 'toulovec', url: 'https://www.kudyznudy.cz/aktivity/toulovcova-rozhledna' },
+                { key: 'boruvka', url: 'https://www.kudyznudy.cz/aktivity/rozhledna-boruvka-u-hluboe-na-pardubicku' },
+                { key: 'terezka', url: 'https://www.mastale.cz/cs/terezka' }
+              ].map(item => (
+                <div key={item.key} className="bg-stone-50 p-6 rounded-2xl border border-stone-100 hover:border-stone-300 transition-colors">
+                  <div className="flex items-center justify-between gap-4 mb-3">
+                    <h4 className="text-base font-bold text-stone-800">{t(`trips.lookout.${item.key}.title` as any)}</h4>
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-stone-400 hover:text-stone-800 transition-colors">
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  </div>
+                  <p className="text-sm text-stone-600 line-clamp-3">{t(`trips.lookout.${item.key}.text` as any)}</p>
                 </div>
               ))}
             </div>
@@ -188,10 +214,10 @@ export default async function TripsPage({
               <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.other.title')}</h3>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-base flex-1">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-sm md:text-base flex-1">
               {['kopec', 'slatiny', 'peklo'].map(key => (
                 <div key={key}>
-                  <h4 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h4>
+                  <h3 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h3>
                   <p className="text-stone-600 leading-relaxed">{t(`trips.other.${key}.text` as any)}</p>
                 </div>
               ))}
