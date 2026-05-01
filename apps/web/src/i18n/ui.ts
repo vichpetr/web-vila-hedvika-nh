@@ -61,6 +61,7 @@ export const ui = {
     'rules.questionTitle': 'Máte dotaz?',
     'rules.questionText': 'Neváhejte nás kontaktovat pro individuální nabídku nebo delší pobyty.',
     'rules.goToBooking': 'Přejít k rezervaci',
+    'rules.description': 'Ubytovací podmínky, ceník a domovní řád Vily Hedvika v Nových Hradech.',
     'admin.title': 'Administrace',
     'admin.loggedInAs': 'Přihlášen jako',
     'admin.tabs.reservations': 'Rezervace',
