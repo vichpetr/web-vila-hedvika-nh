@@ -1,5 +1,5 @@
 {
-  "name": "vila-hedvika-cron",
+  "name": "vila-hedvika-nh-cron",
   "version": "0.0.1",
   "private": true,
   "type": "module",
@@ -8,6 +8,7 @@
   },
   "scripts": {
     "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run",
     "dev": "wrangler dev",
     "start": "wrangler dev"
   },
