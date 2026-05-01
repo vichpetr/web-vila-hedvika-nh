@@ -13,10 +13,51 @@ export type BookingInput = z.infer<typeof bookingSchema>;
 
 export const settingsSchema = z.array(z.object({
   key: z.string(),
-  value: z.string(),
-}));
+  value: z.any(),
+})).superRefine((data, ctx) => {
+  const bankAccountObj = data.find(s => s.key === 'bank_account');
+  const bankAccount = bankAccountObj?.value;
+  
+  if (bankAccount && typeof bankAccount === 'string' && bankAccount.trim() !== "") {
+    if (!isValidCzechBankAccount(bankAccount)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Neplatné číslo bankovního účtu (chybný formát nebo kontrolní součet).',
+        path: ['bank_account']
+      });
+    }
+  }
+});
 
 export type SettingsInput = z.infer<typeof settingsSchema>;
+
+export function isValidCzechBankAccount(account: string): boolean {
+  if (!account) return false;
+  
+  const trimmed = account.trim();
+  // Regex for ([prefix]-)number/bankCode
+  const match = trimmed.match(/^(?:(\d{1,6})-)?(\d{2,10})\/(\d{4})$/);
+  if (!match) return false;
+
+  const [, prefix, number, bankCode] = match;
+
+  const validateChecksum = (part: string) => {
+    if (!part || part === '0') return true;
+    const weights = [1, 2, 4, 8, 5, 10, 9, 7, 3, 6];
+    const padded = part.padStart(10, '0');
+    const reversed = padded.split('').reverse();
+    let sum = 0;
+    for (let i = 0; i < 10; i++) {
+      sum += parseInt(reversed[i]) * weights[i];
+    }
+    return sum % 11 === 0;
+  };
+
+  if (prefix && !validateChecksum(prefix)) return false;
+  if (!validateChecksum(number)) return false;
+
+  return true;
+}
 
 export function calculatePrice(dateFrom: string, dateTo: string, pricePerNight: number): number {
   const from = new Date(dateFrom);

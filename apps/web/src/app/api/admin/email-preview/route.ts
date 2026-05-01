@@ -73,11 +73,6 @@ export async function GET(request: Request) {
       html = html.replace(/cid:qr-payment-code/g, `data:image/png;base64,${base64}`);
     }
 
-    // Add debug info if available
-    if (result.debugSpd) {
-      html = html.replace('</body>', `<div style="background: #fffbeb; border: 1px solid #fef3c7; padding: 12px; margin: 20px; font-family: monospace; font-size: 11px; color: #92400e; border-radius: 8px;"><strong>DEBUG - QR SPD String:</strong><br>${result.debugSpd}</div></body>`);
-    }
-
     return new Response(html, {
       headers: { 'Content-Type': 'text/html; charset=utf-8' }
     });

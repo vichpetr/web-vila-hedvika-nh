@@ -7,10 +7,10 @@
   },
   "scripts": {
     "dev": "next dev",
-    "dev:pages": "npm run pages:build && npx wrangler pages dev .vercel/output/static --persist-to ../../.wrangler/state/v3 --local --compatibility-flag nodejs_compat",
+    "dev:pages": "npm run pages:build && npx wrangler pages dev .vercel/output/static --persist-to ../../.wrangler --local --compatibility-flag nodejs_compat",
     "build": "next build",
     "pages:build": "npx @cloudflare/next-on-pages",
-    "db:init:local": "npx wrangler d1 execute DB --local --file=./schema.sql --config wrangler.jsonc --persist-to ../../.wrangler/state/v3 && npx wrangler d1 execute DB --local --file=./migrations/0001_seed_new_settings.sql --config wrangler.jsonc --persist-to ../../.wrangler/state/v3",
+    "db:init:local": "npx wrangler d1 execute DB --local --file=./schema.sql --config wrangler.jsonc --persist-to ../../.wrangler && npx wrangler d1 execute DB --local --file=./migrations/0001_seed_new_settings.sql --config wrangler.jsonc --persist-to ../../.wrangler",
     "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.jsonc",
     "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.jsonc",
     "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
@@ -29,10 +29,9 @@
     "googleapis": "^171.4.0",
     "lucia": "^3.2.2",
     "lucide-react": "^1.11.0",
-    "next": "15.1.0",
+    "next": "^15.5.15",
     "oslo": "^1.2.1",
     "postcss": "^8.5.12",
-    "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "resend": "^6.1.3",
@@ -50,6 +49,6 @@
     "@types/react-dom": "^19.0.0",
     "drizzle-kit": "^0.18.1",
     "typescript": "5.9.3",
-    "vercel": "^47.0.4"
+    "vercel": "^52.2.1"
   }
 }

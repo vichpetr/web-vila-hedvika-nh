@@ -13,7 +13,11 @@ export async function POST(request: Request) {
     const result = settingsSchema.safeParse(body);
     
     if (!result.success) {
-      return Response.json({ message: 'Invalid data' }, { status: 400 });
+      console.error('Settings validation failed:', result.error.format());
+      return Response.json({ 
+        message: 'Invalid data', 
+        errors: result.error.errors 
+      }, { status: 400 });
     }
 
     const settingsToUpdate = result.data;

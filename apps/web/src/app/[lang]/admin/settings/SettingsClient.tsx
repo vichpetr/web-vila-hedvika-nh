@@ -2,15 +2,17 @@
 
 import React, { useState } from 'react';
 import { useTranslations } from '@/i18n/utils';
+import { isValidCzechBankAccount } from '@vila-hedvika/shared';
 
 export default function SettingsClient({ settingsMap, lang }: { settingsMap: Record<string, string>, lang: string }) {
   const t = useTranslations(lang as any);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
+  const [bankAccountValue, setBankAccountValue] = useState(settingsMap['bank_account'] || "");
+  const [isBankValid, setIsBankValid] = useState(isValidCzechBankAccount(settingsMap['bank_account'] || ""));
 
   const emailTemplate = settingsMap['email_template'] || "";
   const emailTemplateEn = settingsMap['email_template_en'] || "";
-  const bankAccount = settingsMap['bank_account'] || "";
   const seasonStart = settingsMap['season_start'] || "04-01";
   const seasonEnd = settingsMap['season_end'] || "09-30";
   const pricePerNight = settingsMap['price_per_night'] || "3500";
@@ -20,15 +22,27 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const equipmentIncludedEn = settingsMap['equipment_included_en'] || "";
   const cancellationFeeDays = settingsMap['cancellation_fee_days'] || "14";
 
+  const handleBankChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setBankAccountValue(val);
+    setIsBankValid(val === "" || isValidCzechBankAccount(val));
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    
+    if (!isBankValid) {
+      setSaveMessage({ text: 'Opravte prosím chyby ve formuláři.', type: 'error' });
+      return;
+    }
+
     setIsSaving(true);
     setSaveMessage(null);
 
     const formData = new FormData(e.currentTarget);
     const data = [
       { key: 'price_per_night', value: formData.get('price_per_night') },
-      { key: 'bank_account', value: formData.get('bank_account') },
+      { key: 'bank_account', value: bankAccountValue },
       { key: 'season_start', value: formData.get('season_start') },
       { key: 'season_end', value: formData.get('season_end') },
       { key: 'cancellation_fee_days', value: formData.get('cancellation_fee_days') },
@@ -51,7 +65,11 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         setSaveMessage({ text: t('admin.settings.saveSuccess'), type: 'success' });
         setTimeout(() => setSaveMessage(null), 3000);
       } else {
-        setSaveMessage({ text: t('admin.settings.saveError'), type: 'error' });
+        const errorData = await response.json() as any;
+        setSaveMessage({ 
+          text: errorData.message || t('admin.settings.saveError'), 
+          type: 'error' 
+        });
       }
     } catch (err) {
       alert('Chyba spojení.');
@@ -76,11 +94,20 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
                 <input 
                   type="text" 
                   name="bank_account" 
-                  defaultValue={bankAccount} 
-                  pattern="^(\d+-)?\d+/\d{4}$"
+                  value={bankAccountValue}
+                  onChange={handleBankChange}
                   placeholder="12-34567890/0100"
-                  className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" 
+                  className={`w-full px-4 py-2 border rounded-md focus:ring-2 outline-none transition-colors ${
+                    isBankValid 
+                      ? 'border-stone-300 focus:ring-stone-500' 
+                      : 'border-red-500 focus:ring-red-500 bg-red-50 text-red-900'
+                  }`}
                 />
+                {!isBankValid && (
+                  <p className="text-[10px] text-red-600 mt-1 font-bold">
+                    {lang === 'cs' ? 'Neplatné číslo účtu (chybný kontrolní součet nebo formát).' : 'Invalid account number (checksum or format).'}
+                  </p>
+                )}
                 <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bankAccountHint')}</p>
               </div>
             </div>
