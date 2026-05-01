@@ -68,22 +68,33 @@ export default function Gallery({ lang }: { lang: string }) {
         close={() => setIndex(-1)}
         slides={slides}
         styles={{
-          container: { backgroundColor: "rgba(0, 0, 0, 0.85)" },
-          slide: { padding: "20px" }
+          container: { backgroundColor: "rgba(0, 0, 0, 0.92)" },
         }}
         render={{
-          slideFooter: ({ slide }) => (
-            <div className="flex flex-col items-center pb-12 pt-4 px-4 max-w-4xl mx-auto">
-              <h3 className="text-white text-lg md:text-xl font-bold text-center">
-                {(slide as any).title}
-              </h3>
-              {(slide as any).description && (
-                <p className="text-stone-300 text-sm md:text-base text-center mt-2 italic">
-                  {(slide as any).description}
-                </p>
-              )}
+          slide: ({ slide }) => (
+            <div className="flex flex-col items-center justify-center h-full w-full p-4 md:p-8">
+              <div className="relative flex-1 flex items-center justify-center w-full max-h-[calc(100%-80px)]">
+                <img 
+                  src={slide.src} 
+                  alt={(slide as any).title} 
+                  className="max-w-full max-h-full object-contain shadow-2xl rounded-sm"
+                />
+              </div>
+              <div className="mt-4 text-center">
+                <h3 className="text-white text-lg md:text-xl font-bold tracking-tight">
+                  {(slide as any).title}
+                </h3>
+                {(slide as any).description && (
+                  <p className="text-stone-400 text-xs md:text-sm mt-1 italic">
+                    {(slide as any).description}
+                  </p>
+                )}
+              </div>
             </div>
-          )
+          ),
+          // Hide default header/footer since we render text in slide
+          header: () => null,
+          footer: () => null,
         }}
       />
     </section>
