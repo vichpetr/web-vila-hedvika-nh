@@ -47,16 +47,16 @@ export default async function TripsPage({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12 items-stretch">
           {/* Cycling Section */}
           <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
-            <div className="flex items-center gap-4 mb-6">
+            <div className="flex items-center gap-4 mb-8">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Bike className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.cycling.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.cycling.title')}</h3>
             </div>
             
             <div className="space-y-6 flex-1">
               <div>
-                <h3 className="text-xl font-bold text-stone-800 mb-2">{t('trips.cycling.mastale.title')}</h3>
+                <h4 className="text-xl font-bold text-stone-800 mb-2">{t('trips.cycling.mastale.title')}</h4>
                 <p className="text-stone-600 leading-relaxed text-base">
                   {t('trips.cycling.mastale.text')}
                 </p>
@@ -74,7 +74,7 @@ export default async function TripsPage({
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Landmark className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.history.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.history.title')}</h3>
             </div>
             
             <div className="grid grid-cols-1 gap-8 flex-1 text-base">
@@ -86,7 +86,7 @@ export default async function TripsPage({
                 { key: 'kunetice' }
               ].map(item => (
                 <div key={item.key} className="border-l-4 border-stone-100 pl-6 py-1">
-                  <h3 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.history.${item.key}.title` as any)}</h3>
+                  <h4 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.history.${item.key}.title` as any)}</h4>
                   <p className="text-stone-600 leading-relaxed line-clamp-3">{t(`trips.history.${item.key}.text` as any)}</p>
                 </div>
               ))}
@@ -99,7 +99,7 @@ export default async function TripsPage({
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Waves className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.swimming.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.swimming.title')}</h3>
             </div>
             
             <p className="text-stone-500 mb-8 font-medium text-base">{t('trips.swimming.subtitle')}</p>
@@ -107,7 +107,7 @@ export default async function TripsPage({
             <div className="grid grid-cols-1 gap-8 flex-1 text-base">
               {['roudna', 'myto', 'litomysl'].map(key => (
                 <div key={key}>
-                  <h3 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.swimming.${key}.title` as any)}</h3>
+                  <h4 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.swimming.${key}.title` as any)}</h4>
                   <p className="text-stone-600 leading-relaxed">{t(`trips.swimming.${key}.text` as any)}</p>
                 </div>
               ))}
@@ -120,7 +120,7 @@ export default async function TripsPage({
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Telescope className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.lookout.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.lookout.title')}</h3>
             </div>
             
             <p className="text-stone-500 mb-8 font-medium text-base">{t('trips.lookout.subtitle')}</p>
@@ -128,7 +128,7 @@ export default async function TripsPage({
             <div className="grid grid-cols-1 gap-4 flex-1">
               {['toulovec', 'boruvka', 'terezka'].map(key => (
                 <div key={key} className="bg-stone-50 p-6 rounded-2xl border border-stone-100 hover:border-stone-300 transition-colors">
-                  <h3 className="text-base font-bold text-stone-800 mb-2">{t(`trips.lookout.${key}.title` as any)}</h3>
+                  <h4 className="text-base font-bold text-stone-800 mb-2">{t(`trips.lookout.${key}.title` as any)}</h4>
                   <p className="text-sm text-stone-600 line-clamp-3">{t(`trips.lookout.${key}.text` as any)}</p>
                 </div>
               ))}
@@ -141,7 +141,7 @@ export default async function TripsPage({
               <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <PawPrint className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.pasicka.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.pasicka.title')}</h3>
             </div>
             <p className="text-stone-600 leading-relaxed flex-1 text-sm md:text-base">{t('trips.pasicka.text')}</p>
           </div>
@@ -152,13 +152,13 @@ export default async function TripsPage({
               <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <Package className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.other.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.other.title')}</h3>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-base flex-1">
               {['kopec', 'slatiny', 'peklo'].map(key => (
                 <div key={key}>
-                  <h3 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h3>
+                  <h4 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h4>
                   <p className="text-stone-600 leading-relaxed">{t(`trips.other.${key}.text` as any)}</p>
                 </div>
               ))}
@@ -169,7 +169,7 @@ export default async function TripsPage({
           <section className="bg-stone-900 text-white p-10 md:p-16 rounded-[3rem] text-center shadow-2xl overflow-hidden relative group sm:col-span-2 mt-8">
             <div className="absolute inset-0 bg-stone-800/50 group-hover:scale-105 transition-transform duration-700 pointer-events-none"></div>
             <div className="relative z-10">
-              <h2 className="text-3xl md:text-4xl font-bold mb-6 italic">{t('rules.questionTitle')}</h2>
+              <h3 className="text-3xl md:text-4xl font-bold mb-6 italic">{t('rules.questionTitle')}</h3>
               <p className="text-stone-400 mb-10 text-lg md:text-xl max-w-2xl mx-auto">
                 {t('rules.questionText')}
               </p>
