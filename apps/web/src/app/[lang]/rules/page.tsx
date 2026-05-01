@@ -16,9 +16,7 @@ export async function generateMetadata({
 
   return {
     title: t('rules.title'),
-    description: lang === 'cs' 
-      ? 'Ubytovací podmínky, ceník a domovní řád Vily Hedvika v Nových Hradech.' 
-      : 'Accommodation rules, pricing and house rules of Vila Hedvika in Nové Hrady.',
+    description: t('rules.description'),
   };
 }
 

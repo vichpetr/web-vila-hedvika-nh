@@ -183,6 +183,7 @@ export const ui = {
     'rules.questionTitle': 'Any questions?',
     'rules.questionText': 'Feel free to contact us for individual offers or longer stays.',
     'rules.goToBooking': 'Go to Booking',
+    'rules.description': 'Accommodation rules, pricing and house rules of Vila Hedvika in Nové Hrady.',
     'admin.title': 'Administration',
     'admin.loggedInAs': 'Logged in as',
     'admin.tabs.reservations': 'Reservations',
@@ -251,3 +252,4 @@ export const ui = {
     'common.saving': 'Saving...',
   },
 } as const;
+
