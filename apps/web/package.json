@@ -48,6 +48,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "drizzle-kit": "^0.18.1",
+    "lightningcss": "^1.32.0",
     "typescript": "5.9.3",
     "vercel": "^52.2.1"
   }
