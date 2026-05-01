@@ -54,20 +54,40 @@ export default async function TripsPage({
               <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.cycling.title')}</h3>
             </div>
             
-            <div className="space-y-6 flex-1">
+            <div className="space-y-8 flex-1">
               <div>
                 <h4 className="text-xl font-bold text-stone-800 mb-2">{t('trips.cycling.mastale.title')}</h4>
                 <p className="text-stone-600 leading-relaxed text-base">
                   {t('trips.cycling.mastale.text')}
                 </p>
               </div>
-              <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 italic text-stone-500 text-sm flex items-start gap-3">
-                <ExternalLink className="h-4 w-4 shrink-0 mt-0.5" />
-                <p>
-                  {t('trips.cycling.moreInfoPrefix')}
-                  <a href="https://www.mastale.cz" target="_blank" rel="noopener noreferrer" className="text-stone-800 font-bold hover:underline">www.mastale.cz</a>
-                  {t('trips.cycling.moreInfoSuffix')}
+
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-2">
+                  <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.pivnicka.title')}</h4>
+                  <a href="https://www.kudyznudy.cz/aktivity/pivnicka-rokle-unikatni-cesky-kanon" target="_blank" rel="noopener noreferrer" className="text-stone-400 hover:text-stone-800 transition-colors">
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                </div>
+                <p className="text-stone-600 leading-relaxed text-base">
+                  {t('trips.cycling.pivnicka.text')}
                 </p>
+              </div>
+
+              <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 italic text-stone-500 text-sm">
+                <div className="flex items-start gap-3 mb-3">
+                  <ExternalLink className="h-4 w-4 shrink-0 mt-0.5" />
+                  <p>
+                    {t('trips.cycling.moreInfoPrefix')}
+                    <a href="https://www.mastale.cz" target="_blank" rel="noopener noreferrer" className="text-stone-800 font-bold hover:underline">www.mastale.cz</a>
+                    {t('trips.cycling.moreInfoSuffix')}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 not-italic">
+                   <a href="https://www.kudyznudy.cz/aktivity/toulovcovy-mastale-za-prirodou-na-kole" target="_blank" rel="noopener noreferrer" className="text-xs text-stone-400 hover:text-stone-700 underline flex items-center gap-1">
+                     Skalní město Toulovcovy Maštale <ExternalLink className="h-3 w-3" />
+                   </a>
+                </div>
               </div>
             </div>
           </div>
@@ -87,8 +107,9 @@ export default async function TripsPage({
                 { key: 'litomysl', url: 'https://www.unesco-czech.cz/litomysl/predstaveni/' },
                 { key: 'policka', url: 'https://www.policka.org/' },
                 { key: 'kosumberk', url: 'https://www.hradkosumberk.cz/' },
+                { key: 'rychmburk', url: 'https://rychmburk.cz/' },
                 { key: 'chrudim', url: 'https://www.chrudim.eu/' },
-                { key: 'kunetice' }
+                { key: 'kunetice', url: 'https://www.kudyznudy.cz/aktivity/kuneticka-hora-se-probouzi-vitejte-na-kunce' }
               ].map(item => (
                 <div key={item.key} className="border-l-4 border-stone-100 pl-6 py-1">
                   <div className="flex items-center justify-between gap-4 mb-2">
