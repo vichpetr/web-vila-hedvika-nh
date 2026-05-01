@@ -12,7 +12,7 @@ export default function Hero({ lang }: { lang: string }) {
     <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
         <Image 
-          src="/images/home-page-foto.jpeg" 
+          src="/images/home-page-foto.jpg"
           alt="Vila Hedvika" 
           fill
           priority

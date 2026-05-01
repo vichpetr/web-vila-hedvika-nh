@@ -5,8 +5,6 @@ import Image from 'next/image';
 import { useTranslations } from '@/i18n/utils';
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
-import Captions from "yet-another-react-lightbox/plugins/captions";
-import "yet-another-react-lightbox/plugins/captions.css";
 
 export default function Gallery({ lang }: { lang: string }) {
   const t = useTranslations(lang as any);
@@ -69,13 +67,23 @@ export default function Gallery({ lang }: { lang: string }) {
         open={index >= 0}
         close={() => setIndex(-1)}
         slides={slides}
-        plugins={[Captions]}
         styles={{
-          container: { backgroundColor: "rgba(0, 0, 0, 0.7)" },
-          slide: { padding: "40px" }
+          container: { backgroundColor: "rgba(0, 0, 0, 0.85)" },
+          slide: { padding: "20px" }
         }}
-        captions={{
-          descriptionTextAlign: "center",
+        render={{
+          slideFooter: ({ slide }) => (
+            <div className="flex flex-col items-center pb-12 pt-4 px-4 max-w-4xl mx-auto">
+              <h3 className="text-white text-lg md:text-xl font-bold text-center">
+                {(slide as any).title}
+              </h3>
+              {(slide as any).description && (
+                <p className="text-stone-300 text-sm md:text-base text-center mt-2 italic">
+                  {(slide as any).description}
+                </p>
+              )}
+            </div>
+          )
         }}
       />
     </section>
