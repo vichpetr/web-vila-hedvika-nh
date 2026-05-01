@@ -66,6 +66,7 @@ export default function Navbar({ lang, user }: Props) {
             <Link href={`/${lang}#about`} className={navLinkClass('about', `/${lang}#about`)}>{t('nav.about')}</Link>
             <Link href={`/${lang}#gallery`} className={navLinkClass('gallery', `/${lang}#gallery`)}>{t('nav.gallery')}</Link>
             <Link href={`/${lang}#booking`} className={navLinkClass('booking', `/${lang}#booking`)}>{t('nav.booking')}</Link>
+            <Link href={`/${lang}/trips`} className={navLinkClass('trips', `/${lang}/trips`)}>{t('nav.trips')}</Link>
             <Link href={`/${lang}/rules`} className={navLinkClass('rules', `/${lang}/rules`)}>{t('nav.rules')}</Link>
             
             <div className="flex items-center">
@@ -88,9 +89,9 @@ export default function Navbar({ lang, user }: Props) {
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-xs ${lang === 'cs' ? 'font-bold' : ''}`}>CZ</Link>
+            <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-xs ${lang === 'cs' ? 'font-bold' : ''}`}>{t('nav.lang.cs')}</Link>
             <span className="text-stone-300">|</span>
-            <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-xs ${lang === 'en' ? 'font-bold' : ''}`}>EN</Link>
+            <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-xs ${lang === 'en' ? 'font-bold' : ''}`}>{t('nav.lang.en')}</Link>
           </div>
         </div>
       </nav>

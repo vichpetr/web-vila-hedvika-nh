@@ -104,8 +104,8 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-stone-800">{t('nav.booking')}</h2>
         <div className="bg-stone-100 text-stone-600 px-3 py-1 rounded-full text-xs font-medium border border-stone-200">
-          {new Date(startDate).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB')} 
-          {endDate && ` - ${new Date(endDate).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB')}`}
+          {new Date(startDate).toLocaleDateString(t('common.locale'))} 
+          {endDate && ` - ${new Date(endDate).toLocaleDateString(t('common.locale'))}`}
         </div>
       </div>
       
@@ -121,10 +121,10 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
               <div className="flex justify-between items-center">
                 <span className="text-stone-600">{t('booking.totalPrice')}</span>
                 <div className="text-right">
-                  <span className="text-2xl font-bold text-stone-900">{totalPrice.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-GB')}</span>
-                  <span className="text-stone-900 font-bold ml-1">Kč</span>
+                  <span className="text-2xl font-bold text-stone-900">{totalPrice.toLocaleString(t('common.locale'))}</span>
+                  <span className="text-stone-900 font-bold ml-1">{t('common.currency')}</span>
                   <div className="text-[10px] text-stone-500">
-                    {diffNights} {lang === 'cs' ? (diffNights === 1 ? 'noc' : (diffNights < 5 ? 'noci' : 'nocí')) : (diffNights === 1 ? 'night' : 'nights')} × {pricePerNight} Kč
+                    {diffNights} {t(`common.night.${diffNights === 1 ? '1' : (diffNights > 1 && diffNights < 5 ? '2_4' : '5_plus')}` as any)} × {pricePerNight} {t('common.currency')}
                   </div>
                 </div>
               </div>

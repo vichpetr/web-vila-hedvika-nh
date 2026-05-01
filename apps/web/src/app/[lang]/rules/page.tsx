@@ -2,8 +2,23 @@ import { getDB } from "@/lib/cloudflare";
 import { useTranslations } from "@/i18n/utils";
 import Link from "next/link";
 import { Check, AlertTriangle } from "lucide-react";
+import type { Metadata } from "next";
 
 export const runtime = "edge";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const t = useTranslations(lang as any);
+
+  return {
+    title: t('rules.title'),
+    description: t('rules.description'),
+  };
+}
 
 export default async function RulesPage({
   params,
@@ -35,7 +50,7 @@ export default async function RulesPage({
     <div className="py-24 bg-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-stone-900 mb-4">{t('nav.rules')}</h1>
+          <h1 className="text-4xl font-bold text-stone-900 mb-4">{t('rules.title')}</h1>
           <div className="w-20 h-1 bg-stone-800 mx-auto"></div>
         </div>
 
@@ -67,7 +82,7 @@ export default async function RulesPage({
               <div className="space-y-4">
                 <div className="flex justify-between items-center border-b border-stone-200 pb-4">
                   <span className="text-stone-600">{t('rules.pricingUnit')}</span>
-                  <span className="text-xl font-bold text-stone-900">{pricePerNight} {lang === 'cs' ? 'Kč' : 'CZK'}</span>
+                  <span className="text-xl font-bold text-stone-900">{pricePerNight} {t('common.currency')}</span>
                 </div>
                 <p className="text-xs text-stone-500 italic mt-4 text-center">
                   {t('rules.pricingNote')}

@@ -1,31 +1,40 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from '@/i18n/utils';
+import Lightbox from "yet-another-react-lightbox";
+import "yet-another-react-lightbox/styles.css";
 
 export default function Gallery({ lang }: { lang: string }) {
   const t = useTranslations(lang as any);
+  const [index, setIndex] = useState(-1);
 
   const photos = [
-    { url: '/images/456361517.jpg', alt: 'Vila Hedvika - Exteriér' },
-    { url: '/images/456361553.jpg', alt: 'Interiér 1' },
-    { url: '/images/456361563.jpg', alt: 'Interiér 2' },
-    { url: '/images/456361571.jpg', alt: 'Interiér 3' },
-    { url: '/images/456361615.jpg', alt: 'Interiér 4' },
-    { url: '/images/465810718.jpg', alt: 'Interiér 5' },
-    { url: '/images/465810724.jpg', alt: 'Interiér 6' },
-    { url: '/images/465810725.jpg', alt: 'Interiér 7' },
-    { url: '/images/465810727.jpg', alt: 'Interiér 8' },
-    { url: '/images/685733515.jpg', alt: 'Okolí 1' },
-    { url: '/images/685733516.jpg', alt: 'Okolí 2' },
-    { url: '/images/685733517.jpg', alt: 'Okolí 3' },
-    { url: '/images/685733518.jpg', alt: 'Interiér 9' },
-    { url: '/images/685733519.jpg', alt: 'Interiér 10' },
-    { url: '/images/685733520.jpg', alt: 'Interiér 11' },
-    { url: '/images/685733521.jpg', alt: 'Interiér 12' },
-    { url: '/images/685733522.jpg', alt: 'Okolí 4' },
+    { id: '456361517', url: '/images/456361517.jpg' },
+    { id: '456361553', url: '/images/456361553.jpg' },
+    { id: '456361563', url: '/images/456361563.jpg' },
+    { id: '456361571', url: '/images/456361571.jpg' },
+    { id: '456361615', url: '/images/456361615.jpg' },
+    { id: '465810718', url: '/images/465810718.jpg' },
+    { id: '465810724', url: '/images/465810724.jpg' },
+    { id: '465810725', url: '/images/465810725.jpg' },
+    { id: '465810727', url: '/images/465810727.jpg' },
+    { id: '685733515', url: '/images/685733515.jpg' },
+    { id: '685733516', url: '/images/685733516.jpg' },
+    { id: '685733517', url: '/images/685733517.jpg' },
+    { id: '685733518', url: '/images/685733518.jpg' },
+    { id: '685733519', url: '/images/685733519.jpg' },
+    { id: '685733520', url: '/images/685733520.jpg' },
+    { id: '685733521', url: '/images/685733521.jpg' },
+    { id: '685733522', url: '/images/685733522.jpg' },
   ];
+
+  const slides = photos.map(photo => ({
+    src: photo.url,
+    title: t(`gallery.${photo.id}` as any),
+    description: photo.id === '465810718' || photo.id === '685733520' ? t('gallery.childEquipment') : undefined
+  }));
 
   return (
     <section className="py-24 bg-white">
@@ -33,18 +42,59 @@ export default function Gallery({ lang }: { lang: string }) {
         <h2 className="text-4xl font-bold text-stone-900 mb-12 text-center tracking-tight">{t('nav.gallery')}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {photos.map((photo, idx) => (
-            <div key={idx} className="aspect-[4/3] overflow-hidden rounded-xl shadow-sm hover:shadow-xl transition-all group relative">
+            <div 
+              key={idx} 
+              className="aspect-[4/3] overflow-hidden rounded-xl shadow-sm hover:shadow-xl transition-all group relative cursor-pointer"
+              onClick={() => setIndex(idx)}
+            >
               <Image 
                 src={photo.url} 
-                alt={photo.alt} 
+                alt={t(`gallery.${photo.id}` as any)} 
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
               />
+              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+                <p className="text-white text-sm font-medium line-clamp-2">{t(`gallery.${photo.id}` as any)}</p>
+              </div>
             </div>
           ))}
         </div>
       </div>
+
+      <Lightbox
+        index={index}
+        open={index >= 0}
+        close={() => setIndex(-1)}
+        slides={slides}
+        styles={{
+          container: { backgroundColor: "rgba(0, 0, 0, 0.95)" },
+        }}
+        render={{
+          slide: ({ slide }) => (
+            <div className="flex flex-col items-center justify-center w-full h-full p-4 md:p-12">
+              <div className="flex flex-col items-center max-w-full max-h-full">
+                <img 
+                  src={slide.src} 
+                  alt={(slide as any).title} 
+                  className="max-w-full max-h-[75vh] object-contain shadow-2xl rounded-sm"
+                />
+                <div className="mt-6 text-center max-w-2xl">
+                  <h3 className="text-white text-lg md:text-2xl font-bold tracking-tight">
+                    {(slide as any).title}
+                  </h3>
+                  {(slide as any).description && (
+                    <p className="text-stone-400 text-sm md:text-base mt-2 italic font-medium">
+                      {(slide as any).description}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          ),
+          // Clean interface - only photo and text
+        }}
+      />
     </section>
   );
 }

@@ -54,7 +54,7 @@ export default function UsersClient({ users: initialUsers, currentUserId, lang }
             {users.map((u: any) => (
               <tr key={u.id} className="hover:bg-stone-50/50 transition-colors">
                 <td className="px-6 py-4">
-                  <div className="text-sm font-semibold text-stone-900">{u.name || (lang === 'cs' ? 'Nepojmenovaný' : 'Unnamed')}</div>
+                  <div className="text-sm font-semibold text-stone-900">{u.name || t('common.unnamed')}</div>
                   <div className="text-[10px] text-stone-400 font-mono">{u.id}</div>
                 </td>
                 <td className="px-6 py-4 text-sm text-stone-600">

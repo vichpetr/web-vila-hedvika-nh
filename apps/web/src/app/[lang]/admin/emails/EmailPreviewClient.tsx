@@ -2,18 +2,20 @@
 
 import React, { useState } from 'react';
 import { Mail, User, ShieldCheck, XCircle, CheckCircle, Smartphone, Monitor } from 'lucide-react';
+import { useTranslations } from '@/i18n/utils';
 
-export default function EmailPreviewClient() {
+export default function EmailPreviewClient({ lang }: { lang: string }) {
+  const t = useTranslations(lang as any);
   const [selectedType, setSelectedType] = useState('client');
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 
   const emailTypes = [
-    { id: 'client', label: 'Potvrzení rezervace (Klient)', icon: Mail, color: 'text-blue-600' },
-    { id: 'thank-you', label: 'Poděkování (Klient)', icon: CheckCircle, color: 'text-purple-600' },
-    { id: 'paid', label: 'Platba přijata (Klient)', icon: CheckCircle, color: 'text-green-600' },
-    { id: 'admin', label: 'Nová rezervace (Admin)', icon: ShieldCheck, color: 'text-stone-700' },
-    { id: 'cancel', label: 'Zrušení rezervace (Klient)', icon: XCircle, color: 'text-red-600' },
-    { id: 'cancel-admin', label: 'Zrušení rezervace (Admin)', icon: User, color: 'text-orange-600' },
+    { id: 'client', label: t('admin.emails.client'), icon: Mail, color: 'text-blue-600' },
+    { id: 'thank-you', label: t('admin.emails.thank-you'), icon: CheckCircle, color: 'text-purple-600' },
+    { id: 'paid', label: t('admin.emails.paid'), icon: CheckCircle, color: 'text-green-600' },
+    { id: 'admin', label: t('admin.emails.admin'), icon: ShieldCheck, color: 'text-stone-700' },
+    { id: 'cancel', label: t('admin.emails.cancel'), icon: XCircle, color: 'text-red-600' },
+    { id: 'cancel-admin', label: t('admin.emails.cancel-admin'), icon: User, color: 'text-orange-600' },
   ];
 
   return (
@@ -25,7 +27,7 @@ export default function EmailPreviewClient() {
             <div className="p-4 bg-stone-50 border-b border-stone-200">
               <h3 className="font-bold text-stone-900 flex items-center gap-2">
                 <Mail className="h-4 w-4" />
-                Typy e-mailů
+                {t('admin.emails.types')}
               </h3>
             </div>
             <div className="p-2">
@@ -51,7 +53,7 @@ export default function EmailPreviewClient() {
           </div>
 
           <div className="mt-6 bg-stone-100 p-4 rounded-xl border border-stone-200">
-            <h4 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">Náhledové zařízení</h4>
+            <h4 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">{t('admin.emails.previewDevice')}</h4>
             <div className="flex gap-2">
               <button 
                 onClick={() => setViewMode('desktop')}
@@ -60,7 +62,7 @@ export default function EmailPreviewClient() {
                 }`}
               >
                 <Monitor className="h-3 w-3" />
-                Desktop
+                {t('admin.emails.desktop')}
               </button>
               <button 
                 onClick={() => setViewMode('mobile')}
@@ -69,7 +71,7 @@ export default function EmailPreviewClient() {
                 }`}
               >
                 <Smartphone className="h-3 w-3" />
-                Mobil
+                {t('admin.emails.mobile')}
               </button>
             </div>
           </div>
@@ -91,7 +93,7 @@ export default function EmailPreviewClient() {
             </div>
           </div>
           <p className="mt-4 text-center text-xs text-stone-500">
-            Poznámka: Toto je pouze grafický náhled. Skutečné zobrazení se může v různých e-mailových klientech lišit.
+            {t('admin.emails.note')}
           </p>
         </div>
       </div>

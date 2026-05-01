@@ -72,6 +72,7 @@ export default async function ReportsPage({
   }).filter(m => m.count > 0 || (m.month >= 4 && m.month <= 10)); // Show only season or active months
 
   const maxRevenue = Math.max(...monthlyStats.map(m => m.revenue), 1);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const maxNights = Math.max(...monthlyStats.map(m => m.nights), 1);
 
 	return (
@@ -101,7 +102,7 @@ export default async function ReportsPage({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
             <h3 className="text-stone-500 text-xs font-bold uppercase tracking-wider mb-2">{t('admin.reports.revenue')}</h3>
-            <div className="text-3xl font-black text-stone-900">{totalRevenue.toLocaleString('cs-CZ')} Kč</div>
+            <div className="text-3xl font-black text-stone-900">{totalRevenue.toLocaleString(t('common.locale'))} {t('common.currency')}</div>
           </div>
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
             <h3 className="text-stone-500 text-xs font-bold uppercase tracking-wider mb-2">{t('admin.reports.totalNights')}</h3>
@@ -131,11 +132,11 @@ export default async function ReportsPage({
                     />
                     {/* Tooltip */}
                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                      {stat.revenue.toLocaleString('cs-CZ')} Kč
+                      {stat.revenue.toLocaleString(t('common.locale'))} {t('common.currency')}
                     </div>
                   </div>
                   <span className="text-[10px] text-stone-500 font-bold uppercase">
-                    {new Date(2000, stat.month - 1).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US', { month: 'short' }).replace('.', '')}
+                    {new Date(2000, stat.month - 1).toLocaleString(t('common.locale'), { month: 'short' }).replace('.', '')}
                   </span>
                 </div>
               ))}
@@ -158,11 +159,11 @@ export default async function ReportsPage({
                     />
                      {/* Tooltip */}
                      <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                      {stat.nights} {lang === 'cs' ? 'nocí' : 'nights'}
+                      {stat.nights} {t('common.night.5_plus')}
                     </div>
                   </div>
                   <span className="text-[10px] text-stone-500 font-bold uppercase">
-                    {new Date(2000, stat.month - 1).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US', { month: 'short' }).replace('.', '')}
+                    {new Date(2000, stat.month - 1).toLocaleString(t('common.locale'), { month: 'short' }).replace('.', '')}
                   </span>
                 </div>
               ))}
@@ -189,11 +190,11 @@ export default async function ReportsPage({
                 {monthlyStats.map(stat => (
                   <tr key={stat.month} className="hover:bg-stone-50/50 transition-colors">
                     <td className="px-8 py-4 font-semibold text-stone-900">
-                      {new Date(2000, stat.month - 1).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US', { month: 'long' })}
+                      {new Date(2000, stat.month - 1).toLocaleString(t('common.locale'), { month: 'long' })}
                     </td>
                     <td className="px-8 py-4 text-stone-600">{stat.count}</td>
                     <td className="px-8 py-4 text-stone-600">{stat.nights}</td>
-                    <td className="px-8 py-4 text-stone-900 font-bold text-right">{stat.revenue.toLocaleString('cs-CZ')} Kč</td>
+                    <td className="px-8 py-4 text-stone-900 font-bold text-right">{stat.revenue.toLocaleString(t('common.locale'))} {t('common.currency')}</td>
                   </tr>
                 ))}
               </tbody>

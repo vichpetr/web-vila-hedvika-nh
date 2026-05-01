@@ -12,7 +12,7 @@ export default function Hero({ lang }: { lang: string }) {
     <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
         <Image 
-          src="/images/456361517.jpg" 
+          src="/images/home-page-foto.jpg"
           alt="Vila Hedvika" 
           fill
           priority
@@ -21,10 +21,15 @@ export default function Hero({ lang }: { lang: string }) {
         />
       </div>
       <div className="relative z-10 text-center text-white px-4 max-w-4xl">
-        <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight animate-fade-in">{t('hero.title')}</h1>
-        {t('hero.subtitle') && (
-          <p className="text-xl md:text-2xl mb-8 font-light italic text-stone-200">{t('hero.subtitle')}</p>
-        )}
+        <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight animate-fade-in">
+          {t('hero.title')}
+        </h1>
+        <p className="text-xl md:text-2xl mb-4 font-light italic text-stone-200">
+          {t('hero.subtitle')}
+        </p>
+        <p className="text-lg md:text-xl mb-12 font-medium text-stone-300">
+          {t('hero.hook')}
+        </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link href="#booking" className="bg-white text-stone-900 px-8 py-3 rounded-full text-lg font-semibold hover:bg-stone-200 transition-all shadow-xl">
             {t('nav.booking')}

@@ -105,7 +105,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
                 />
                 {!isBankValid && (
                   <p className="text-[10px] text-red-600 mt-1 font-bold">
-                    {lang === 'cs' ? 'Neplatné číslo účtu (chybný kontrolní součet nebo formát).' : 'Invalid account number (checksum or format).'}
+                    {t('admin.settings.invalidAccount')}
                   </p>
                 )}
                 <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bankAccountHint')}</p>
