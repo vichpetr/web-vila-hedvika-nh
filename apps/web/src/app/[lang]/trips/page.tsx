@@ -63,7 +63,11 @@ export default async function TripsPage({
               </div>
               <div className="bg-stone-50 p-6 rounded-2xl border border-stone-100 italic text-stone-500 text-sm flex items-start gap-3">
                 <ExternalLink className="h-4 w-4 shrink-0 mt-0.5" />
-                <p>{t('trips.cycling.moreInfo')}</p>
+                <p>
+                  {t('trips.cycling.moreInfoPrefix')}
+                  <a href="https://www.mastale.cz" target="_blank" rel="noopener noreferrer" className="text-stone-800 font-bold hover:underline">www.mastale.cz</a>
+                  {t('trips.cycling.moreInfoSuffix')}
+                </p>
               </div>
             </div>
           </div>
@@ -79,14 +83,22 @@ export default async function TripsPage({
             
             <div className="grid grid-cols-1 gap-8 flex-1 text-base">
               {[
-                { key: 'nh' },
-                { key: 'litomysl' },
-                { key: 'policka' },
-                { key: 'chrudim' },
+                { key: 'nh', url: 'https://www.nove-hrady.cz/' },
+                { key: 'litomysl', url: 'https://www.unesco-czech.cz/litomysl/predstaveni/' },
+                { key: 'policka', url: 'https://www.policka.org/' },
+                { key: 'kosumberk', url: 'https://www.hradkosumberk.cz/' },
+                { key: 'chrudim', url: 'https://www.chrudim.eu/' },
                 { key: 'kunetice' }
               ].map(item => (
                 <div key={item.key} className="border-l-4 border-stone-100 pl-6 py-1">
-                  <h4 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.history.${item.key}.title` as any)}</h4>
+                  <div className="flex items-center justify-between gap-4 mb-2">
+                    <h4 className="text-lg font-bold text-stone-800">{t(`trips.history.${item.key}.title` as any)}</h4>
+                    {item.url && (
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-stone-400 hover:text-stone-800 transition-colors">
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
                   <p className="text-stone-600 leading-relaxed line-clamp-3">{t(`trips.history.${item.key}.text` as any)}</p>
                 </div>
               ))}
