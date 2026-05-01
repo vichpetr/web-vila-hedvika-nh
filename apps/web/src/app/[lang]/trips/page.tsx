@@ -14,7 +14,7 @@ export async function generateMetadata({
   const t = useTranslations(lang as any);
 
   return {
-    title: t('trips.title'),
+    title: `${t('trips.title')} | Vila Hedvika`,
     description: t('trips.description'),
   };
 }
@@ -29,32 +29,35 @@ export default async function TripsPage({
 
   return (
     <div className="py-24 bg-stone-50 min-h-screen">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-stone-900 mb-6 tracking-tight">
+          <h1 className="text-4xl md:text-6xl font-bold text-stone-900 mb-4 tracking-tight">
             {t('trips.title')}
           </h1>
-          <div className="w-24 h-1.5 bg-stone-800 mx-auto mb-8"></div>
-          <p className="text-lg text-stone-600 max-w-2xl mx-auto leading-relaxed">
+          <h2 className="text-2xl md:text-3xl text-stone-700 mb-8 font-light italic">
             {t('trips.subtitle')}
+          </h2>
+          <div className="w-24 h-1.5 bg-stone-800 mx-auto mb-10"></div>
+          <p className="text-lg md:text-xl text-stone-600 max-w-4xl mx-auto leading-relaxed">
+            {t('trips.intro')}
           </p>
         </div>
 
-        <div className="space-y-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12 items-stretch">
           {/* Cycling Section */}
-          <section className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-200">
-            <div className="flex items-center gap-4 mb-8">
+          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
+            <div className="flex items-center gap-4 mb-6">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Bike className="h-8 w-8 text-stone-800" />
               </div>
               <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.cycling.title')}</h2>
             </div>
             
-            <div className="space-y-6">
+            <div className="space-y-6 flex-1">
               <div>
                 <h3 className="text-xl font-bold text-stone-800 mb-2">{t('trips.cycling.mastale.title')}</h3>
-                <p className="text-stone-600 leading-relaxed">
+                <p className="text-stone-600 leading-relaxed text-base">
                   {t('trips.cycling.mastale.text')}
                 </p>
               </div>
@@ -63,10 +66,10 @@ export default async function TripsPage({
                 <p>{t('trips.cycling.moreInfo')}</p>
               </div>
             </div>
-          </section>
+          </div>
 
           {/* History Section */}
-          <section className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-200">
+          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
             <div className="flex items-center gap-4 mb-10">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Landmark className="h-8 w-8 text-stone-800" />
@@ -74,7 +77,7 @@ export default async function TripsPage({
               <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.history.title')}</h2>
             </div>
             
-            <div className="grid grid-cols-1 gap-10">
+            <div className="grid grid-cols-1 gap-8 flex-1 text-base">
               {[
                 { key: 'nh' },
                 { key: 'litomysl' },
@@ -83,15 +86,15 @@ export default async function TripsPage({
                 { key: 'kunetice' }
               ].map(item => (
                 <div key={item.key} className="border-l-4 border-stone-100 pl-6 py-1">
-                  <h3 className="text-xl font-bold text-stone-800 mb-3">{t(`trips.history.${item.key}.title` as any)}</h3>
-                  <p className="text-stone-600 leading-relaxed">{t(`trips.history.${item.key}.text` as any)}</p>
+                  <h3 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.history.${item.key}.title` as any)}</h3>
+                  <p className="text-stone-600 leading-relaxed line-clamp-3">{t(`trips.history.${item.key}.text` as any)}</p>
                 </div>
               ))}
             </div>
-          </section>
+          </div>
 
           {/* Swimming Section */}
-          <section className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-200">
+          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
             <div className="flex items-center gap-4 mb-8">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Waves className="h-8 w-8 text-stone-800" />
@@ -99,20 +102,20 @@ export default async function TripsPage({
               <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.swimming.title')}</h2>
             </div>
             
-            <p className="text-stone-500 mb-8 font-medium">{t('trips.swimming.subtitle')}</p>
+            <p className="text-stone-500 mb-8 font-medium text-base">{t('trips.swimming.subtitle')}</p>
             
-            <div className="grid grid-cols-1 gap-8">
+            <div className="grid grid-cols-1 gap-8 flex-1 text-base">
               {['roudna', 'myto', 'litomysl'].map(key => (
                 <div key={key}>
                   <h3 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.swimming.${key}.title` as any)}</h3>
-                  <p className="text-stone-600">{t(`trips.swimming.${key}.text` as any)}</p>
+                  <p className="text-stone-600 leading-relaxed">{t(`trips.swimming.${key}.text` as any)}</p>
                 </div>
               ))}
             </div>
-          </section>
+          </div>
 
           {/* Lookout Towers */}
-          <section className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-200">
+          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
             <div className="flex items-center gap-4 mb-8">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Telescope className="h-8 w-8 text-stone-800" />
@@ -120,57 +123,57 @@ export default async function TripsPage({
               <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.lookout.title')}</h2>
             </div>
             
-            <p className="text-stone-500 mb-8 font-medium">{t('trips.lookout.subtitle')}</p>
+            <p className="text-stone-500 mb-8 font-medium text-base">{t('trips.lookout.subtitle')}</p>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-4 flex-1">
               {['toulovec', 'boruvka', 'terezka'].map(key => (
                 <div key={key} className="bg-stone-50 p-6 rounded-2xl border border-stone-100 hover:border-stone-300 transition-colors">
-                  <h3 className="font-bold text-stone-800 mb-3">{t(`trips.lookout.${key}.title` as any)}</h3>
+                  <h3 className="text-base font-bold text-stone-800 mb-2">{t(`trips.lookout.${key}.title` as any)}</h3>
                   <p className="text-sm text-stone-600 line-clamp-3">{t(`trips.lookout.${key}.text` as any)}</p>
                 </div>
               ))}
             </div>
-          </section>
+          </div>
 
           {/* Pasicka Section */}
-          <section className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-200">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="bg-stone-100 p-3 rounded-2xl">
+          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-8">
+              <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <PawPrint className="h-8 w-8 text-stone-800" />
               </div>
               <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.pasicka.title')}</h2>
             </div>
-            <p className="text-stone-600 leading-relaxed">{t('trips.pasicka.text')}</p>
-          </section>
+            <p className="text-stone-600 leading-relaxed flex-1 text-sm md:text-base">{t('trips.pasicka.text')}</p>
+          </div>
 
           {/* Other Tips */}
-          <section className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-stone-200">
-            <div className="flex items-center gap-4 mb-10">
-              <div className="bg-stone-100 p-3 rounded-2xl">
+          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-10">
+              <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <Package className="h-8 w-8 text-stone-800" />
               </div>
               <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.other.title')}</h2>
             </div>
             
-            <div className="space-y-10">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-base flex-1">
               {['kopec', 'slatiny', 'peklo'].map(key => (
                 <div key={key}>
-                  <h3 className="text-xl font-bold text-stone-800 mb-3">{t(`trips.other.${key}.title` as any)}</h3>
+                  <h3 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h3>
                   <p className="text-stone-600 leading-relaxed">{t(`trips.other.${key}.text` as any)}</p>
                 </div>
               ))}
             </div>
-          </section>
+          </div>
 
-          {/* Footer Call to Action */}
-          <section className="bg-stone-900 text-white p-10 md:p-16 rounded-[2.5rem] text-center shadow-2xl overflow-hidden relative group">
+          {/* Footer Call to Action - spans full width */}
+          <section className="bg-stone-900 text-white p-10 md:p-16 rounded-[3rem] text-center shadow-2xl overflow-hidden relative group sm:col-span-2 mt-8">
             <div className="absolute inset-0 bg-stone-800/50 group-hover:scale-105 transition-transform duration-700 pointer-events-none"></div>
             <div className="relative z-10">
-              <h2 className="text-3xl font-bold mb-6 italic">{t('rules.questionTitle')}</h2>
-              <p className="text-stone-400 mb-10 text-lg max-w-xl mx-auto">
+              <h2 className="text-3xl md:text-4xl font-bold mb-6 italic">{t('rules.questionTitle')}</h2>
+              <p className="text-stone-400 mb-10 text-lg md:text-xl max-w-2xl mx-auto">
                 {t('rules.questionText')}
               </p>
-              <Link href={`/${lang}#booking`} className="inline-block bg-white text-stone-900 px-10 py-4 rounded-full font-bold hover:bg-stone-100 transition-all shadow-xl hover:scale-105 active:scale-95">
+              <Link href={`/${lang}#booking`} className="inline-block bg-white text-stone-900 px-12 py-4 rounded-full font-bold hover:bg-stone-100 transition-all shadow-xl hover:scale-105 active:scale-95">
                 {t('rules.goToBooking')}
               </Link>
             </div>
