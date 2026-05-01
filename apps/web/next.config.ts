@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  serverExternalPackages: ["lucia", "@lucia-auth/adapter-sqlite", "qrcode-generator"],
+  serverExternalPackages: ["lucia", "@lucia-auth/adapter-sqlite", "qrcode-generator", "lightningcss"],
 };
 
 export default nextConfig;
