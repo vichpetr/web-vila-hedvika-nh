@@ -49,10 +49,10 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
         body: JSON.stringify({ id })
       });
       if (response.ok) {
-        alert(lang === 'cs' ? 'Děkovný e-mail byl odeslán.' : 'Thank you email has been sent.');
+        alert(t('admin.emailSent'));
         router.refresh();
       } else {
-        alert(lang === 'cs' ? 'Chyba při odesílání.' : 'Error while sending.');
+        alert(t('admin.emailError'));
       }
     } catch (err) {
       alert('Chyba spojení.');
@@ -79,7 +79,7 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
             {reservations.map((res: any) => (
               <tr key={res.id} className="hover:bg-stone-50/50 transition-colors">
                 <td className="px-6 py-4 text-sm text-stone-500">
-                  {new Date(res.created_at).toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')}
+                  {new Date(res.created_at).toLocaleString(t('common.locale'))}
                 </td>
                 <td className="px-6 py-4">
                   <div className="text-sm font-semibold text-stone-900">{res.first_name} {res.last_name}</div>
@@ -87,10 +87,10 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                   <div className="text-xs text-stone-500">{res.phone}</div>
                 </td>
                 <td className="px-6 py-4 text-sm text-stone-700 font-medium">
-                  {new Date(res.date_from).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US')} - {new Date(res.date_to).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US')}
+                  {new Date(res.date_from).toLocaleDateString(t('common.locale'))} - {new Date(res.date_to).toLocaleDateString(t('common.locale'))}
                 </td>
                 <td className="px-6 py-4">
-                  <div className="text-sm font-bold text-stone-900">{res.price?.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')} {lang === 'cs' ? 'Kč' : 'CZK'}</div>
+                  <div className="text-sm font-bold text-stone-900">{res.price?.toLocaleString(t('common.locale'))} {t('common.currency')}</div>
                   <div className="text-[10px] text-stone-500 uppercase tracking-tighter">VS: {res.variable_symbol}</div>
                 </td>
                 <td className="px-6 py-4">
@@ -118,7 +118,7 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                       <button
                         onClick={() => handleSendThankYou(res.id)}
                         disabled={isSending === res.id}
-                        title={res.thank_you_sent ? (lang === 'cs' ? 'Znovu odeslat poděkování' : 'Resend thank you') : (lang === 'cs' ? 'Odeslat poděkování' : 'Send thank you')}
+                        title={res.thank_you_sent ? t('admin.resendThankYou') : t('admin.sendThankYou')}
                         className={`p-1.5 rounded transition-colors ${
                           res.thank_you_sent 
                             ? 'bg-purple-100 text-purple-600 hover:bg-purple-200' 

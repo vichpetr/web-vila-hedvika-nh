@@ -26,13 +26,8 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
   const [showError, setShowError] = useState(false);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
-  const i18nMonths = lang === 'cs' 
-    ? ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec']
-    : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  
-  const i18nDays = lang === 'cs'
-    ? ['Po','Út','St','Čt','Pá','So','Ne']
-    : ['Mo','Tu','We','Th','Fr','Sa','Su'];
+  const i18nMonths = t('calendar.months').split(',');
+  const i18nDays = t('calendar.days').split(',');
 
   useEffect(() => {
     const handleRefresh = () => {

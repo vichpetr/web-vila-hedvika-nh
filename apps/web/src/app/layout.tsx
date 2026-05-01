@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Vila Hedvika",
-  description: "Luxusní ubytování v Nových Hradech",
+  description: "Stylové ubytování v Nových Hradech",
   icons: {
     icon: [
       { url: "/favicon.ico" },

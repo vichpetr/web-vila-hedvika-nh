@@ -28,7 +28,7 @@ export async function generateMetadata({
     openGraph: {
       title: t('hero.title'),
       description: t('about.p1'),
-      locale: lang === 'cs' ? 'cs_CZ' : 'en_US',
+      locale: t('common.locale').replace('-', '_'),
       type: 'website',
       siteName: t('hero.title'),
     },

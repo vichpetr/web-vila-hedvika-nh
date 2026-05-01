@@ -22,7 +22,7 @@ export default function Hero({ lang }: { lang: string }) {
       </div>
       <div className="relative z-10 text-center text-white px-4 max-w-4xl">
         <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight animate-fade-in">
-          {lang === 'cs' ? 'Vila Hedvika – Stylové ubytování' : 'Vila Hedvika – Stylish Accommodation'}
+          {t('hero.title')}
         </h1>
         <p className="text-xl md:text-2xl mb-4 font-light italic text-stone-200">
           {t('hero.subtitle')}

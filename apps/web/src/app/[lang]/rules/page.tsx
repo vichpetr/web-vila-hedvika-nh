@@ -82,7 +82,7 @@ export default async function RulesPage({
               <div className="space-y-4">
                 <div className="flex justify-between items-center border-b border-stone-200 pb-4">
                   <span className="text-stone-600">{t('rules.pricingUnit')}</span>
-                  <span className="text-xl font-bold text-stone-900">{pricePerNight} {lang === 'cs' ? 'Kč' : 'CZK'}</span>
+                  <span className="text-xl font-bold text-stone-900">{pricePerNight} {t('common.currency')}</span>
                 </div>
                 <p className="text-xs text-stone-500 italic mt-4 text-center">
                   {t('rules.pricingNote')}

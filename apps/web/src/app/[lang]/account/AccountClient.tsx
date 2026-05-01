@@ -94,7 +94,7 @@ export default function AccountClient({
                   <div>
                     <div className="flex items-center gap-3 mb-2">
                       <span className="text-lg font-bold text-stone-900">
-                        {new Date(res.date_from).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US')} - {new Date(res.date_to).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US')}
+                        {new Date(res.date_from).toLocaleDateString(t('common.locale'))} - {new Date(res.date_to).toLocaleDateString(t('common.locale'))}
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         res.status === 'paid' ? 'bg-green-100 text-green-700' : 
@@ -105,7 +105,7 @@ export default function AccountClient({
                       </span>
                     </div>
                     <div className="text-sm text-stone-500 flex flex-wrap gap-x-4 gap-y-1">
-                      <span>{t('admin.price')}: <strong>{res.price?.toLocaleString(lang === 'cs' ? 'cs-CZ' : 'en-US')} {lang === 'cs' ? 'Kč' : 'CZK'}</strong></span>
+                      <span>{t('admin.price')}: <strong>{res.price?.toLocaleString(t('common.locale'))} {t('common.currency')}</strong></span>
                       <span>{t('admin.variableSymbol')}: <strong>{res.variable_symbol}</strong></span>
                     </div>
                   </div>
@@ -123,7 +123,7 @@ export default function AccountClient({
                     {!isCancelled && !isPast && (
                       <span className={`text-[10px] font-medium ${canCancelFree ? 'text-green-600' : 'text-amber-600'}`}>
                         {canCancelFree 
-                          ? `${t('account.freeCancelUntil')} ${new Date(startDate.getTime() - cancellationFeeDays * 24 * 60 * 60 * 1000).toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-US')}`
+                          ? `${t('account.freeCancelUntil')} ${new Date(startDate.getTime() - cancellationFeeDays * 24 * 60 * 60 * 1000).toLocaleDateString(t('common.locale'))}`
                           : t('account.feeWillApply')}
                       </span>
                     )}
