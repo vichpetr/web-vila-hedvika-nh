@@ -8,6 +8,7 @@
   },
   "scripts": {
     "deploy": "wrangler deploy",
+    "build": "wrangler deploy --dry-run",
     "dev": "wrangler dev",
     "start": "wrangler dev"
   },
