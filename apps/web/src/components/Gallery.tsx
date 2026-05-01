@@ -70,6 +70,13 @@ export default function Gallery({ lang }: { lang: string }) {
         close={() => setIndex(-1)}
         slides={slides}
         plugins={[Captions]}
+        styles={{
+          container: { backgroundColor: "rgba(0, 0, 0, 0.7)" },
+          slide: { padding: "40px" }
+        }}
+        captions={{
+          descriptionTextAlign: "center",
+        }}
       />
     </section>
   );
