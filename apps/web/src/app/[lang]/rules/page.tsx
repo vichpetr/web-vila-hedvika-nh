@@ -2,8 +2,25 @@ import { getDB } from "@/lib/cloudflare";
 import { useTranslations } from "@/i18n/utils";
 import Link from "next/link";
 import { Check, AlertTriangle } from "lucide-react";
+import type { Metadata } from "next";
 
 export const runtime = "edge";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  const t = useTranslations(lang as any);
+
+  return {
+    title: t('rules.title'),
+    description: lang === 'cs' 
+      ? 'Ubytovací podmínky, ceník a domovní řád Vily Hedvika v Nových Hradech.' 
+      : 'Accommodation rules, pricing and house rules of Vila Hedvika in Nové Hrady.',
+  };
+}
 
 export default async function RulesPage({
   params,
@@ -35,7 +52,7 @@ export default async function RulesPage({
     <div className="py-24 bg-white">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-stone-900 mb-4">{t('nav.rules')}</h1>
+          <h1 className="text-4xl font-bold text-stone-900 mb-4">{t('rules.title')}</h1>
           <div className="w-20 h-1 bg-stone-800 mx-auto"></div>
         </div>
 

@@ -18,6 +18,13 @@ export async function generateMetadata({
       default: `${t('hero.title')} | ${t('hero.subtitle')}`,
     },
     description: t('about.p1'),
+    alternates: {
+      canonical: `/${lang}`,
+      languages: {
+        'cs': '/cs',
+        'en': '/en',
+      },
+    },
     openGraph: {
       title: t('hero.title'),
       description: t('about.p1'),
