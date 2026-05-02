@@ -97,7 +97,12 @@ export async function POST(request: Request) {
     });
 
   } catch (error: any) {
-    console.error('Sync payments API error:', error);
-    return Response.json({ success: false, message: error.message }, { status: 500 });
+    console.error('Sync payments API Critical Error:', error);
+    if (error.stack) console.error(error.stack);
+    return Response.json({ 
+      success: false, 
+      message: error.message,
+      detail: error.stack ? 'See server logs for stack trace' : undefined
+    }, { status: 500 });
   }
 }
