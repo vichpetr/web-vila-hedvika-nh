@@ -19,6 +19,7 @@ next-env.d.ts
 .env.test.local
 .env.production.local
 .dev.vars
+http-client.private.env.json
 
 # Cloudflare
 **/.wrangler/
