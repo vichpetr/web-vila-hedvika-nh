@@ -20,6 +20,7 @@
     ]
   },
   "observability": {
+    "enabled": false,
     "logs": {
       "enabled": true,
       "invocation_logs": true
@@ -43,6 +44,7 @@
         "GOOGLE_REDIRECT_URI": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
       },
       "observability": {
+        "enabled": false,
         "logs": {
           "enabled": true,
           "invocation_logs": true
