@@ -27,13 +27,13 @@ export async function POST(request: Request) {
     const fioTokenResult = await db.prepare("SELECT value FROM settings WHERE key = 'fio_api_token'").first() as { value: string } | null;
     if (!fioTokenResult || !fioTokenResult.value) {
       await logAudit(db, 'fio_api', 'Manual sync aborted: Fio token not set');
-      return Response.json({ success: false, message: 'Fio API token not set' });
+      return Response.json({ success: false, message: 'Fio API token není nastaven v administraci.' }, { status: 400 });
     }
 
     const token = await decrypt(fioTokenResult.value, encryptionKey);
     if (!token) {
       await logAudit(db, 'fio_api', 'Manual sync error: Token decryption failed');
-      return Response.json({ success: false, message: 'Decryption failed' });
+      return Response.json({ success: false, message: 'Chyba dešifrování tokenu. Kontaktujte správce.' }, { status: 500 });
     }
 
     // 2. Dates for period (yesterday and today)

@@ -18,15 +18,20 @@ export interface Env {
 
 export default {
   /**
-   * Automatic daily trigger
+   * Automatic cron trigger
    */
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    console.log(`Cron triggered at ${new Date().toISOString()} with schedule: ${event.cron}`);
+    
+    // We always want to log that the system is alive
+    ctx.waitUntil(logAudit(env.DB, 'system', `Cron triggered: ${event.cron}`));
+
     if (event.cron === '0 9 * * *') {
       // Daily morning routine: thank you emails + payment sync
       ctx.waitUntil(this.processThankYouEmails(env));
       ctx.waitUntil(this.processFioPayments(env));
     } else {
-      // Frequent sync: only payments
+      // All other triggers (e.g. every 5-10 minutes) only sync payments
       ctx.waitUntil(this.processFioPayments(env));
     }
   },
