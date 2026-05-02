@@ -1,13 +1,27 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTranslations } from '@/i18n/utils';
-import { RefreshCw, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
+import { RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
 
 export default function PaymentsClient({ initialPayments, lang }: { initialPayments: any[], lang: string }) {
   const t = useTranslations(lang as any);
   const [payments, setPayments] = useState(initialPayments);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  const formatDate = (dateStr: string) => {
+    if (!isMounted) return ''; 
+    try {
+      return new Date(dateStr).toLocaleDateString('cs-CZ');
+    } catch (e) {
+      return dateStr;
+    }
+  };
 
   const handleSync = async () => {
     setIsSyncing(true);
@@ -15,7 +29,6 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
       const response = await fetch('/api/admin/sync-payments', { method: 'POST' });
       if (response.ok) {
         const data = await response.json() as any;
-        // Reload payments after sync
         const res = await fetch('/api/admin/payments');
         if (res.ok) {
           const freshPayments = await res.json() as any;
@@ -24,7 +37,7 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
         alert(`Synchronizace proběhla úspěšně.\nZpracováno: ${data.processedCount}, Spárováno: ${data.pairedCount}`);
       } else {
         const errorData = await response.json() as any;
-        alert(`Chyba synchronizace: ${errorData.message}`);
+        alert(`Chyba synchronizace: ${errorData.message || 'Server error'}`);
       }
     } catch (err) {
       alert('Chyba spojení.');
@@ -73,7 +86,7 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
                 payments.map((p) => (
                   <tr key={p.id} className="hover:bg-stone-50 transition-colors">
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-stone-500">
-                      {new Date(p.date).toLocaleDateString('cs-CZ')}
+                      {formatDate(p.date)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-stone-900">{p.sender_name || 'Neznámý'}</div>
