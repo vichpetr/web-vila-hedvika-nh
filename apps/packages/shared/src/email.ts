@@ -110,7 +110,12 @@ async function generateQrCodeBuffer(bankAccount: string, amount: number, variabl
     const checksum = 98n - (BigInt(forChecksum) % 97n);
     const iban = `${countryCode}${checksum.toString().padStart(2, '0')}${bbin}`;
 
-    const spdString = `SPD*1.0*ACC:${iban}*AM:${amount.toFixed(2)}*CC:CZK*VS:${variableSymbol}*MSG:Vila Hedvika`;
+    // Compatibility improvements: 
+    // 1. RN (Recipient Name) added
+    // 2. Amount formatted to string (no trailing .00 if integer)
+    // 3. Reordered fields for better parsing in bank apps
+    const formattedAmount = Number(amount).toString();
+    const spdString = `SPD*1.0*ACC:${iban}*AM:${formattedAmount}*CC:CZK*RN:Vila Hedvika*VS:${variableSymbol}*MSG:Vila Hedvika`;
     
     const qr = qrcode(0, 'M');
     qr.addData(spdString);
