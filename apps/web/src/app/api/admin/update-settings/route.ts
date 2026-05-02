@@ -28,18 +28,18 @@ export async function POST(request: Request) {
     if (db) {
       for (const { key, value } of settingsToUpdate) {
         let finalValue = value;
+        let isEncrypted = 0;
         
         // Encrypt Fio token if provided
         if (key === 'fio_api_token' && value && encryptionKey) {
           finalValue = await encrypt(value, encryptionKey);
+          isEncrypted = 1;
         } else if (key === 'fio_api_token' && !value) {
-          // If empty, don't overwrite with empty string if we want to keep existing? 
-          // Actually, if it's explicitly sent as empty, we clear it.
           finalValue = "";
         }
 
-        await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)")
-          .bind(key, finalValue)
+        await db.prepare("INSERT OR REPLACE INTO settings (key, value, encrypted) VALUES (?, ?, ?)")
+          .bind(key, finalValue, isEncrypted)
           .run();
       }
     }

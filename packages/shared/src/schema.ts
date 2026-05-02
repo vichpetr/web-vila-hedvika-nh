@@ -36,6 +36,7 @@ export const reservations = sqliteTable('reservations', {
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
+  encrypted: integer('encrypted', { mode: 'boolean' }).default(false).notNull(),
 });
 
 export const payments = sqliteTable('payments', {
