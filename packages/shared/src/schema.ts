@@ -37,3 +37,17 @@ export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
 });
+
+export const payments = sqliteTable('payments', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  fioId: text('fio_id').notNull().unique(), // column22
+  amount: integer('amount').notNull(), // amount in base units (Kč)
+  currency: text('currency').notNull(),
+  variableSymbol: text('variable_symbol'),
+  date: text('date').notNull(),
+  senderAccount: text('sender_account'),
+  senderBank: text('sender_bank'),
+  senderName: text('sender_name'),
+  reservationId: integer('reservation_id').references(() => reservations.id),
+  createdAt: text('created_at').notNull(),
+});

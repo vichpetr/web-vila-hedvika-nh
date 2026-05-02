@@ -9,7 +9,8 @@
   "vars": {
     "NODE_VERSION": "24.12.0",
     "APP_URL": "https://www.vila-hedvika.net",
-    "CRON_SECRET": "replace-with-secure-token"
+    "CRON_SECRET": "replace-with-secure-token",
+    "FIO_ENCRYPTION_KEY": "replace-with-32-char-random-key"
   },
   "triggers": {
     "crons": [
@@ -27,9 +28,10 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "APP_URL": "https://fix-e2e-test-stability.web-vila-hedvika-nh.pages.dev",
+        "APP_URL": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
-        "GOOGLE_REDIRECT_URI": "https://fix-e2e-test-stability.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+        "FIO_ENCRYPTION_KEY": "preview-encryption-key-32-chars",
+        "GOOGLE_REDIRECT_URI": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
       },
       "d1_databases": [
         {

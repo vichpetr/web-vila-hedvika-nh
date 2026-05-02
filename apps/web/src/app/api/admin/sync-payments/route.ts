@@ -1,0 +1,103 @@
+import { getRuntime } from "@/lib/cloudflare";
+import { validateRequest } from "@/lib/auth-next";
+import { 
+  decrypt, 
+  fetchFioTransactions,
+  getPaidEmailHtml
+} from "@vila-hedvika/shared";
+
+export const runtime = "edge";
+
+export async function POST(request: Request) {
+  try {
+    const { user } = await validateRequest();
+    if (!user || user.role !== 'admin') return new Response(null, { status: 401 });
+
+    const runtime = getRuntime();
+    const db = runtime.env.DB;
+    if (!db) return Response.json({ success: false, message: 'No DB' });
+
+    const encryptionKey = runtime.env.FIO_ENCRYPTION_KEY;
+    if (!encryptionKey) return Response.json({ success: false, message: 'Encryption key missing' });
+
+    // 1. Get token
+    const fioTokenResult = await db.prepare("SELECT value FROM settings WHERE key = 'fio_api_token'").first() as { value: string } | null;
+    if (!fioTokenResult || !fioTokenResult.value) {
+      return Response.json({ success: false, message: 'Fio API token not set' });
+    }
+
+    const token = await decrypt(fioTokenResult.value, encryptionKey);
+    if (!token) return Response.json({ success: false, message: 'Decryption failed' });
+
+    // 2. Fetch and Process (similar to cron logic)
+    let processedCount = 0;
+    let pairedCount = 0;
+
+    const transactions = await fetchFioTransactions(token);
+    
+    for (const t of transactions) {
+      if (t.amount <= 0) continue;
+
+      const existing = await db.prepare("SELECT id FROM payments WHERE fio_id = ?").bind(t.id).first();
+      if (existing) continue;
+
+      processedCount++;
+      let reservationId: number | null = null;
+
+      if (t.variableSymbol) {
+        const res = await db.prepare(
+          "SELECT id, price, email, first_name, last_name, date_from, date_to FROM reservations WHERE variable_symbol = ? AND status = 'reserved'"
+        ).bind(t.variableSymbol).first() as any;
+
+        if (res && Math.abs(res.price - t.amount) < 0.01) {
+          reservationId = res.id;
+          pairedCount++;
+          
+          await db.prepare("UPDATE reservations SET status = 'paid' WHERE id = ?").bind(res.id).run();
+
+          // Optional: Send email (only if Resend is configured)
+          if (runtime.env.RESEND_API_KEY) {
+            try {
+              const { Resend } = await import('resend');
+              const resend = new Resend(runtime.env.RESEND_API_KEY);
+              const emailData = {
+                firstName: res.first_name,
+                lastName: res.last_name,
+                email: res.email,
+                phone: res.phone || '',
+                dateFrom: res.date_from,
+                dateTo: res.date_to,
+                totalPrice: res.price || 0,
+                variableSymbol: res.variable_symbol || t.variableSymbol,
+                baseUrl: runtime.env.APP_URL || 'https://www.vila-hedvika.net'
+              };
+              const emailResponse = await getPaidEmailHtml(emailData);
+              await resend.emails.send({
+                from: 'Vila Hedvika <info@vila-hedvika.net>',
+                to: [res.email],
+                subject: `Platba přijata / Payment received: Vila Hedvika`,
+                html: emailResponse.html,
+              });
+            } catch (e) {
+              console.error('Manual sync email error:', e);
+            }
+          }
+        }
+      }
+
+      await db.prepare(
+        "INSERT INTO payments (fio_id, amount, currency, variable_symbol, date, sender_account, sender_bank, sender_name, reservation_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(t.id, t.amount, t.currency, t.variableSymbol || null, t.date, t.senderAccount || null, t.senderBank || null, t.senderName || null, reservationId, new Date().toISOString()).run();
+    }
+
+    return Response.json({ 
+      success: true, 
+      processedCount, 
+      pairedCount 
+    });
+
+  } catch (error: any) {
+    console.error('Sync payments API error:', error);
+    return Response.json({ success: false, message: error.message }, { status: 500 });
+  }
+}

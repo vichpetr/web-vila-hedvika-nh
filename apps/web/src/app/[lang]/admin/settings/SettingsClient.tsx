@@ -9,6 +9,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const [bankAccountValue, setBankAccountValue] = useState(settingsMap['bank_account'] || "");
+  const [fioTokenValue, setFioTokenValue] = useState(settingsMap['fio_api_token'] ? "********" : "");
   const [isBankValid, setIsBankValid] = useState(isValidCzechBankAccount(settingsMap['bank_account'] || ""));
 
   const emailTemplate = settingsMap['email_template'] || "";
@@ -43,6 +44,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
     const data = [
       { key: 'price_per_night', value: formData.get('price_per_night') },
       { key: 'bank_account', value: bankAccountValue },
+      { key: 'fio_api_token', value: fioTokenValue === "********" ? undefined : fioTokenValue },
       { key: 'season_start', value: formData.get('season_start') },
       { key: 'season_end', value: formData.get('season_end') },
       { key: 'cancellation_fee_days', value: formData.get('cancellation_fee_days') },
@@ -52,7 +54,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'equipment_included_en', value: formData.get('equipment_included_en') },
       { key: 'email_template', value: formData.get('email_template') },
       { key: 'email_template_en', value: formData.get('email_template_en') },
-    ];
+    ].filter(item => item.value !== undefined);
 
     try {
       const response = await fetch('/api/admin/update-settings', {
@@ -63,6 +65,9 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
 
       if (response.ok) {
         setSaveMessage({ text: t('admin.settings.saveSuccess'), type: 'success' });
+        if (fioTokenValue !== "********" && fioTokenValue !== "") {
+           setFioTokenValue("********");
+        }
         setTimeout(() => setSaveMessage(null), 3000);
       } else {
         const errorData = await response.json() as any;
@@ -111,6 +116,22 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
                 <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bankAccountHint')}</p>
               </div>
             </div>
+            
+            <div className="grid grid-cols-1 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.fioApiToken')}</label>
+                <input 
+                  type="password" 
+                  autoComplete="new-password"
+                  value={fioTokenValue}
+                  onChange={(e) => setFioTokenValue(e.target.value)}
+                  placeholder="Vložte API token z Fio banky"
+                  className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" 
+                />
+                <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.fioApiTokenHint')}</p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonStart')}</label>
