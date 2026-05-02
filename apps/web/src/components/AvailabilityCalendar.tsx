@@ -129,7 +129,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
       <div className="calendar-month">
         <h4 className="text-center font-semibold mb-3 capitalize text-stone-700 text-sm">{monthName} {year}</h4>
         <div className="grid grid-cols-7 gap-1 text-center text-xs">
-          {i18nDays.map(d => <div key={d} className="font-medium text-stone-400 py-1">{d}</div>)}
+          {i18nDays.map((d: string) => <div key={d} className="font-medium text-stone-400 py-1">{d}</div>)}
           {days.map((day, idx) => {
             if (day === null) return <div key={`empty-${idx}`} className="h-9"></div>;
             
