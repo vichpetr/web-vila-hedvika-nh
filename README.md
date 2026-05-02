@@ -23,7 +23,7 @@ Projekt využívá strukturu monorepa pro maximální sdílení kódu a snadnou 
 1.  **Node.js**: Vyžadována verze **>= 24.12.0**.
 2.  **Závislosti**: Instalujte v kořenovém adresáři pomocí `npm install`.
 3.  **Konfigurace**: 
-    - Zkopírujte `.env.example` do `.env` (soubor `.dev.vars` nepoužívejte).
+    - Zkopírujte `.env.example` do `.env`.
     - Nastavte `FIO_ENCRYPTION_KEY` (32 znaků) a další API klíče.
 4.  **Spuštění**: 
     - `npm run dev:web` - pouze webová aplikace.

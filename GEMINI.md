@@ -11,7 +11,7 @@
 - **Dokumentace:** Vývojářské kolekce a private data jsou v `documentation/dev/`.
 
 ## Standardy a bezpečnost
-- **Konfigurace:** Pro lokální vývoj používejte výhradně soubor `.env`. Soubor `.dev.vars` (Wrangler) je ignorován ve prospěch standardního `.env`.
+- **Konfigurace:** Pro lokální vývoj používejte výhradně soubor `.env`.
 - **Šifrování:** Citlivá data v databázi (např. Fio API Token) jsou šifrována pomocí AES-GCM. Klíč musí mít 32 znaků a je uložen v proměnné `FIO_ENCRYPTION_KEY`.
 - **Git integrity:** Build adresáře (`.next`, `.vercel`, `.wrangler`), reporty testů a IDE konfigurace (`.idea`, `.vscode`) se nikdy neverzují.
 - **Node.js:** Projekt vyžaduje Node.js >= 24.12.0.
