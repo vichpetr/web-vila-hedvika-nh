@@ -20,8 +20,10 @@
     ]
   },
   "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    }
   },
   "d1_databases": [
     {
@@ -39,6 +41,12 @@
         "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
         "GOOGLE_REDIRECT_URI": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+      },
+      "observability": {
+        "logs": {
+          "enabled": true,
+          "invocation_logs": true
+        }
       },
       "d1_databases": [
         {
