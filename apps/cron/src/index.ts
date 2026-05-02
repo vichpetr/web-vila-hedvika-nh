@@ -20,8 +20,14 @@ export default {
    * Automatic daily trigger
    */
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(this.processThankYouEmails(env));
-    ctx.waitUntil(this.processFioPayments(env));
+    if (event.cron === '0 9 * * *') {
+      // Daily morning routine: thank you emails + payment sync
+      ctx.waitUntil(this.processThankYouEmails(env));
+      ctx.waitUntil(this.processFioPayments(env));
+    } else {
+      // Frequent sync: only payments
+      ctx.waitUntil(this.processFioPayments(env));
+    }
   },
 
   /**
