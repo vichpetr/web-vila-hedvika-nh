@@ -49,13 +49,13 @@ export default function Gallery({ lang }: { lang: string }) {
             >
               <Image 
                 src={photo.url} 
-                alt={t(`gallery.${photo.id}` as any)} 
+                alt={t(`gallery.${photo.id}.title` as any)} 
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                <p className="text-white text-sm font-medium line-clamp-2">{t(`gallery.${photo.id}` as any)}</p>
+                <p className="text-white text-sm font-medium line-clamp-2">{t(`gallery.${photo.id}.title` as any)}</p>
               </div>
             </div>
           ))}

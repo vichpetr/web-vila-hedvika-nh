@@ -238,7 +238,7 @@ export default async function TripsPage({
               <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <PawPrint className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.pasicka.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.pasicka.title')}</h3>
             </div>
             <p className="text-stone-600 leading-relaxed flex-1 text-sm md:text-base">{t('trips.pasicka.text')}</p>
           </div>
@@ -249,13 +249,13 @@ export default async function TripsPage({
               <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <Package className="h-8 w-8 text-stone-800" />
               </div>
-              <h2 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.other.title')}</h2>
+              <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.other.title')}</h3>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-base flex-1">
               {['kopec', 'slatiny', 'peklo'].map(key => (
                 <div key={key}>
-                  <h3 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h3>
+                  <h4 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h4>
                   <p className="text-stone-600 leading-relaxed">{t(`trips.other.${key}.text` as any)}</p>
                 </div>
               ))}
