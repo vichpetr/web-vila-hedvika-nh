@@ -32,8 +32,8 @@ export default function Gallery({ lang }: { lang: string }) {
 
   const slides = photos.map(photo => ({
     src: photo.url,
-    title: t(`gallery.${photo.id}` as any),
-    description: photo.id === '465810718' || photo.id === '685733520' ? t('gallery.childEquipment') : undefined
+    title: t(`gallery.${photo.id}.title` as any),
+    description: t(`gallery.${photo.id}.description` as any)
   }));
 
   return (
