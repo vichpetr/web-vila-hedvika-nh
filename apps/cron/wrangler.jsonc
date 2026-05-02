@@ -9,12 +9,29 @@
   "vars": {
     "NODE_VERSION": "24.12.0",
     "APP_URL": "https://www.vila-hedvika.net",
-    "CRON_SECRET": "replace-with-secure-token"
+    "CRON_SECRET": "2f93b35061ab47559d58b8bc4599db53",
+    "FIO_ENCRYPTION_KEY": "77e2665f75254d0598de43759a60382c",
+    "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
   },
   "triggers": {
     "crons": [
-      "0 9 * * *"
+      "*/5 * * * *"
     ]
+  },
+  "observability": {
+    "enabled": false,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": false,
+      "persist": true,
+      "head_sampling_rate": 1
+    }
   },
   "d1_databases": [
     {
@@ -27,9 +44,11 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "APP_URL": "https://fix-e2e-test-stability.web-vila-hedvika-nh.pages.dev",
+        "APP_URL": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
-        "GOOGLE_REDIRECT_URI": "https://fix-e2e-test-stability.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+        "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
+        "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
+        "GOOGLE_REDIRECT_URI": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
       },
       "d1_databases": [
         {

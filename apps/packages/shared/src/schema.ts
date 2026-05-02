@@ -36,4 +36,27 @@ export const reservations = sqliteTable('reservations', {
 export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value').notNull(),
+  encrypted: integer('encrypted', { mode: 'boolean' }).default(false).notNull(),
+});
+
+export const payments = sqliteTable('payments', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  fioId: text('fio_id').notNull().unique(), // column22
+  amount: integer('amount').notNull(), // amount in base units (Kč)
+  currency: text('currency').notNull(),
+  variableSymbol: text('variable_symbol'),
+  date: text('date').notNull(),
+  senderAccount: text('sender_account'),
+  senderBank: text('sender_bank'),
+  senderName: text('sender_name'),
+  reservationId: integer('reservation_id').references(() => reservations.id),
+  createdAt: text('created_at').notNull(),
+});
+
+export const auditLogs = sqliteTable('audit_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  type: text('type').notNull(), // 'email', 'fio_api', 'system'
+  message: text('message').notNull(),
+  details: text('details'), // JSON string for extra data
+  createdAt: text('created_at').notNull(),
 });

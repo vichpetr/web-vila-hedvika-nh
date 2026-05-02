@@ -1,6 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { settingsSchema } from "@vila-hedvika/shared";
+import { settingsSchema, encrypt } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
 
@@ -21,12 +21,25 @@ export async function POST(request: Request) {
     }
 
     const settingsToUpdate = result.data;
-    const db = getRuntime().env.DB;
+    const runtime = getRuntime();
+    const db = runtime.env.DB;
+    const encryptionKey = runtime.env.FIO_ENCRYPTION_KEY;
 
     if (db) {
       for (const { key, value } of settingsToUpdate) {
-        await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)")
-          .bind(key, value)
+        let finalValue = value;
+        let isEncrypted = 0;
+        
+        // Encrypt Fio token if provided
+        if (key === 'fio_api_token' && value && encryptionKey) {
+          finalValue = await encrypt(value, encryptionKey);
+          isEncrypted = 1;
+        } else if (key === 'fio_api_token' && !value) {
+          finalValue = "";
+        }
+
+        await db.prepare("INSERT OR REPLACE INTO settings (key, value, encrypted) VALUES (?, ?, ?)")
+          .bind(key, finalValue, isEncrypted)
           .run();
       }
     }

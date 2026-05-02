@@ -20,7 +20,9 @@ export default async function AdminEmailsPage({
 	return (
     <div className="py-12 bg-stone-50 min-h-screen">
       <AdminDashboardHeader email={user.email} lang={lang as any} />
-      <EmailPreviewClient lang={lang} />
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <EmailPreviewClient lang={lang} />
+      </div>
     </div>
 	);
 }

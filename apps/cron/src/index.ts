@@ -1,19 +1,39 @@
 import { Resend } from 'resend';
-import { getThankYouEmailHtml } from '@vila-hedvika/shared';
+import { 
+  getThankYouEmailHtml, 
+  getPaidEmailHtml, 
+  decrypt, 
+  fetchFioTransactionsByPeriod,
+  logAudit
+} from '@vila-hedvika/shared';
 
 export interface Env {
   DB: D1Database;
   RESEND_API_KEY: string;
   APP_URL: string;
   CRON_SECRET: string;
+  FIO_ENCRYPTION_KEY: string;
+  FIO_BASE_URL: string;
 }
 
 export default {
   /**
-   * Automatic daily trigger
+   * Automatic cron trigger
    */
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
-    ctx.waitUntil(this.processThankYouEmails(env));
+    console.log(`Cron triggered at ${new Date().toISOString()} with schedule: ${event.cron}`);
+    
+    // We always want to log that the system is alive
+    ctx.waitUntil(logAudit(env.DB, 'system', `Cron triggered: ${event.cron}`));
+
+    if (event.cron === '0 9 * * *') {
+      // Daily morning routine: thank you emails + payment sync
+      ctx.waitUntil(this.processThankYouEmails(env));
+      ctx.waitUntil(this.processFioPayments(env));
+    } else {
+      // All other triggers (e.g. every 5-10 minutes) only sync payments
+      ctx.waitUntil(this.processFioPayments(env));
+    }
   },
 
   /**
@@ -28,8 +48,121 @@ export default {
       return new Response('Unauthorized', { status: 401 });
     }
 
+    if (url.pathname === '/fio') {
+      await this.processFioPayments(env);
+      return new Response('Fio payments processed');
+    }
+
     await this.processThankYouEmails(env);
     return new Response('Thank you emails processed');
+  },
+
+  /**
+   * Fio Bank Integration: Sync payments and pair with reservations
+   */
+  async processFioPayments(env: Env): Promise<void> {
+    const db = env.DB;
+    if (!db) return;
+
+    // 1. Get Fio token from settings
+    const fioTokenResult = await db.prepare("SELECT value FROM settings WHERE key = 'fio_api_token'").first() as { value: string } | null;
+    if (!fioTokenResult || !fioTokenResult.value) {
+      await logAudit(db, 'fio_api', 'Sync aborted: Fio token not configured');
+      return;
+    }
+    
+    const encryptedToken = fioTokenResult.value;
+    const token = await decrypt(encryptedToken, env.FIO_ENCRYPTION_KEY);
+    if (!token) {
+       await logAudit(db, 'fio_api', 'Sync error: Fio token decryption failed');
+       return;
+    }
+
+    // 2. Fetch transactions for previous and current day
+    try {
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      
+      const dateTo = today.toISOString().split('T')[0];
+      const dateFrom = yesterday.toISOString().split('T')[0];
+      
+      const transactions = await fetchFioTransactionsByPeriod(env.FIO_BASE_URL, token, dateFrom, dateTo);
+      
+      if (transactions.length === 0) {
+        await logAudit(db, 'fio_api', `Sync finished: No new transactions from ${dateFrom} to ${dateTo}`);
+        return;
+      }
+
+      let processedCount = 0;
+      let pairedCount = 0;
+
+      for (const t of transactions) {
+        if (t.amount <= 0) continue;
+
+        const existing = await db.prepare("SELECT id FROM payments WHERE fio_id = ?").bind(t.id).first();
+        if (existing) continue;
+
+        processedCount++;
+        let reservationId: number | null = null;
+        if (t.variableSymbol) {
+           const res = await db.prepare(
+             "SELECT id, status, price, email, first_name, last_name, date_from, date_to FROM reservations WHERE variable_symbol = ? AND status = 'reserved'"
+           ).bind(t.variableSymbol).first() as any;
+           
+           if (res && Math.abs(res.price - t.amount) < 0.01) {
+             reservationId = res.id;
+             pairedCount++;
+             await db.prepare("UPDATE reservations SET status = 'paid' WHERE id = ?").bind(res.id).run();
+             await this.sendPaymentReceivedEmail(env, res);
+           }
+        }
+
+        await db.prepare(
+          "INSERT INTO payments (fio_id, amount, currency, variable_symbol, date, sender_account, sender_bank, sender_name, reservation_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        ).bind(t.id, t.amount, t.currency, t.variableSymbol || null, t.date, t.senderAccount || null, t.senderBank || null, t.senderName || null, reservationId, new Date().toISOString()).run();
+      }
+
+      await logAudit(db, 'fio_api', `Sync successful: ${processedCount} processed, ${pairedCount} paired`, { from: dateFrom, to: dateTo });
+
+    } catch (e: any) {
+      await logAudit(db, 'fio_api', `Sync critical error: ${e.message}`);
+    }
+  },
+
+  /**
+   * Send bilingual payment confirmation email
+   */
+  async sendPaymentReceivedEmail(env: Env, res: any): Promise<void> {
+    if (!env.RESEND_API_KEY) return;
+
+    try {
+      const resend = new Resend(env.RESEND_API_KEY);
+      const emailData = {
+        firstName: res.first_name,
+        lastName: res.last_name,
+        email: res.email,
+        phone: res.phone,
+        dateFrom: res.date_from,
+        dateTo: res.date_to,
+        totalPrice: res.price || 0,
+        variableSymbol: res.variable_symbol || '',
+        baseUrl: env.APP_URL || 'https://www.vila-hedvika.net'
+      };
+
+      const emailResponse = await getPaidEmailHtml(emailData);
+      
+      await resend.emails.send({
+        from: 'Vila Hedvika <info@vila-hedvika.net>',
+        to: [res.email],
+        subject: `Platba přijata / Payment received: Vila Hedvika`,
+        html: emailResponse.html,
+      });
+      
+      await logAudit(env.DB, 'email', `Sent: Payment confirmation to ${res.email}`, { reservationId: res.id, vs: res.variable_symbol });
+    } catch (e: any) {
+      await logAudit(env.DB, 'email', `Failed: Payment confirmation to ${res.email}: ${e.message}`, { reservationId: res.id });
+    }
   },
 
   /**
@@ -37,35 +170,20 @@ export default {
    */
   async processThankYouEmails(env: Env): Promise<void> {
     const db = env.DB;
-    if (!db) {
-      console.error('Database not available');
-      return;
-    }
+    if (!db) return;
 
-    // 1. Calculate yesterday's date string (YYYY-MM-DD)
     const yesterday = new Date();
     yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayStr = yesterday.toISOString().split('T')[0];
 
-    // 2. Fetch paid reservations that ended yesterday and haven't received a thank you email
     const { results: pendingThankYous } = await db.prepare(
       "SELECT * FROM reservations WHERE date_to = ? AND status = 'paid' AND thank_you_sent = 0"
     ).bind(yesterdayStr).all() as { results: any[] };
 
-    if (!pendingThankYous || pendingThankYous.length === 0) {
-      console.log('No pending thank you emails for ' + yesterdayStr);
-      return;
-    }
-
-    if (!env.RESEND_API_KEY) {
-      console.error('Resend key missing');
-      return;
-    }
+    if (!pendingThankYous || pendingThankYous.length === 0) return;
+    if (!env.RESEND_API_KEY) return;
 
     const resend = new Resend(env.RESEND_API_KEY);
-    const baseUrl = env.APP_URL || 'https://www.vila-hedvika.net';
-
-    // 3. Send emails
     for (const res of pendingThankYous) {
       try {
         const emailData = {
@@ -77,26 +195,21 @@ export default {
           dateTo: res.date_to,
           totalPrice: res.price || 0,
           variableSymbol: res.variable_symbol || '',
-          baseUrl
+          baseUrl: env.APP_URL || 'https://www.vila-hedvika.net'
         };
 
         const emailResponse = await getThankYouEmailHtml(emailData);
-        
         await resend.emails.send({
           from: 'Vila Hedvika <info@vila-hedvika.net>',
           to: [res.email],
-          subject: `Děkujeme za Vaši návštěvu: Vila Hedvika`,
+          subject: `Děkujeme za Vaši návštěvu / Thank you for your visit: Vila Hedvika`,
           html: emailResponse.html,
         });
 
-        // 4. Mark as sent
-        await db.prepare("UPDATE reservations SET thank_you_sent = 1 WHERE id = ?")
-          .bind(res.id)
-          .run();
-        
-        console.log(`Successfully sent thank you to ${res.email}`);
-      } catch (e) {
-        console.error(`Failed to send thank you to ${res.email}:`, e);
+        await db.prepare("UPDATE reservations SET thank_you_sent = 1 WHERE id = ?").bind(res.id).run();
+        await logAudit(db, 'email', `Sent: Thank you email to ${res.email}`, { reservationId: res.id });
+      } catch (e: any) {
+        await logAudit(db, 'email', `Failed: Thank you email to ${res.email}: ${e.message}`, { reservationId: res.id });
       }
     }
   }

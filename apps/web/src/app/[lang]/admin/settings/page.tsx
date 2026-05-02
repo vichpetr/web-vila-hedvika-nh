@@ -29,7 +29,7 @@ export default async function SettingsPage({
 	return (
     <div className="py-12 bg-stone-50 min-h-screen">
       <AdminDashboardHeader email={user.email} lang={lang as any} />
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
         <SettingsClient settingsMap={settingsMap} lang={lang} />
       </div>
     </div>
