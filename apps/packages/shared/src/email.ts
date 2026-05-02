@@ -110,18 +110,19 @@ async function generateQrCodeBuffer(bankAccount: string, amount: number, variabl
     const checksum = 98n - (BigInt(forChecksum) % 97n);
     const iban = `${countryCode}${checksum.toString().padStart(2, '0')}${bbin}`;
 
-    // Compatibility improvements: 
-    // 1. RN (Recipient Name) added
-    // 2. Amount formatted to string (no trailing .00 if integer)
-    // 3. Reordered fields for better parsing in bank apps
-    const formattedAmount = Number(amount).toString();
-    const spdString = `SPD*1.0*ACC:${iban}*AM:${formattedAmount}*CC:CZK*RN:Vila Hedvika*VS:${variableSymbol}*MSG:Vila Hedvika`;
+    // Standard SPD format for Czech QR payments
+    // Recommended order: ACC, AM, CC, VS, MSG
+    // Using two decimal places for amount as required by some stricter apps
+    const formattedAmount = Number(amount).toFixed(2);
+    const spdString = `SPD*1.0*ACC:${iban}*AM:${formattedAmount}*CC:CZK*VS:${variableSymbol}*MSG:Vila Hedvika`;
     
-    const qr = qrcode(0, 'M');
+    // Using explicit Version 5 and Error Correction 'L' for better readability by scanners
+    const qr = qrcode(5, 'L');
     qr.addData(spdString);
     qr.make();
     
-    const dataUrl = qr.createDataURL(10, 4);
+    // Cell size 6 is roughly 180-200px wide, ideal for most email clients
+    const dataUrl = qr.createDataURL(6, 4);
     const base64Data = dataUrl.split(',')[1];
     const buffer = Buffer.from(base64Data, 'base64');
 
