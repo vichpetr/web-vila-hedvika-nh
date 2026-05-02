@@ -3,7 +3,8 @@ import { validateRequest } from "@/lib/auth-next";
 import { 
   decrypt, 
   fetchFioTransactionsByPeriod,
-  getPaidEmailHtml
+  getPaidEmailHtml,
+  logAudit
 } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
@@ -25,11 +26,15 @@ export async function POST(request: Request) {
     // 1. Get token
     const fioTokenResult = await db.prepare("SELECT value FROM settings WHERE key = 'fio_api_token'").first() as { value: string } | null;
     if (!fioTokenResult || !fioTokenResult.value) {
+      await logAudit(db, 'fio_api', 'Manual sync aborted: Fio token not set');
       return Response.json({ success: false, message: 'Fio API token not set' });
     }
 
     const token = await decrypt(fioTokenResult.value, encryptionKey);
-    if (!token) return Response.json({ success: false, message: 'Decryption failed' });
+    if (!token) {
+      await logAudit(db, 'fio_api', 'Manual sync error: Token decryption failed');
+      return Response.json({ success: false, message: 'Decryption failed' });
+    }
 
     // 2. Dates for period (yesterday and today)
     const today = new Date();
@@ -87,8 +92,9 @@ export async function POST(request: Request) {
                 subject: `Platba přijata / Payment received: Vila Hedvika`,
                 html: emailResponse.html,
               });
-            } catch (e) {
-              console.error('Manual sync email error:', e);
+              await logAudit(db, 'email', `Sent: Payment confirmation to ${res.email}`, { reservationId: res.id, vs: res.variable_symbol });
+            } catch (e: any) {
+              await logAudit(db, 'email', `Failed: Payment confirmation to ${res.email}: ${e.message}`, { reservationId: res.id });
             }
           }
         }
@@ -99,6 +105,8 @@ export async function POST(request: Request) {
       ).bind(t.id, t.amount, t.currency, t.variableSymbol || null, t.date, t.senderAccount || null, t.senderBank || null, t.senderName || null, reservationId, new Date().toISOString()).run();
     }
 
+    await logAudit(db, 'fio_api', `Manual sync successful: ${processedCount} processed, ${pairedCount} paired`, { from: dateFrom, to: dateTo, user: user.email });
+
     return Response.json({ 
       success: true, 
       processedCount, 
@@ -107,6 +115,9 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error('Sync payments API Critical Error:', error);
+    const db = getRuntime().env.DB;
+    if (db) await logAudit(db, 'fio_api', `Manual sync critical error: ${error.message}`);
+    
     return Response.json({ 
       success: false, 
       message: error.message 

@@ -52,3 +52,11 @@ export const payments = sqliteTable('payments', {
   reservationId: integer('reservation_id').references(() => reservations.id),
   createdAt: text('created_at').notNull(),
 });
+
+export const auditLogs = sqliteTable('audit_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  type: text('type').notNull(), // 'email', 'fio_api', 'system'
+  message: text('message').notNull(),
+  details: text('details'), // JSON string for extra data
+  createdAt: text('created_at').notNull(),
+});

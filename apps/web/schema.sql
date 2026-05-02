@@ -48,3 +48,11 @@ CREATE TABLE IF NOT EXISTS payments (
   reservation_id INTEGER REFERENCES reservations(id),
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  type TEXT NOT NULL,
+  message TEXT NOT NULL,
+  details TEXT,
+  created_at TEXT NOT NULL
+);
