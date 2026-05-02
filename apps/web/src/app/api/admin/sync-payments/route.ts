@@ -2,7 +2,7 @@ import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { 
   decrypt, 
-  fetchFioTransactions,
+  fetchFioTransactionsByPeriod,
   getPaidEmailHtml
 } from "@vila-hedvika/shared";
 
@@ -18,7 +18,9 @@ export async function POST(request: Request) {
     if (!db) return Response.json({ success: false, message: 'No DB' });
 
     const encryptionKey = runtime.env.FIO_ENCRYPTION_KEY;
+    const fioBaseUrl = runtime.env.FIO_BASE_URL;
     if (!encryptionKey) return Response.json({ success: false, message: 'Encryption key missing' });
+    if (!fioBaseUrl) return Response.json({ success: false, message: 'Fio Base URL missing' });
 
     // 1. Get token
     const fioTokenResult = await db.prepare("SELECT value FROM settings WHERE key = 'fio_api_token'").first() as { value: string } | null;
@@ -29,11 +31,18 @@ export async function POST(request: Request) {
     const token = await decrypt(fioTokenResult.value, encryptionKey);
     if (!token) return Response.json({ success: false, message: 'Decryption failed' });
 
-    // 2. Fetch and Process (similar to cron logic)
+    // 2. Dates for period (yesterday and today)
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const dateTo = today.toISOString().split('T')[0];
+    const dateFrom = yesterday.toISOString().split('T')[0];
+
+    // 3. Fetch and Process
     let processedCount = 0;
     let pairedCount = 0;
 
-    const transactions = await fetchFioTransactions(token);
+    const transactions = await fetchFioTransactionsByPeriod(fioBaseUrl, token, dateFrom, dateTo);
     
     for (const t of transactions) {
       if (t.amount <= 0) continue;
@@ -55,7 +64,7 @@ export async function POST(request: Request) {
           
           await db.prepare("UPDATE reservations SET status = 'paid' WHERE id = ?").bind(res.id).run();
 
-          // Optional: Send email (only if Resend is configured)
+          // Send email
           if (runtime.env.RESEND_API_KEY) {
             try {
               const { Resend } = await import('resend');
@@ -98,11 +107,9 @@ export async function POST(request: Request) {
 
   } catch (error: any) {
     console.error('Sync payments API Critical Error:', error);
-    if (error.stack) console.error(error.stack);
     return Response.json({ 
       success: false, 
-      message: error.message,
-      detail: error.stack ? 'See server logs for stack trace' : undefined
+      message: error.message 
     }, { status: 500 });
   }
 }

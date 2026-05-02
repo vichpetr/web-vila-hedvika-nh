@@ -7,21 +7,35 @@ export interface FioTransaction {
   senderBank: string | null; // column3
   senderName: string | null; // column7
   variableSymbol: string | null; // column5
+  instructionId: string | null; // column17
 }
 
-export async function fetchFioTransactions(token: string): Promise<FioTransaction[]> {
+/**
+ * Fetch transactions for a specific period
+ * @param baseUrl Fio API Base URL (e.g. https://fioapi.fio.cz/v1/rest)
+ * @param token API Token
+ * @param dateFrom YYYY-MM-DD
+ * @param dateTo YYYY-MM-DD
+ */
+export async function fetchFioTransactionsByPeriod(
+  baseUrl: string,
+  token: string, 
+  dateFrom: string, 
+  dateTo: string
+): Promise<FioTransaction[]> {
   if (!token || token.trim() === "" || token.includes("*")) {
     throw new Error("Neplatný Fio API Token (pravděpodobně není nastaven nebo je maskován)");
   }
 
   const cleanToken = token.trim();
-  const url = `https://www.fio.cz/ib_api/rest/last/${cleanToken}/transactions.json`;
+  const cleanBaseUrl = baseUrl.replace(/\/$/, "");
+  const url = `${cleanBaseUrl}/periods/${cleanToken}/${dateFrom}/${dateTo}/transactions.json`;
   
   // Log request (masking most of the token for security)
   const maskedToken = cleanToken.length > 10 
     ? `${cleanToken.slice(0, 4)}...${cleanToken.slice(-4)}`
     : "***";
-  console.log(`Fio API Request: https://www.fio.cz/ib_api/rest/last/${maskedToken}/transactions.json`);
+  console.log(`Fio API Request: ${cleanBaseUrl}/periods/${maskedToken}/${dateFrom}/${dateTo}/transactions.json`);
 
   let response;
   try {
@@ -67,8 +81,9 @@ export async function fetchFioTransactions(token: string): Promise<FioTransactio
       currency: t.column14?.value || "CZK",
       senderAccount: t.column2?.value || null,
       senderBank: t.column3?.value || null,
-      senderName: t.column7?.value || t.column8?.value || null,
+      senderName: t.column7?.value || t.column10?.value || null,
       variableSymbol: t.column5?.value?.toString() || null,
+      instructionId: t.column17?.value?.toString() || null,
     }));
   } catch (e: any) {
     throw new Error(`Chyba při zpracování dat z banky: ${e.message}`);

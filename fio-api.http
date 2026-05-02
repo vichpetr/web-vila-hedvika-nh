@@ -1,0 +1,38 @@
+### Fio Bank API Requests
+# Replace {{fio_token}} with your actual API token from Fio Internetbanking
+
+### 1. Get new transactions since last download
+# This is the primary endpoint used by the application sync.
+# Note: Fio allows only 1 request per 30 seconds.
+
+GET {{fio-base-url}}/last/{{fio_token}}/transactions.json
+Accept: application/json
+
+> {%
+    client.test("Request executed successfully", function() {
+        client.assert(response.status === 200 || response.status === 409, "Response status is not 200 or 409");
+    });
+%}
+
+### 2. Reset "last download" pointer to a specific date
+# Use this to re-download older transactions for testing pairing logic.
+# Format: YYYY-MM-DD
+GET {{fio-base-url}}/set-last-date/{{fio_token}}/2026-04-01/
+
+### 3. Get transactions for a specific date range
+# Useful for manual auditing of a specific period.
+# Format: YYYY-MM-DD/YYYY-MM-DD
+GET {{fio-base-url}}/periods/{{fio_token}}/2026-04-01/2026-05-31/transactions.json
+Accept: application/json
+
+### 4. Test Web App Sync Endpoint (Local)
+# Replace {{cron_secret}} with the value from your environment
+POST http://localhost:3000/api/admin/sync-payments
+Authorization: Bearer {{cron_secret}}
+Content-Type: application/json
+
+### 5. Test Web App Sync Endpoint (Preview)
+# Replace with your actual preview URL
+POST https://feature-fio-integration.web-vila-hedvika-nh.pages.dev/api/admin/sync-payments
+Authorization: Bearer {{cron_secret}}
+Content-Type: application/json

@@ -2,22 +2,31 @@
 
 import React, { useState, useEffect } from 'react';
 import { useTranslations } from '@/i18n/utils';
-import { RefreshCw, CheckCircle2, XCircle } from 'lucide-react';
+import { RefreshCw, CheckCircle2, XCircle, Check, AlertCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function PaymentsClient({ initialPayments, lang }: { initialPayments: any[], lang: string }) {
   const t = useTranslations(lang as any);
   const [payments, setPayments] = useState(initialPayments);
   const [isSyncing, setIsSyncing] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
+  const showToast = (message: string, type: 'success' | 'error') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 5000);
+  };
+
   const formatDate = (dateStr: string) => {
     if (!isMounted) return ''; 
     try {
-      return new Date(dateStr).toLocaleDateString('cs-CZ');
+      // Basic cleanup of Fio's date format if it has +0200
+      const dateOnly = dateStr.split('+')[0];
+      return new Date(dateOnly).toLocaleDateString('cs-CZ');
     } catch (e) {
       return dateStr;
     }
@@ -27,20 +36,20 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
     setIsSyncing(true);
     try {
       const response = await fetch('/api/admin/sync-payments', { method: 'POST' });
+      const data = await response.json() as any;
+
       if (response.ok) {
-        const data = await response.json() as any;
         const res = await fetch('/api/admin/payments');
         if (res.ok) {
           const freshPayments = await res.json() as any;
           setPayments(freshPayments);
         }
-        alert(`Synchronizace proběhla úspěšně.\nZpracováno: ${data.processedCount}, Spárováno: ${data.pairedCount}`);
+        showToast(`Synchronizace proběhla úspěšně. Zpracováno: ${data.processedCount}, Spárováno: ${data.pairedCount}`, 'success');
       } else {
-        const errorData = await response.json() as any;
-        alert(`Chyba synchronizace: ${errorData.message || 'Server error'}`);
+        showToast(`Chyba synchronizace: ${data.message || 'Server error'}`, 'error');
       }
     } catch (err) {
-      alert('Chyba spojení.');
+      showToast('Chyba spojení se serverem.', 'error');
     } finally {
       setIsSyncing(false);
     }
@@ -48,6 +57,36 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
 
   return (
     <div className="space-y-6">
+      {/* Toast Notification */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div 
+            initial={{ opacity: 0, y: -20, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: -20, x: '-50%' }}
+            className={`fixed top-8 left-1/2 z-50 flex items-center gap-3 px-6 py-4 rounded-2xl shadow-2xl border ${
+              toast.type === 'success' 
+                ? 'bg-white border-green-100 text-green-800' 
+                : 'bg-white border-red-100 text-red-800'
+            }`}
+          >
+            {toast.type === 'success' ? (
+              <div className="bg-green-100 p-1.5 rounded-full">
+                <Check className="h-5 w-5 text-green-600" />
+              </div>
+            ) : (
+              <div className="bg-red-100 p-1.5 rounded-full">
+                <AlertCircle className="h-5 w-5 text-red-600" />
+              </div>
+            )}
+            <span className="font-medium text-sm">{toast.message}</span>
+            <button onClick={() => setToast(null)} className="ml-4 text-stone-400 hover:text-stone-600">
+              <XCircle className="h-4 w-4" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-stone-900">{t('admin.payments.title')}</h1>

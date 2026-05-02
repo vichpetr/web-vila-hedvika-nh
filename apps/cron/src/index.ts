@@ -3,7 +3,7 @@ import {
   getThankYouEmailHtml, 
   getPaidEmailHtml, 
   decrypt, 
-  fetchFioTransactions 
+  fetchFioTransactionsByPeriod 
 } from '@vila-hedvika/shared';
 
 export interface Env {
@@ -12,6 +12,7 @@ export interface Env {
   APP_URL: string;
   CRON_SECRET: string;
   FIO_ENCRYPTION_KEY: string;
+  FIO_BASE_URL: string;
 }
 
 export default {
@@ -65,12 +66,20 @@ export default {
        return;
     }
 
-    // 2. Fetch new transactions from Fio
+    // 2. Fetch transactions for previous and current day
     try {
-      console.log('Fetching Fio transactions...');
-      const transactions = await fetchFioTransactions(token);
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      
+      const dateTo = today.toISOString().split('T')[0];
+      const dateFrom = yesterday.toISOString().split('T')[0];
+      
+      console.log(`Fetching Fio transactions from ${dateFrom} to ${dateTo}...`);
+      const transactions = await fetchFioTransactionsByPeriod(env.FIO_BASE_URL, token, dateFrom, dateTo);
+      
       if (transactions.length === 0) {
-        console.log('No new Fio transactions');
+        console.log('No new Fio transactions in this period');
         return;
       }
 
@@ -82,31 +91,20 @@ export default {
 
         // 3. Deduplication: Check if already exists in payments table
         const existing = await db.prepare("SELECT id FROM payments WHERE fio_id = ?").bind(t.id).first();
-        if (existing) {
-          console.log(`Payment ${t.id} already processed, skipping.`);
-          continue;
-        }
+        if (existing) continue;
 
         // 4. Pairing Logic
         let reservationId: number | null = null;
         if (t.variableSymbol) {
-           // Look for unpaid reservation matching VS and Amount
            const res = await db.prepare(
              "SELECT id, status, price, email, first_name, last_name, date_from, date_to FROM reservations WHERE variable_symbol = ? AND status = 'reserved'"
            ).bind(t.variableSymbol).first() as any;
            
-           // Match exactly (assuming t.amount is same unit as res.price)
            if (res && Math.abs(res.price - t.amount) < 0.01) {
              reservationId = res.id;
              console.log(`Pairing payment ${t.id} with reservation ${res.id}`);
-             
-             // Update reservation to paid
              await db.prepare("UPDATE reservations SET status = 'paid' WHERE id = ?").bind(res.id).run();
-             
-             // Send notification email
              await this.sendPaymentReceivedEmail(env, res);
-           } else if (res) {
-             console.warn(`VS Match found for ${t.variableSymbol}, but amount mismatch: expected ${res.price}, got ${t.amount}`);
            }
         }
 

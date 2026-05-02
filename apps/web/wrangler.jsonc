@@ -14,7 +14,8 @@
     "GOOGLE_REDIRECT_URI": "https://vila-hedvika.net/api/auth/callback/google",
     "APP_URL": "https://www.vila-hedvika.net",
     "CRON_SECRET": "replace-with-secure-token",
-    "FIO_ENCRYPTION_KEY": "replace-with-32-char-random-key"
+    "FIO_ENCRYPTION_KEY": "replace-with-32-char-random-key",
+    "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
   },
   "d1_databases": [
     {
@@ -30,7 +31,8 @@
         "GOOGLE_REDIRECT_URI": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
         "APP_URL": "https://feature-fio-integration.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
-        "FIO_ENCRYPTION_KEY": "preview-encryption-key-32-chars"
+        "FIO_ENCRYPTION_KEY": "preview-encryption-key-32-chars",
+        "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
       },
       "d1_databases": [
         {
