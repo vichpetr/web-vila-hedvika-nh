@@ -79,7 +79,7 @@ export default async function ReportsPage({
     <div className="py-12 bg-stone-50 min-h-screen">
       <AdminDashboardHeader email={user.email} lang={lang as any} />
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Year Selector */}
         <div className="flex justify-end items-center gap-4">
           <label className="text-sm font-medium text-stone-600">{t('admin.reports.selectYear')}:</label>

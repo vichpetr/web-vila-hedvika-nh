@@ -47,9 +47,9 @@ export default async function LocaleLayout({
 
   return (
     <html lang={lang}>
-      <body className="bg-stone-50 text-stone-900 font-sans">
+      <body className="bg-stone-50 text-stone-900 font-sans min-h-screen flex flex-col">
         <Navbar lang={lang} user={user} />
-        <main>
+        <main className="flex-1">
           {children}
         </main>
         <Footer lang={lang} />

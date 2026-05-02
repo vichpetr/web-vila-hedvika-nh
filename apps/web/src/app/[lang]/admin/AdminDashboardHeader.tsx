@@ -26,7 +26,7 @@ export default function AdminDashboardHeader({ email, lang }: Props) {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-3xl font-bold text-stone-900">{t('admin.title')}</h1>
         <div className="flex items-center gap-4">

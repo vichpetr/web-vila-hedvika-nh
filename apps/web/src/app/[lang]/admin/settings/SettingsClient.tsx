@@ -84,7 +84,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   };
 
   return (
-    <div className="bg-white p-8 rounded-xl shadow-sm border border-stone-200 max-w-7xl mx-auto">
+    <div className="bg-white p-8 rounded-xl shadow-sm border border-stone-200 w-full">
       <form onSubmit={handleSubmit} className="space-y-8">
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.general')}</h2>
