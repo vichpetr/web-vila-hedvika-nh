@@ -104,8 +104,8 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-stone-200">
+        <div className="overflow-x-auto no-scrollbar">
+          <table className="min-w-[800px] md:w-full divide-y divide-stone-200">
             <thead className="bg-stone-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider w-48">{t('admin.createdAt')}</th>

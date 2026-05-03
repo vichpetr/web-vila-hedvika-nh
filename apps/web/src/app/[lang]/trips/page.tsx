@@ -46,7 +46,7 @@ export default async function TripsPage({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12 items-stretch">
           {/* Cycling Section */}
-          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
+          <div className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
             <div className="flex items-center gap-4 mb-8">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Bike className="h-8 w-8 text-stone-800" />
@@ -148,7 +148,7 @@ export default async function TripsPage({
           </div>
 
           {/* History Section */}
-          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
+          <div className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
             <div className="flex items-center gap-4 mb-10">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Landmark className="h-8 w-8 text-stone-800" />
@@ -182,7 +182,7 @@ export default async function TripsPage({
           </div>
 
           {/* Swimming Section */}
-          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
+          <div className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
             <div className="flex items-center gap-4 mb-8">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Waves className="h-8 w-8 text-stone-800" />
@@ -203,7 +203,7 @@ export default async function TripsPage({
           </div>
 
           {/* Lookout Towers */}
-          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
+          <div className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
             <div className="flex items-center gap-4 mb-8">
               <div className="bg-stone-100 p-3 rounded-2xl">
                 <Telescope className="h-8 w-8 text-stone-800" />
@@ -233,7 +233,7 @@ export default async function TripsPage({
           </div>
 
           {/* Pasicka Section */}
-          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
+          <div className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
             <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-8">
               <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <PawPrint className="h-8 w-8 text-stone-800" />
@@ -244,7 +244,7 @@ export default async function TripsPage({
           </div>
 
           {/* Other Tips */}
-          <div className="bg-white rounded-3xl p-8 md:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
+          <div className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
             <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-10">
               <div className="bg-stone-100 p-3 rounded-2xl w-fit">
                 <Package className="h-8 w-8 text-stone-800" />

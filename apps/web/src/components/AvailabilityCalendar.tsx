@@ -128,7 +128,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
     return (
       <div className="calendar-month">
         <h4 className="text-center font-semibold mb-3 capitalize text-stone-700 text-sm">{monthName} {year}</h4>
-        <div className="grid grid-cols-7 gap-1 text-center text-xs">
+        <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-xs">
           {i18nDays.map((d: string) => <div key={d} className="font-medium text-stone-400 py-1">{d}</div>)}
           {days.map((day, idx) => {
             if (day === null) return <div key={`empty-${idx}`} className="h-9"></div>;
@@ -169,7 +169,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
   const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
 
   return (
-    <div className="bg-white p-6 rounded-xl shadow-md border border-stone-100 w-full">
+    <div className="bg-white p-3 sm:p-6 rounded-xl shadow-md border border-stone-100 w-full">
       <div className="flex justify-between items-center mb-6">
         <button type="button" onClick={prevMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
           <ChevronLeft className="h-6 w-6 text-stone-600" />
@@ -187,7 +187,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
           <Loader2 className="animate-spin h-8 w-8 text-stone-800" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
           {renderMonth(currentDate.getFullYear(), currentDate.getMonth())}
           {renderMonth(
             currentDate.getMonth() === 11 ? currentDate.getFullYear() + 1 : currentDate.getFullYear(),

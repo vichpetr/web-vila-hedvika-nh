@@ -35,3 +35,13 @@
 .animate-fade-in {
   animation: fadeIn 1s ease-out forwards;
 }
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

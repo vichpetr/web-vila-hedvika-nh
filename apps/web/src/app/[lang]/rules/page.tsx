@@ -77,7 +77,7 @@ export default async function RulesPage({
           </div>
 
           <div className="space-y-8">
-            <section className="bg-stone-50 p-8 rounded-2xl border border-stone-100 shadow-sm">
+            <section className="bg-stone-50 p-5 sm:p-8 rounded-2xl border border-stone-100 shadow-sm">
               <h2 className="text-xl font-bold text-stone-800 mb-6 text-center">{t('rules.pricingTitle')}</h2>
               <div className="space-y-4">
                 <div className="flex justify-between items-center border-b border-stone-200 pb-4">
@@ -90,7 +90,7 @@ export default async function RulesPage({
               </div>
             </section>
 
-            <section className="bg-stone-800 text-white p-8 rounded-2xl shadow-lg">
+            <section className="bg-stone-800 text-white p-5 sm:p-8 rounded-2xl shadow-lg">
               <h2 className="text-xl font-bold mb-4">{t('rules.questionTitle')}</h2>
               <p className="text-stone-300 text-sm mb-6">
                 {t('rules.questionText')}
