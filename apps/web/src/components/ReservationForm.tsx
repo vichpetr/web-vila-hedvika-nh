@@ -99,7 +99,7 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
   return (
     <div 
       ref={containerRef}
-      className="bg-white p-8 rounded-xl shadow-lg border border-stone-100 max-w-2xl mx-auto animate-fade-in"
+      className="bg-white p-5 sm:p-8 rounded-xl shadow-lg border border-stone-100 max-w-2xl mx-auto animate-fade-in"
     >
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-stone-800">{t('nav.booking')}</h2>

@@ -63,8 +63,8 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
+      <div className="overflow-x-auto no-scrollbar">
+        <table className="min-w-[800px] md:w-full text-left border-collapse">
           <thead>
             <tr className="bg-stone-50 border-b border-stone-200">
               <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.createdAt')}</th>
