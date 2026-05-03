@@ -2,7 +2,7 @@ import { getRuntime } from "@/lib/cloudflare";
 
 export const runtime = "edge";
 
-export async function GET(request: Request, { params }: { params: { filename: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ filename: string }> }) {
   try {
     const runtime = getRuntime();
     const bucket = runtime.env.BUCKET;
@@ -12,7 +12,7 @@ export async function GET(request: Request, { params }: { params: { filename: st
       return new Response("Storage not configured", { status: 500 });
     }
 
-    const filename = params.filename;
+    const { filename } = await params;
     const object = await bucket.get(filename);
 
     if (!object) {
