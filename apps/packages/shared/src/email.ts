@@ -13,6 +13,7 @@ export interface EmailData {
   bankAccount?: string;
   templateCs?: string;
   templateEn?: string;
+  qrCodeUrl?: string;
 }
 
 const colors = {
@@ -94,7 +95,7 @@ function getLayoutHtml(data: EmailData, contentCs: string, contentEn: string, ex
   `;
 }
 
-async function generateQrCodeBuffer(bankAccount: string, amount: number, variableSymbol: string) {
+export async function generateQrCodeBuffer(bankAccount: string, amount: number, variableSymbol: string) {
   try {
     const [localPart, bankCode] = bankAccount.split('/');
     const [prefix, number] = localPart.includes('-') ? localPart.split('-') : ['', localPart];
@@ -151,7 +152,7 @@ export interface EmailResponse {
 }
 
 export async function getBilingualEmailHtml(data: EmailData): Promise<EmailResponse> {
-  const { bankAccount, totalPrice, variableSymbol, templateCs, templateEn } = data;
+  const { bankAccount, totalPrice, variableSymbol, templateCs, templateEn, qrCodeUrl } = data;
   
   const defaultCs = `Dobrý den, děkujeme za Vaši rezervaci v termínu {{dateFrom}} - {{dateTo}}.`;
   const defaultEn = `Hello, thank you for your reservation for the dates {{dateFrom}} - {{dateTo}}.`;
@@ -163,7 +164,21 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
   let qrImgSection = '';
   let debugSpd = '';
 
-  if (bankAccount && totalPrice > 0 && variableSymbol) {
+  if (qrCodeUrl) {
+    qrImgSection = `
+      <div style="margin-top: 32px; padding-top: 32px; border-top: 1px solid #f3f4f6; text-align: center;">
+        <div style="background: white; display: inline-block; padding: 12px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);">
+          <img src="${qrCodeUrl}" alt="QR platba" style="width: 180px; height: 180px; display: block;" />
+        </div>
+        <div style="margin-top: 16px; font-size: 14px; color: ${colors.stone900}; line-height: 1.5;">
+          <p style="margin: 0; font-size: 12px; color: ${colors.stone600}; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Platební údaje / Payment details</p>
+          <p style="margin: 0;">Číslo účtu / Bank account: <strong>${bankAccount}</strong></p>
+          <p style="margin: 2px 0;">Variabilní symbol / Variable symbol: <strong>${variableSymbol}</strong></p>
+          <p style="margin: 2px 0;">Částka / Amount: <strong>${totalPrice.toLocaleString('cs-CZ')} Kč</strong></p>
+        </div>
+      </div>
+    `;
+  } else if (bankAccount && totalPrice > 0 && variableSymbol) {
     const qrResult = await generateQrCodeBuffer(bankAccount, totalPrice, variableSymbol);
     if (qrResult) {
       const { buffer, spdString } = qrResult;

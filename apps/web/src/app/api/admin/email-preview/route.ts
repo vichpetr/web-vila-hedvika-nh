@@ -42,6 +42,15 @@ export async function GET(request: Request) {
       templateEn: templateEn
     };
 
+    // For client/default type, we can generate a mock QR code data URL
+    if (type === 'client' || type === 'default') {
+      const { generateQrCodeBuffer } = await import('@vila-hedvika/shared');
+      const qrResult = await generateQrCodeBuffer(bankAccount, 10500, '2604286726');
+      if (qrResult) {
+        sampleData.qrCodeUrl = `data:image/png;base64,${qrResult.buffer.toString('base64')}`;
+      }
+    }
+
     let result;
     switch (type) {
       case 'admin':
@@ -64,9 +73,8 @@ export async function GET(request: Request) {
     }
 
     // Replace cid:qr-payment-code with a placeholder image for preview since we can't show attachments in an iframe easily
-    // In a real email client it would work, here we mock it for the admin preview
     let html = result.html;
-    if (result.attachments && result.attachments.length > 0) {
+    if (!sampleData.qrCodeUrl && result.attachments && result.attachments.length > 0) {
       // For the first attachment (QR code)
       const attachment = result.attachments[0];
       const base64 = attachment.content.toString('base64');

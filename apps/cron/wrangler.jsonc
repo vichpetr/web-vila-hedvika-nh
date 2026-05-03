@@ -40,21 +40,33 @@
       "database_id": "eaa442f5-a4a1-4e7b-891a-b5cfa2d939d3"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "vila-hedvika-qr-codes"
+    }
+  ],
   "env": {
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "APP_URL": "https://fix-mobile-design.web-vila-hedvika-nh.pages.dev",
+        "APP_URL": "https://feature-qr-code-storage.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
         "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
-        "GOOGLE_REDIRECT_URI": "https://fix-mobile-design.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
+        "GOOGLE_REDIRECT_URI": "https://feature-qr-code-storage.web-vila-hedvika-nh.pages.dev/api/auth/callback/google"
       },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "vila-hedvika-db-preview",
           "database_id": "055802ec-d3d6-4b4c-a874-510a32564852"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "BUCKET",
+          "bucket_name": "vila-hedvika-qr-codes-preview"
         }
       ]
     }

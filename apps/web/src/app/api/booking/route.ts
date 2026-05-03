@@ -46,6 +46,33 @@ export async function POST(request: Request) {
       totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight);
       variableSymbol = generateVariableSymbol();
 
+      // Generate and upload QR code to R2 if bucket is available
+      let qrCodeUrl = '';
+      const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+      
+      // Get bank account early for QR generation
+      let bankAccount = '';
+      if (db) {
+        const { value } = await db.prepare("SELECT value FROM settings WHERE key = 'bank_account'").first() as { value: string };
+        bankAccount = value || '';
+      }
+
+      if (runtime.env.BUCKET && bankAccount && totalPrice > 0) {
+        try {
+          const { generateQrCodeBuffer } = await import('@vila-hedvika/shared');
+          const qrResult = await generateQrCodeBuffer(bankAccount, totalPrice, variableSymbol);
+          if (qrResult) {
+            const filename = `qr-platba-${variableSymbol}.png`;
+            await runtime.env.BUCKET.put(filename, qrResult.buffer, {
+              httpMetadata: { contentType: 'image/png' }
+            });
+            qrCodeUrl = `${baseUrl}/api/qr/${filename}`;
+          }
+        } catch (e) {
+          console.error('QR Upload Error:', e);
+        }
+      }
+
       if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID) {
         try {
           const { createCalendarEvent } = await import('@/lib/calendar');
@@ -68,16 +95,13 @@ export async function POST(request: Request) {
       try {
         const { Resend } = await import('resend');
         const resend = new Resend(runtime.env.RESEND_API_KEY);
-        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
-        let bankAccount = '';
         let templateCs = '';
         let templateEn = '';
 
         if (db) {
-          const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en')").all();
+          const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('email_template', 'email_template_en')").all();
           const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
-          bankAccount = sMap['bank_account'] || '';
           templateCs = sMap['email_template'] || '';
           templateEn = sMap['email_template_en'] || '';
         }
@@ -94,7 +118,8 @@ export async function POST(request: Request) {
           baseUrl,
           bankAccount,
           templateCs,
-          templateEn
+          templateEn,
+          qrCodeUrl
         };
 
         // Send to client
