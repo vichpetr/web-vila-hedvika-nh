@@ -32,6 +32,9 @@ export async function POST(request: Request) {
     let variableSymbol = '';
     let googleEventId = '';
     let userId = user?.id || null;
+    let qrCodeUrl = '';
+    let bankAccount = '';
+    const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
     if (db) {
       // Link to user if not logged in but email matches
@@ -46,17 +49,11 @@ export async function POST(request: Request) {
       totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight);
       variableSymbol = generateVariableSymbol();
 
-      // Generate and upload QR code to R2 if bucket is available
-      let qrCodeUrl = '';
-      const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
-      
       // Get bank account early for QR generation
-      let bankAccount = '';
-      if (db) {
-        const { value } = await db.prepare("SELECT value FROM settings WHERE key = 'bank_account'").first() as { value: string };
-        bankAccount = value || '';
-      }
+      const bankAccountSetting = await db.prepare("SELECT value FROM settings WHERE key = 'bank_account'").first() as { value: string };
+      bankAccount = bankAccountSetting?.value || '';
 
+      // Generate and upload QR code to R2 if bucket is available
       if (runtime.env.BUCKET && bankAccount && totalPrice > 0) {
         try {
           const { generateQrCodeBuffer } = await import('@vila-hedvika/shared');
