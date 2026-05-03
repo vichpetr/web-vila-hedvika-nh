@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslations } from '../i18n/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Globe, LogOut, ShieldCheck, User } from 'lucide-react';
+import { Menu, X, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface Props {
@@ -111,27 +111,12 @@ export default function Navbar({ lang, user }: Props) {
             </div>
           </div>
 
-          {/* Mobile Actions (Visible next to Menu) */}
-          <div className="lg:hidden flex items-center gap-2 md:gap-4">
+          {/* Mobile Menu Button */}
+          <div className="lg:hidden flex items-center gap-4">
             <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-lg">
               <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'cs' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}>CZ</Link>
               <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'en' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}>EN</Link>
             </div>
-
-            {user ? (
-              <Link 
-                href={user.role === 'admin' ? `/${lang}/admin` : `/${lang}/account`} 
-                className="bg-stone-900 text-white p-2 rounded-xl shadow-sm hover:bg-stone-800 transition-all"
-                title={user.role === 'admin' ? t('nav.admin') : t('nav.myReservations')}
-              >
-                {user.role === 'admin' ? <ShieldCheck className="h-6 w-6" /> : <User className="h-6 w-6" />}
-              </Link>
-            ) : (
-              <a href="/api/auth/login/google" className="bg-stone-100 text-stone-700 p-2 rounded-xl hover:bg-stone-200 transition-all" title={t('nav.manageReservations')}>
-                <User className="h-6 w-6" />
-              </a>
-            )}
-
             <button 
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="p-2 rounded-xl bg-stone-50 border border-stone-200 text-stone-600 hover:text-stone-900 transition-colors"
@@ -159,29 +144,23 @@ export default function Navbar({ lang, user }: Props) {
               <Link href={`/${lang}/trips`} className={mobileNavLinkClass('trips', `/${lang}/trips`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.trips')}</Link>
               <Link href={`/${lang}/rules`} className={mobileNavLinkClass('rules', `/${lang}/rules`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.rules')}</Link>
               
-              {/* Additional Mobile Links */}
               <div className="pt-4 mt-4 border-t border-stone-100">
-                {user && (
-                  <>
-                    <Link 
-                      href={user.role === 'admin' ? `/${lang}/admin` : `/${lang}/account`} 
-                      className={mobileNavLinkClass('admin', user.role === 'admin' ? `/${lang}/admin` : `/${lang}/account`)}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      {user.role === 'admin' ? t('nav.admin') : t('nav.myReservations')}
-                    </Link>
-                    <form action="/api/auth/logout" method="POST" className="mt-2">
-                      <button type="submit" className="w-full text-left px-4 py-3 text-base font-medium text-stone-500 hover:text-red-600 transition-colors flex items-center gap-3">
-                        <LogOut className="h-5 w-5" />
+                {user ? (
+                  <div className="space-y-3">
+                    {user.role === 'admin' ? (
+                      <Link href={`/${lang}/admin`} className="block w-full text-center bg-stone-900 text-white py-4 rounded-2xl font-bold">{t('nav.admin')}</Link>
+                    ) : (
+                      <Link href={`/${lang}/account`} className="block w-full text-center bg-stone-900 text-white py-4 rounded-2xl font-bold">{t('nav.myReservations')}</Link>
+                    )}
+                    <form action="/api/auth/logout" method="POST">
+                      <button type="submit" className="w-full text-center text-stone-500 py-2 text-sm font-medium flex items-center justify-center gap-2">
+                        <LogOut className="h-4 w-4" />
                         {t('nav.logout')}
                       </button>
                     </form>
-                  </>
-                )}
-                {!user && (
-                  <a href="/api/auth/login/google" className={mobileNavLinkClass('login', '/api/auth/login/google')} onClick={() => setIsMobileMenuOpen(false)}>
-                    {t('nav.manageReservations')}
-                  </a>
+                  </div>
+                ) : (
+                  <a href="/api/auth/login/google" className="block w-full text-center bg-stone-900 text-white py-4 rounded-2xl font-bold">{t('nav.manageReservations')}</a>
                 )}
               </div>
             </div>
