@@ -111,16 +111,19 @@ export async function generateQrCodeBuffer(bankAccount: string, amount: number, 
     const checksum = 98n - (BigInt(forChecksum) % 97n);
     const iban = `${countryCode}${checksum.toString().padStart(2, '0')}${bbin}`;
 
-    // Ultra-minimalist SPD string matching user's working sample order
-    // Order: ACC, CC, AM, VS (Removing MSG and RN for maximum AirBank compatibility)
-    const formattedAmount = Number.isInteger(amount) ? amount.toString() : amount.toFixed(2);
-    const spdString = `SPD*1.0*ACC:${iban}*CC:CZK*AM:${formattedAmount}*VS:${variableSymbol}`;
-    
+    // Official SPD string format per https://qr-platba.cz/pro-vyvojare/specifikace-formatu/
+    // Keys like X-VS are mandatory for Czech bank apps to recognize the variable symbol.
+    // The string must end with an asterisk.
+    const formattedAmount = amount.toFixed(2);
+    // RN (Recipient Name) is recommended. We use uppercase to stay in efficient Alphanumeric mode.
+    const spdString = `SPD*1.0*ACC:${iban}*AM:${formattedAmount}*CC:CZK*RN:VILA HEDVIKA*X-VS:${variableSymbol}*`;
+
     // Auto version (0) and Medium error correction (M) for cleanest possible image
     const qr = qrcode(0, 'M');
     qr.addData(spdString);
     qr.make();
-    
+
+    // Size 6 modules with margin 4 (standard for mobile readability)
     const dataUrl = qr.createDataURL(6, 4);
     const base64Data = dataUrl.split(',')[1];
     const buffer = Buffer.from(base64Data, 'base64');
@@ -167,8 +170,9 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
   if (qrCodeUrl) {
     qrImgSection = `
       <div style="margin-top: 32px; padding-top: 32px; border-top: 1px solid #f3f4f6; text-align: center;">
-        <div style="background: white; display: inline-block; padding: 12px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);">
-          <img src="${qrCodeUrl}" alt="QR platba" style="width: 180px; height: 180px; display: block;" />
+        <div style="background: white; display: inline-block; padding: 16px; border-radius: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);">
+          <img src="${qrCodeUrl}" alt="QR platba" style="width: 200px; height: 200px; display: block;" />
+          <div style="margin-top: 12px; font-weight: bold; color: ${colors.primary}; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">QR platba</div>
         </div>
         <div style="margin-top: 16px; font-size: 14px; color: ${colors.stone900}; line-height: 1.5;">
           <p style="margin: 0; font-size: 12px; color: ${colors.stone600}; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Platební údaje / Payment details</p>
@@ -191,10 +195,10 @@ export async function getBilingualEmailHtml(data: EmailData): Promise<EmailRespo
       });
       qrImgSection = `
         <div style="margin-top: 32px; padding-top: 32px; border-top: 1px solid #f3f4f6; text-align: center;">
-          <div style="background: white; display: inline-block; padding: 12px; border-radius: 12px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);">
-            <img src="cid:${contentId}" alt="QR platba" style="width: 180px; height: 180px; display: block;" />
-          </div>
-          <div style="margin-top: 16px; font-size: 14px; color: ${colors.stone900}; line-height: 1.5;">
+          <div style="background: white; display: inline-block; padding: 16px; border-radius: 16px; border: 1px solid #e5e7eb; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);">
+            <img src="cid:${contentId}" alt="QR platba" style="width: 200px; height: 200px; display: block;" />
+            <div style="margin-top: 12px; font-weight: bold; color: ${colors.primary}; font-size: 14px; text-transform: uppercase; letter-spacing: 0.05em;">QR platba</div>
+          </div>          <div style="margin-top: 16px; font-size: 14px; color: ${colors.stone900}; line-height: 1.5;">
             <p style="margin: 0; font-size: 12px; color: ${colors.stone600}; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">Platební údaje / Payment details</p>
             <p style="margin: 0;">Číslo účtu / Bank account: <strong>${bankAccount}</strong></p>
             <p style="margin: 2px 0;">Variabilní symbol / Variable symbol: <strong>${variableSymbol}</strong></p>
