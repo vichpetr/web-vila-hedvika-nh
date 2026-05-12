@@ -45,7 +45,7 @@ export default async function TripsPage({
 </div>
 
 {/* Partner Logos */}
-                  <div className="text-stone-600 py-10 sm:col-span-2 rounded-[3rem]">
+                  <div className="text-stone-600 pb-10 sm:col-span-2 rounded-[3rem]">
                       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                           <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
                              <a href="https://www.kudyznudy.cz/" target="_blank" rel="noopener noreferrer"
