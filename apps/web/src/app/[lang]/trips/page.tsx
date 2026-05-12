@@ -57,7 +57,7 @@ export default async function TripsPage({
                                  <a href="https://mastale.cz" target="_blank" rel="noopener noreferrer"
                                     className="flex items-center gap-3 text-black hover:text-indigo-900 transition-colors">
                                      <img src="/partners/mastale.png" alt="Mastale" className="h-10 object-contain"/>
-                                     <div className="text-sm font-medium">mastale.cz</div>
+                                     <div className="text-sm font-medium">Mikroregion Maštale</div>
                                  </a>
                              </div>
                          </div>
