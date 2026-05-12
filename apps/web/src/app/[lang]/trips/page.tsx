@@ -44,10 +44,10 @@ export default async function TripsPage({
                     </p>
 </div>
 
-                 {/* Partner Logos */}
-                 <div className="bg-stone-800 text-stone-400 py-10 sm:col-span-2 rounded-[3rem]">
-                     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                         <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
+{/* Partner Logos */}
+                  <div className="text-stone-600 py-10 sm:col-span-2 rounded-[3rem]">
+                      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                          <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
                              <a href="https://www.kudyznudy.cz/" target="_blank" rel="noopener noreferrer"
                                 className="flex items-center gap-3 text-stone-300 hover:text-white transition-colors">
                                  <img src="/partners/kudy-z-nudy.svg" alt="Kudy z nudy"
