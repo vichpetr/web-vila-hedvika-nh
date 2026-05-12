@@ -262,20 +262,38 @@ export default async function TripsPage({
             </div>
           </div>
 
-          {/* Footer Call to Action - spans full width */}
-          <section className="bg-stone-900 text-white p-10 md:p-16 rounded-[3rem] text-center shadow-2xl overflow-hidden relative group sm:col-span-2 mt-8">
-            <div className="absolute inset-0 bg-stone-800/50 group-hover:scale-105 transition-transform duration-700 pointer-events-none"></div>
-            <div className="relative z-10">
-              <h3 className="text-3xl md:text-4xl font-bold mb-6 italic">{t('rules.questionTitle')}</h3>
-              <p className="text-stone-400 mb-10 text-lg md:text-xl max-w-2xl mx-auto">
-                {t('rules.questionText')}
-              </p>
-              <Link href={`/${lang}#booking`} className="inline-block bg-white text-stone-900 px-12 py-4 rounded-full font-bold hover:bg-stone-100 transition-all shadow-xl hover:scale-105 active:scale-95">
-                {t('rules.goToBooking')}
-              </Link>
-            </div>
-          </section>
-        </div>
+{/* Footer Call to Action - spans full width */}
+           <section className="bg-stone-900 text-white p-10 md:p-16 rounded-[3rem] text-center shadow-2xl overflow-hidden relative group sm:col-span-2 mt-8">
+             <div className="absolute inset-0 bg-stone-800/50 group-hover:scale-105 transition-transform duration-700 pointer-events-none"></div>
+             <div className="relative z-10">
+               <h3 className="text-3xl md:text-4xl font-bold mb-6 italic">{t('rules.questionTitle')}</h3>
+               <p className="text-stone-400 mb-10 text-lg md:text-xl max-w-2xl mx-auto">
+                 {t('rules.questionText')}
+               </p>
+               <Link href={`/${lang}#booking`} className="inline-block bg-white text-stone-900 px-12 py-4 rounded-full font-bold hover:bg-stone-100 transition-all shadow-xl hover:scale-105 active:scale-95">
+                 {t('rules.goToBooking')}
+               </Link>
+             </div>
+           </section>
+
+           {/* Partner Logos */}
+           <footer className="bg-stone-800 text-stone-400 py-12 sm:col-span-2 rounded-[3rem] mt-8">
+             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+               <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
+                 <a href="https://www.kudyznudy.cz/o-kudy-z-nudy/bannery-a-loga" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-stone-300 hover:text-white transition-colors">
+                   <img src="/partners/kudy-z-nudy.png" alt="Kudy z nudy" className="h-10 object-contain" />
+                   <span className="text-sm font-medium">Kudy z nudy</span>
+                   <ExternalLink className="h-4 w-4 shrink-0" />
+                 </a>
+                 <a href="https://mastale.cz" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-stone-300 hover:text-white transition-colors">
+                   <img src="/partners/mastale.png" alt="Mastale" className="h-10 object-contain" />
+                   <span className="text-sm font-medium">mastale.cz</span>
+                   <ExternalLink className="h-4 w-4 shrink-0" />
+                 </a>
+               </div>
+             </div>
+           </footer>
+         </div>
       </div>
     </div>
   );
