@@ -9,6 +9,7 @@ import {
 
 export interface Env {
   DB: D1Database;
+  BUCKET: R2Bucket;
   RESEND_API_KEY: string;
   APP_URL: string;
   CRON_SECRET: string;
@@ -27,9 +28,10 @@ export default {
     ctx.waitUntil(logAudit(env.DB, 'system', `Cron triggered: ${event.cron}`));
 
     if (event.cron === '0 9 * * *') {
-      // Daily morning routine: thank you emails + payment sync
+      // Daily morning routine: thank you emails + payment sync + R2 cleanup
       ctx.waitUntil(this.processThankYouEmails(env));
       ctx.waitUntil(this.processFioPayments(env));
+      ctx.waitUntil(this.cleanupObsoleteQrCodes(env));
     } else {
       // All other triggers (e.g. every 5-10 minutes) only sync payments
       ctx.waitUntil(this.processFioPayments(env));
@@ -211,6 +213,58 @@ export default {
       } catch (e: any) {
         await logAudit(db, 'email', `Failed: Thank you email to ${res.email}: ${e.message}`, { reservationId: res.id });
       }
+    }
+  },
+
+  /**
+   * Remove QR codes from R2 storage that are older than 14 days after accommodation
+   */
+  async cleanupObsoleteQrCodes(env: Env): Promise<void> {
+    const db = env.DB;
+    const bucket = env.BUCKET;
+
+    if (!bucket) {
+      await logAudit(db, 'system', 'R2 Cleanup aborted: BUCKET binding not found');
+      return;
+    }
+
+    try {
+      const objects = await bucket.list();
+      let deletedCount = 0;
+
+      for (const obj of objects.objects) {
+        // Filename format: qr-platba-[VS].png
+        const match = obj.key.match(/qr-platba-(\d+)\.png/);
+        if (!match) continue;
+
+        const variableSymbol = match[1];
+        
+        // Find reservation and its date_to
+        const reservation = await db.prepare(
+          "SELECT date_to FROM reservations WHERE variable_symbol = ?"
+        ).bind(variableSymbol).first() as { date_to: string } | null;
+
+        if (reservation) {
+          const dateTo = new Date(reservation.date_to);
+          const fourteenDaysAfter = new Date(dateTo);
+          fourteenDaysAfter.setDate(dateTo.getDate() + 14);
+
+          if (new Date() > fourteenDaysAfter) {
+            await bucket.delete(obj.key);
+            deletedCount++;
+          }
+        } else {
+          // If reservation doesn't exist anymore, we can also delete the QR code
+          await bucket.delete(obj.key);
+          deletedCount++;
+        }
+      }
+
+      if (deletedCount > 0) {
+        await logAudit(db, 'system', `R2 Cleanup: Deleted ${deletedCount} obsolete QR codes`);
+      }
+    } catch (e: any) {
+      await logAudit(db, 'system', `R2 Cleanup error: ${e.message}`);
     }
   }
 };
