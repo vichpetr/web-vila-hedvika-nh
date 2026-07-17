@@ -52,7 +52,9 @@ export default async function RulesPage({
   }
 
   const houseRules = settingsMap[`house_rules_${lang}`] || t('rules.houseRulesItems');
-  const pricePerNight = settingsMap['price_per_night'] || "3500";
+  // No hardcoded fallback: a stale default here silently quoted guests a price that
+  // was never real. If settings are unreachable, say so instead of inventing one.
+  const pricePerNight = settingsMap['price_per_night'] || null;
 
   const includedRaw = settingsMap[`equipment_included_${lang}`];
   const included = includedRaw ? includedRaw.split('\n').filter((i: string) => i.trim()) : t('rules.includedItems').split('\n');
@@ -93,7 +95,15 @@ export default async function RulesPage({
               <div className="space-y-4">
                 <div className="flex justify-between items-center border-b border-stone-200 pb-4">
                   <span className="text-stone-600">{t('rules.pricingUnit')}</span>
-                  <span className="text-xl font-bold text-stone-900">{pricePerNight} {t('common.currency')}</span>
+                  {pricePerNight ? (
+                    <span className="text-xl font-bold text-stone-900">{pricePerNight} {t('common.currency')}</span>
+                  ) : (
+                    <span className="text-base font-semibold text-stone-700">{t('rules.priceOnRequest')}</span>
+                  )}
+                </div>
+                <div className="flex justify-between items-center border-b border-stone-200 pb-4">
+                  <span className="text-stone-600">{t('rules.pricingCapacity')}</span>
+                  <span className="text-base font-semibold text-stone-900">{t('rules.pricingCapacityValue')}</span>
                 </div>
                 <p className="text-xs text-stone-500 italic mt-4 text-center">
                   {t('rules.pricingNote')}

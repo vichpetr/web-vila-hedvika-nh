@@ -1,0 +1,108 @@
+/**
+ * Single source of truth for the business's public facts (NAP) and its schema.org
+ * JSON-LD. Every value here must be verifiable — never guess an address, ID or rating.
+ *
+ * NAP must match the Google Business Profile and Booking.com listing character for
+ * character; mismatches are what stop Google pairing the site with the map listing.
+ */
+
+export const NAP = {
+  name: "Vila Hedvika",
+  email: "info@vila-hedvika.net",
+
+  /** Fill in once confirmed by the owner — omitted from JSON-LD while empty. */
+  streetAddress: "",
+  postalCode: "",
+
+  addressLocality: "Nové Hrady",
+  addressRegion: "Pardubický kraj",
+  addressCountry: "CZ",
+
+  /** From the owner's Google Maps listing (place coordinates, not the map centre). */
+  latitude: 49.8522684,
+  longitude: 16.1425226,
+  googleMapsUrl: "https://maps.app.goo.gl/uuHsmwkLFtiqAjdA7",
+
+  /** Whole-property rental: 2 bedrooms, sleeps 6. */
+  numberOfBedrooms: 2,
+  maxOccupancy: 6,
+
+  checkinTime: "14:00",
+  checkoutTime: "10:00",
+  petsAllowed: false,
+  smokingAllowed: false,
+} as const;
+
+/** Only amenities stated on the site itself. */
+const AMENITIES = [
+  "Zahrada",
+  "Terasa",
+  "Plně vybavená kuchyně",
+  "Zděný gril a udírna",
+  "Parkování u objektu",
+  "Lůžkoviny a ručníky",
+  "Závěrečný úklid v ceně",
+];
+
+/** Escapes `<` so a value can never break out of the surrounding </script> tag. */
+export function serializeJsonLd(schema: object): string {
+  return JSON.stringify(schema).replace(/</g, "\\u003c");
+}
+
+export function buildLodgingSchema(opts: {
+  siteUrl: string;
+  lang: string;
+  name: string;
+  description: string;
+  imageUrl: string;
+}) {
+  const { siteUrl, lang, name, description, imageUrl } = opts;
+
+  const address: Record<string, string> = {
+    "@type": "PostalAddress",
+    addressLocality: NAP.addressLocality,
+    addressRegion: NAP.addressRegion,
+    addressCountry: NAP.addressCountry,
+  };
+  if (NAP.streetAddress) address.streetAddress = NAP.streetAddress;
+  if (NAP.postalCode) address.postalCode = NAP.postalCode;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "LodgingBusiness",
+    "@id": `${siteUrl}/#lodging`,
+    name,
+    description,
+    url: `${siteUrl}/${lang}`,
+    image: `${siteUrl}${imageUrl}`,
+    email: NAP.email,
+    address,
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: NAP.latitude,
+      longitude: NAP.longitude,
+    },
+    hasMap: NAP.googleMapsUrl,
+    sameAs: [NAP.googleMapsUrl],
+    numberOfRooms: NAP.numberOfBedrooms,
+    petsAllowed: NAP.petsAllowed,
+    smokingAllowed: NAP.smokingAllowed,
+    checkinTime: NAP.checkinTime,
+    checkoutTime: NAP.checkoutTime,
+    currenciesAccepted: "CZK",
+    containsPlace: {
+      "@type": "Accommodation",
+      numberOfBedrooms: NAP.numberOfBedrooms,
+      occupancy: {
+        "@type": "QuantitativeValue",
+        maxValue: NAP.maxOccupancy,
+        unitText: "osob",
+      },
+    },
+    amenityFeature: AMENITIES.map((a) => ({
+      "@type": "LocationFeatureSpecification",
+      name: a,
+      value: true,
+    })),
+  };
+}
