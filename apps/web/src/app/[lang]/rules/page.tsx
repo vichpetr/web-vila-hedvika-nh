@@ -3,6 +3,7 @@ import { useTranslations } from "@/i18n/utils";
 import Link from "next/link";
 import { Check, AlertTriangle } from "lucide-react";
 import type { Metadata } from "next";
+import { buildAlternates, buildOpenGraph, isLang } from "@/lib/site";
 
 export const runtime = "edge";
 
@@ -12,11 +13,21 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  const t = useTranslations(lang as any);
+  if (!isLang(lang)) return {};
+  const t = useTranslations(lang);
 
   return {
     title: t('rules.title'),
     description: t('rules.description'),
+    alternates: buildAlternates(lang, '/rules'),
+    openGraph: buildOpenGraph({
+      lang,
+      path: '/rules',
+      title: t('rules.title'),
+      description: t('rules.description'),
+      locale: t('common.locale'),
+      siteName: t('hero.title'),
+    }),
   };
 }
 

@@ -2,6 +2,7 @@ import {useTranslations} from "@/i18n/utils";
 import Link from "next/link";
 import {Bike, Landmark, Waves, Telescope, PawPrint, Package, ExternalLink} from "lucide-react";
 import type {Metadata} from "next";
+import {buildAlternates, buildOpenGraph, isLang} from "@/lib/site";
 
 export const runtime = "edge";
 
@@ -11,11 +12,22 @@ export async function generateMetadata({
     params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
     const {lang} = await params;
-    const t = useTranslations(lang as any);
+    if (!isLang(lang)) return {};
+    const t = useTranslations(lang);
 
+    // Bare title only — the root layout's title.template appends the brand.
     return {
-        title: `${t('trips.title')} | Vila Hedvika`,
+        title: t('trips.title'),
         description: t('trips.description'),
+        alternates: buildAlternates(lang, '/trips'),
+        openGraph: buildOpenGraph({
+            lang,
+            path: '/trips',
+            title: t('trips.title'),
+            description: t('trips.description'),
+            locale: t('common.locale'),
+            siteName: t('hero.title'),
+        }),
     };
 }
 

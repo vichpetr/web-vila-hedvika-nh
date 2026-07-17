@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { useTranslations } from '@/i18n/utils';
 import Link from 'next/link';
+import { HERO_SRC } from '@/lib/images';
 
 export default function Hero({ lang }: { lang: string }) {
   const t = useTranslations(lang as any);
@@ -11,9 +12,9 @@ export default function Hero({ lang }: { lang: string }) {
   return (
     <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
-        <Image 
-          src="/images/home-page-foto.jpg"
-          alt="Vila Hedvika" 
+        <Image
+          src={HERO_SRC}
+          alt="Vila Hedvika"
           fill
           priority
           className="object-cover brightness-50"
