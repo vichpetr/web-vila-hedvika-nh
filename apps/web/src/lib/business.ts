@@ -10,9 +10,9 @@ export const NAP = {
   name: "Vila Hedvika",
   email: "info@vila-hedvika.net",
 
-  /** Fill in once confirmed by the owner — omitted from JSON-LD while empty. */
-  streetAddress: "",
-  postalCode: "",
+  /** A village: no street name, the číslo popisné alone is the whole address line. */
+  streetAddress: "Nové Hrady 118",
+  postalCode: "539 45",
 
   addressLocality: "Nové Hrady",
   addressRegion: "Pardubický kraj",
@@ -32,6 +32,9 @@ export const NAP = {
   petsAllowed: false,
   smokingAllowed: false,
 } as const;
+
+/** The visible NAP. Must stay identical to the JSON-LD address and the Google profile. */
+export const FORMATTED_ADDRESS = `${NAP.streetAddress}, ${NAP.postalCode} ${NAP.addressLocality}`;
 
 /** Only amenities stated on the site itself. */
 const AMENITIES = [
