@@ -94,9 +94,14 @@ export default function Reviews({ lang }: { lang: string }) {
     setMounted(true);
     let cancelled = false;
 
+    // Only reviews with actual text make a card — a rating-only review (stars, no
+    // comment, common on Google) would render as an empty quote.
+    const withText = (r: Review) => r.text.trim().length > 0;
+
     const fallback = (staticReviews as unknown[])
       .map(normalizeReview)
-      .filter((r): r is Review => r !== null);
+      .filter((r): r is Review => r !== null)
+      .filter(withText);
 
     (async () => {
       try {
@@ -104,14 +109,18 @@ export default function Reviews({ lang }: { lang: string }) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as ReviewsApiResponse;
         const list = Array.isArray(data.reviews) ? data.reviews : [];
-        const mapped = list.map(normalizeReview).filter((r): r is Review => r !== null);
-        if (cancelled) return;
-        if (mapped.length === 0) throw new Error('no reviews');
-        setReviews(mapped);
-        setSources({
+        const mapped = list.map(normalizeReview).filter((r): r is Review => r !== null).filter(withText);
+        const nextSources = {
           google: (data.sources?.google?.count ?? 0) > 0 ? data.sources!.google! : null,
           firmy: (data.sources?.firmy?.count ?? 0) > 0 ? data.sources!.firmy! : null,
-        });
+        };
+        // Nothing worth showing — no readable reviews and no rating summary either.
+        if (mapped.length === 0 && !nextSources.google && !nextSources.firmy) {
+          throw new Error('no reviews');
+        }
+        if (cancelled) return;
+        setReviews(mapped);
+        setSources(nextSources);
         setStatus('live');
       } catch {
         if (cancelled) return;
@@ -125,9 +134,14 @@ export default function Reviews({ lang }: { lang: string }) {
     };
   }, []);
 
-  // Keep the section out of SSR/pre-fetch HTML; show it only once we have reviews.
+  const summaryBadges = (['google', 'firmy'] as const)
+    .map((key) => ({ key, data: sources[key] }))
+    .filter((s): s is { key: ReviewSource; data: SourceSummary } => s.data != null && typeof s.data.rating === 'number');
+
+  // Keep the section out of SSR/pre-fetch HTML; show it only once we have something —
+  // either readable review cards or at least a rating summary.
   if (!mounted) return null;
-  if (status !== 'loading' && reviews.length === 0) return null;
+  if (status !== 'loading' && reviews.length === 0 && summaryBadges.length === 0) return null;
 
   const sorted = [...reviews].sort((a, b) => b.date.localeCompare(a.date));
   const visible = showAll ? sorted : sorted.slice(0, 3);
@@ -139,10 +153,6 @@ export default function Reviews({ lang }: { lang: string }) {
     const mi = parseInt(parts[1], 10) - 1;
     return `${months[mi] ?? ''} ${parts[0]}`.trim();
   };
-
-  const summaryBadges = (['google', 'firmy'] as const)
-    .map((key) => ({ key, data: sources[key] }))
-    .filter((s): s is { key: ReviewSource; data: SourceSummary } => s.data != null && typeof s.data.rating === 'number');
 
   return (
     <div id="reviews">
@@ -192,6 +202,7 @@ export default function Reviews({ lang }: { lang: string }) {
             </div>
           ) : (
             <>
+              {visible.length > 0 && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {visible.map((review) => (
                   <div
@@ -235,6 +246,7 @@ export default function Reviews({ lang }: { lang: string }) {
                   </div>
                 ))}
               </div>
+              )}
 
               {sorted.length > 3 && (
                 <div className="mt-12 text-center">
