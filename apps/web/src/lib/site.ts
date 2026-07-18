@@ -10,6 +10,17 @@ export function getSiteUrl(): string {
   return url.replace(/\/+$/, "");
 }
 
+/** The canonical production host. Anything else (preview *.pages.dev) must stay out of the index. */
+export const PRODUCTION_HOST = "www.vila-hedvika.net";
+
+export function isProductionHost(): boolean {
+  try {
+    return new URL(getSiteUrl()).host === PRODUCTION_HOST;
+  } catch {
+    return false;
+  }
+}
+
 export type Lang = keyof typeof languages;
 
 export function isLang(value: string): value is Lang {
