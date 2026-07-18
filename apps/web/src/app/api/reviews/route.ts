@@ -1,0 +1,196 @@
+import { getRuntime } from "@/lib/cloudflare";
+
+export const runtime = "edge";
+
+// Live reviews from Google Places and Seznam Firmy.cz, merged into one shape with a
+// `source` field ("google" | "firmy"). Same contract as the izodiamant reviews worker,
+// but served from an edge API route because this app already runs on the edge — no
+// separate worker to deploy, no CORS.
+//
+// Config (Cloudflare vars/secret, see apps/web/wrangler.jsonc and REVIEWS.md):
+//   GOOGLE_PLACE_ID    – vars   – Place ID (ChIJ...); empty = Google skipped
+//   GOOGLE_API_KEY     – secret – key with Places API enabled
+//   FIRMY_PROFILE_URL  – vars   – Firmy.cz profile URL (?widget&limit=...); empty = skipped
+
+interface Review {
+  id: string;
+  source: "google" | "firmy";
+  author: string;
+  text: string;
+  date: string;
+  rating: number;
+  sourceUrl?: string;
+  authorUrl?: string;
+  profilePhoto?: string;
+}
+
+interface SourceResult {
+  reviews: Review[];
+  rating: number | null;
+  count: number;
+  sourceUrl?: string;
+  error?: string | null;
+}
+
+const slug = (t: string) =>
+  String(t || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/[^\w-]+/g, "")
+    .replace(/--+/g, "-")
+    .trim();
+
+// Firmy.cz uses "D.M.YYYY"
+const normalizeFirmyDate = (dateStr: string) => {
+  const parts = String(dateStr || "").split(".").map((p) => p.trim());
+  if (parts.length === 3) {
+    return `${parts[2]}-${parts[1].padStart(2, "0")}-${parts[0].padStart(2, "0")}`;
+  }
+  return dateStr;
+};
+
+async function fetchFirmy(profileUrl?: string): Promise<SourceResult> {
+  if (!profileUrl) return { reviews: [], rating: null, count: 0, error: "FIRMY_PROFILE_URL not set" };
+  try {
+    const res = await fetch(profileUrl, {
+      headers: {
+        "User-Agent":
+          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Accept-Language": "cs-CZ,cs;q=0.9",
+      },
+    });
+    const html = await res.text();
+    const blocks = html.split('<div class="item">').slice(1);
+    const reviews: Review[] = [];
+    for (const block of blocks) {
+      const authorMatch = block.match(/<div class="authorName">\s*<span>([^<]+)<\/span>/);
+      const dateMatch = block.match(/<span class="date">([^<]+)<\/span>/);
+      const textMatch = block.match(/<div class="text">([\s\S]*?)<\/div>/);
+      const ratingMatch = block.match(/title="(\d+) %"/);
+      if (authorMatch && textMatch) {
+        const author = authorMatch[1].trim();
+        const date = dateMatch ? normalizeFirmyDate(dateMatch[1].trim()) : "2024-01-01";
+        const stars = ratingMatch ? parseInt(ratingMatch[1], 10) / 20 : 5;
+        reviews.push({
+          id: `firmy-${date}-${slug(author)}`,
+          source: "firmy",
+          author,
+          text: textMatch[1].trim().replace(/<[^>]*>?/gm, ""),
+          date,
+          rating: stars,
+          sourceUrl: profileUrl.replace(/\?.*$/, ""),
+        });
+      }
+    }
+    const statsMatch = html.match(/<div class="badge green">\s*([\d,]+)\s*<\/div>/);
+    const countMatch = html.match(/<span class="ratingCount">(\d+)\s*hodnocení<\/span>/);
+    return {
+      reviews,
+      rating: statsMatch ? parseFloat(statsMatch[1].replace(",", ".")) : null,
+      count: countMatch ? parseInt(countMatch[1], 10) : reviews.length,
+      sourceUrl: profileUrl.replace(/\?.*$/, ""),
+    };
+  } catch (e) {
+    return { reviews: [], rating: null, count: 0, error: `firmy: ${(e as Error).message}` };
+  }
+}
+
+async function fetchGoogle(placeId?: string, apiKey?: string): Promise<SourceResult> {
+  if (!placeId || !apiKey) {
+    return { reviews: [], rating: null, count: 0, error: "GOOGLE_PLACE_ID / GOOGLE_API_KEY not set" };
+  }
+  try {
+    // Place Details returns up to 5 most relevant reviews; ask for Czech translations.
+    const fields = "rating,user_ratings_total,reviews,url";
+    const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(
+      placeId,
+    )}&fields=${fields}&language=cs&reviews_no_translations=false&key=${apiKey}`;
+    const res = await fetch(url);
+    const data = (await res.json()) as {
+      status?: string;
+      result?: {
+        url?: string;
+        rating?: number;
+        user_ratings_total?: number;
+        reviews?: Array<{
+          author_name: string;
+          text?: string;
+          time?: number;
+          rating?: number;
+          author_url?: string;
+          profile_photo_url?: string;
+        }>;
+      };
+    };
+    if (data.status !== "OK") {
+      return { reviews: [], rating: null, count: 0, error: `google: ${data.status}` };
+    }
+    const place = data.result || {};
+    const sourceUrl = place.url || `https://www.google.com/maps/place/?q=place_id:${placeId}`;
+    const reviews: Review[] = (place.reviews || []).map((r) => {
+      const d = new Date((r.time || 0) * 1000);
+      const date = isNaN(d.getTime()) ? "2024-01-01" : d.toISOString().slice(0, 10);
+      return {
+        id: `google-${date}-${slug(r.author_name)}`,
+        source: "google",
+        author: r.author_name,
+        text: (r.text || "").trim(),
+        date,
+        rating: Number(r.rating) || 5,
+        sourceUrl,
+        authorUrl: r.author_url,
+        profilePhoto: r.profile_photo_url,
+      };
+    });
+    return {
+      reviews,
+      rating: typeof place.rating === "number" ? place.rating : null,
+      count: typeof place.user_ratings_total === "number" ? place.user_ratings_total : reviews.length,
+      sourceUrl,
+    };
+  } catch (e) {
+    return { reviews: [], rating: null, count: 0, error: `google: ${(e as Error).message}` };
+  }
+}
+
+export async function GET() {
+  const env = getRuntime().env;
+
+  const [google, firmy] = await Promise.all([
+    fetchGoogle(env.GOOGLE_PLACE_ID, env.GOOGLE_API_KEY),
+    fetchFirmy(env.FIRMY_PROFILE_URL),
+  ]);
+
+  const allReviews = [...google.reviews, ...firmy.reviews].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
+
+  // Weighted aggregate rating across whichever sources reported one.
+  const weighted: Array<[number, number]> = [];
+  if (google.rating != null && google.count) weighted.push([google.rating, google.count]);
+  if (firmy.rating != null && firmy.count) weighted.push([firmy.rating, firmy.count]);
+  let aggregate: number | null = null;
+  if (weighted.length) {
+    const totalN = weighted.reduce((a, [, n]) => a + n, 0);
+    aggregate = weighted.reduce((a, [r, n]) => a + r * n, 0) / totalN;
+  }
+
+  return Response.json(
+    {
+      rating: aggregate != null ? Math.round(aggregate * 10) / 10 : null,
+      count: (google.count || 0) + (firmy.count || 0),
+      reviews: allReviews,
+      sources: {
+        google: { rating: google.rating, count: google.count, sourceUrl: google.sourceUrl || null, error: google.error || null },
+        firmy: { rating: firmy.rating, count: firmy.count, sourceUrl: firmy.sourceUrl || null, error: firmy.error || null },
+      },
+      lastUpdate: new Date().toISOString(),
+    },
+    {
+      // Cache at the edge for an hour; reviews change slowly and Places API is rate-limited/billed.
+      headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600" },
+    },
+  );
+}

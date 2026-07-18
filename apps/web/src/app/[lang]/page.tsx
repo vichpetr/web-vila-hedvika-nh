@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import Gallery from "@/components/Gallery";
+import Reviews from "@/components/Reviews";
 import BookingSection from "@/components/BookingSection";
 import { getTranslations } from "@/i18n/utils";
 import Link from "next/link";
@@ -53,6 +54,8 @@ export default async function HomePage({
       <div id="gallery">
         <Gallery lang={lang} />
       </div>
+
+      <Reviews lang={lang} />
 
       <BookingSection lang={lang} />
     </>
