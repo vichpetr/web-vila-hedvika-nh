@@ -20,7 +20,6 @@ export async function GET() {
 	const state = generateState();
 	const codeVerifier = generateCodeVerifier();
   
-	// @ts-ignore - Arctic v3 uses an array of scopes
 	const url = await google.createAuthorizationURL(state, codeVerifier, ["openid", "profile", "email"]);
 
   const isDev = process.env.NODE_ENV === "development";

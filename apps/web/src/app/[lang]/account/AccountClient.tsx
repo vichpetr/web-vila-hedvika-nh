@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Trash2 } from 'lucide-react';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 
 export default function AccountClient({ 
   initialReservations, 
@@ -18,7 +18,7 @@ export default function AccountClient({
   settingsMap: Record<string, string>,
   hideHeader?: boolean
 }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const router = useRouter();
   const [activeReservationId, setActiveReservationId] = useState<string | null>(null);
   const [modalType, setModalType] = useState<'free' | 'fee' | null>(null);

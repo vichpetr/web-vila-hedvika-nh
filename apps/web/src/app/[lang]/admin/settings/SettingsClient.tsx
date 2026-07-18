@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import { isValidCzechBankAccount } from '@vila-hedvika/shared';
 
 export default function SettingsClient({ settingsMap, lang }: { settingsMap: Record<string, string>, lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const [bankAccountValue, setBankAccountValue] = useState(settingsMap['bank_account'] || "");

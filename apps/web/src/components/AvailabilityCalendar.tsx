@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, memo } from 'react';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import { ChevronLeft, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -17,7 +17,7 @@ interface Props {
 
 // Use memo to prevent unnecessary re-renders
 const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [occupiedDates, setOccupiedDates] = useState<any[]>([]);
   const [season, setSeason] = useState({ start: '04-01', end: '09-30' });
   const [loading, setLoading] = useState(true);
@@ -70,7 +70,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
         // Check if any occupied in range
         const start = new Date(selection.start);
         const end = new Date(date);
-        let current = new Date(start);
+        const current = new Date(start);
         let blocked = false;
         while (current <= end) {
           if (getStatus(current.toISOString().split('T')[0])) {

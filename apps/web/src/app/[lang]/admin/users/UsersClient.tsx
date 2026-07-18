@@ -2,10 +2,10 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 
 export default function UsersClient({ users: initialUsers, currentUserId, lang }: { users: any[], currentUserId: string, lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [users, setUsers] = React.useState(initialUsers);
   const router = useRouter();
 

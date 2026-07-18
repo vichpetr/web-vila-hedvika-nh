@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import { Heart } from 'lucide-react';
 
 export default function AdminDashboardClient({ initialReservations, lang }: { initialReservations: any[], lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [reservations, setReservations] = useState(initialReservations);
   const [isSending, setIsSending] = useState<number | null>(null);
   const router = useRouter();

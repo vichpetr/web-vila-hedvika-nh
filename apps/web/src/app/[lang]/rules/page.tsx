@@ -1,5 +1,5 @@
 import { getDB } from "@/lib/cloudflare";
-import { useTranslations } from "@/i18n/utils";
+import { getTranslations } from "@/i18n/utils";
 import Link from "next/link";
 import { Check, AlertTriangle } from "lucide-react";
 import type { Metadata } from "next";
@@ -14,7 +14,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  const t = useTranslations(lang);
+  const t = getTranslations(lang);
 
   return {
     title: t('rules.title'),
@@ -37,7 +37,7 @@ export default async function RulesPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const db = getDB();
 
   let settingsMap: Record<string, string> = {};

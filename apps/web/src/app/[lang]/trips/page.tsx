@@ -1,4 +1,4 @@
-import {useTranslations} from "@/i18n/utils";
+import {getTranslations} from "@/i18n/utils";
 import Link from "next/link";
 import {Bike, Landmark, Waves, Telescope, PawPrint, Package, ExternalLink} from "lucide-react";
 import type {Metadata} from "next";
@@ -13,7 +13,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
     const {lang} = await params;
     if (!isLang(lang)) return {};
-    const t = useTranslations(lang);
+    const t = getTranslations(lang);
 
     // Bare title only — the root layout's title.template appends the brand.
     return {
@@ -37,7 +37,7 @@ export default async function TripsPage({
     params: Promise<{ lang: string }>;
 }) {
     const {lang} = await params;
-    const t = useTranslations(lang as any);
+    const t = getTranslations(lang as any);
 
     return (
         <div className="py-24 bg-stone-50 min-h-screen">
