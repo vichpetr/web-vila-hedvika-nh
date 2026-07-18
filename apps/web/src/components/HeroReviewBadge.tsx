@@ -11,7 +11,7 @@ import { getTranslations } from '@/i18n/utils';
  */
 export default function HeroReviewBadge({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
-  const [data, setData] = useState<{ rating: number; count: number } | null>(null);
+  const [data, setData] = useState<{ rating: number; count: number; writeReviewUrl: string | null } | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -21,10 +21,10 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
       try {
         const res = await fetch('/api/reviews');
         if (!res.ok) return;
-        const d = (await res.json()) as { rating?: number; count?: number };
+        const d = (await res.json()) as { rating?: number; count?: number; writeReviewUrl?: string | null };
         if (cancelled) return;
         if (typeof d.rating === 'number' && (d.count ?? 0) > 0) {
-          setData({ rating: d.rating, count: d.count as number });
+          setData({ rating: d.rating, count: d.count as number, writeReviewUrl: d.writeReviewUrl ?? null });
         }
       } catch {
         // stay hidden
@@ -37,7 +37,7 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
 
   if (!mounted || !data) return null;
 
-  const handleClick = (e: React.MouseEvent) => {
+  const scrollToReviews = (e: React.MouseEvent) => {
     const target = document.getElementById('reviews');
     if (target) {
       e.preventDefault();
@@ -46,24 +46,37 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
   };
 
   return (
-    <a
-      href="#reviews"
-      onClick={handleClick}
-      aria-label={t('reviews.badgeAria')}
-      className="mt-10 inline-flex items-center gap-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-2.5 hover:bg-white/20 transition-colors"
-    >
-      <span className="flex items-center gap-0.5 text-amber-400">
-        {[...Array(5)].map((_, i) => (
-          <Star
-            key={i}
-            className={`w-4 h-4 ${i < Math.round(data.rating) ? 'fill-current' : 'text-white/25'}`}
-          />
-        ))}
-      </span>
-      <span className="font-bold text-white">{data.rating.toFixed(1)}</span>
-      <span className="text-sm text-stone-200">
-        {data.count} {t('reviews.ratings')}
-      </span>
-    </a>
+    <div className="mt-10 flex flex-col items-center gap-3">
+      <a
+        href="#reviews"
+        onClick={scrollToReviews}
+        aria-label={t('reviews.badgeAria')}
+        className="inline-flex items-center gap-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-2.5 hover:bg-white/20 transition-colors"
+      >
+        <span className="flex items-center gap-0.5 text-amber-400">
+          {[...Array(5)].map((_, i) => (
+            <Star
+              key={i}
+              className={`w-4 h-4 ${i < Math.round(data.rating) ? 'fill-current' : 'text-white/25'}`}
+            />
+          ))}
+        </span>
+        <span className="font-bold text-white">{data.rating.toFixed(1)}</span>
+        <span className="text-sm text-stone-200">
+          {data.count} {t('reviews.ratings')}
+        </span>
+      </a>
+
+      {data.writeReviewUrl && (
+        <a
+          href={data.writeReviewUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-300 hover:text-amber-400 transition-colors"
+        >
+          {t('reviews.rateUs')}
+        </a>
+      )}
+    </div>
   );
 }

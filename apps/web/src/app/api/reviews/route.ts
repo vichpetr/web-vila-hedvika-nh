@@ -177,10 +177,17 @@ export async function GET() {
     aggregate = weighted.reduce((a, [r, n]) => a + r * n, 0) / totalN;
   }
 
+  // Google's direct "write a review" link needs only the Place ID (no API key),
+  // so it's available even when review fetching is off.
+  const writeReviewUrl = env.GOOGLE_PLACE_ID
+    ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(env.GOOGLE_PLACE_ID)}`
+    : null;
+
   return Response.json(
     {
       rating: aggregate != null ? Math.round(aggregate * 10) / 10 : null,
       count: (google.count || 0) + (firmy.count || 0),
+      writeReviewUrl,
       reviews: allReviews,
       sources: {
         google: { rating: google.rating, count: google.count, sourceUrl: google.sourceUrl || null, error: google.error || null },
