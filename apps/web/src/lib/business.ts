@@ -23,6 +23,13 @@ export const NAP = {
   longitude: 16.1425226,
   googleMapsUrl: "https://maps.app.goo.gl/uuHsmwkLFtiqAjdA7",
 
+  /** Owner-confirmed listings of THIS property. sameAs tells Google they are the
+      same entity — verified to be the Nové Hrady villa, not a same-named one. */
+  externalProfiles: [
+    "https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html",
+    "https://www.mastale.cz/cs/vila-hedvika",
+  ],
+
   /** Whole-property rental: 2 bedrooms, sleeps 6. */
   numberOfBedrooms: 2,
   maxOccupancy: 6,
@@ -36,16 +43,27 @@ export const NAP = {
 /** The visible NAP. Must stay identical to the JSON-LD address and the Google profile. */
 export const FORMATTED_ADDRESS = `${NAP.streetAddress}, ${NAP.postalCode} ${NAP.addressLocality}`;
 
-/** Only amenities stated on the site itself. */
-const AMENITIES = [
-  "Zahrada",
-  "Terasa",
-  "Plně vybavená kuchyně",
-  "Zděný gril a udírna",
-  "Parkování u objektu",
-  "Lůžkoviny a ručníky",
-  "Závěrečný úklid v ceně",
-];
+/** Only amenities stated on the site itself, per locale (schema.org name is language-specific). */
+const AMENITIES: Record<string, string[]> = {
+  cs: [
+    "Zahrada",
+    "Terasa",
+    "Plně vybavená kuchyně",
+    "Zděný gril a udírna",
+    "Parkování u objektu",
+    "Lůžkoviny a ručníky",
+    "Závěrečný úklid v ceně",
+  ],
+  en: [
+    "Garden",
+    "Terrace",
+    "Fully equipped kitchen",
+    "Brick grill and smokehouse",
+    "Parking at the property",
+    "Bed linen and towels",
+    "Final cleaning included",
+  ],
+};
 
 /** Escapes `<` so a value can never break out of the surrounding </script> tag. */
 export function serializeJsonLd(schema: object): string {
@@ -86,7 +104,7 @@ export function buildLodgingSchema(opts: {
       longitude: NAP.longitude,
     },
     hasMap: NAP.googleMapsUrl,
-    sameAs: [NAP.googleMapsUrl],
+    sameAs: [NAP.googleMapsUrl, ...NAP.externalProfiles],
     numberOfRooms: NAP.numberOfBedrooms,
     petsAllowed: NAP.petsAllowed,
     smokingAllowed: NAP.smokingAllowed,
@@ -102,7 +120,7 @@ export function buildLodgingSchema(opts: {
         unitText: "osob",
       },
     },
-    amenityFeature: AMENITIES.map((a) => ({
+    amenityFeature: (AMENITIES[lang] ?? AMENITIES.cs).map((a) => ({
       "@type": "LocationFeatureSpecification",
       name: a,
       value: true,

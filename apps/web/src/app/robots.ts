@@ -1,10 +1,15 @@
 import type { MetadataRoute } from "next";
-import { getSiteUrl } from "@/lib/site";
+import { getSiteUrl, isProductionHost } from "@/lib/site";
 
 export const runtime = "edge";
 
 export default function robots(): MetadataRoute.Robots {
   const site = getSiteUrl();
+
+  // Preview deploys must not be crawled at all.
+  if (!isProductionHost()) {
+    return { rules: { userAgent: "*", disallow: "/" } };
+  }
 
   return {
     rules: {
