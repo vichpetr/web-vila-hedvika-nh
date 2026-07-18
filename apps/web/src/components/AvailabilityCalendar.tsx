@@ -129,7 +129,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
       <div className="calendar-month">
         <h4 className="text-center font-semibold mb-3 capitalize text-stone-700 text-sm">{monthName} {year}</h4>
         <div className="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-xs">
-          {i18nDays.map((d: string) => <div key={d} className="font-medium text-stone-400 py-1">{d}</div>)}
+          {i18nDays.map((d: string) => <div key={d} className="font-medium text-stone-600 py-1">{d}</div>)}
           {days.map((day, idx) => {
             if (day === null) return <div key={`empty-${idx}`} className="h-9"></div>;
             
@@ -147,9 +147,9 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
                 onClick={() => handleDateClick(dateStr, disabled)}
                 className={cn(
                   "h-9 flex items-center justify-center rounded border text-[11px] font-medium transition-all select-none cursor-pointer",
-                  status === 'paid' || status === 'confirmed' || status === 'reserved' ? "bg-red-50 text-red-400 border-red-100 cursor-not-allowed" :
-                  status === 'pending' ? "bg-amber-50 text-amber-500 border-amber-100 cursor-not-allowed" :
-                  isPast || outOfSeason ? "bg-stone-50 text-stone-200 border-transparent cursor-not-allowed" :
+                  status === 'paid' || status === 'confirmed' || status === 'reserved' ? "bg-red-50 text-red-600 border-red-100 cursor-not-allowed" :
+                  status === 'pending' ? "bg-amber-50 text-amber-700 border-amber-100 cursor-not-allowed" :
+                  isPast || outOfSeason ? "bg-stone-50 text-stone-500 border-transparent cursor-not-allowed" :
                   selected ? "bg-stone-800 text-white border-stone-800 scale-105 z-10 shadow-sm" :
                   inRange ? "bg-stone-200 text-stone-800 border-stone-300" :
                   "bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200"
@@ -171,11 +171,11 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
   return (
     <div className="bg-white p-3 sm:p-6 rounded-xl shadow-md border border-stone-100 w-full">
       <div className="flex justify-between items-center mb-6">
-        <button type="button" onClick={prevMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
+        <button type="button" onClick={prevMonth} aria-label={t('booking.prevMonth')} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
           <ChevronLeft className="h-6 w-6 text-stone-600" />
         </button>
         <h3 className="text-xl font-bold text-stone-800 text-center">{t('booking.checkAvailability')}</h3>
-        <button type="button" onClick={nextMonth} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
+        <button type="button" onClick={nextMonth} aria-label={t('booking.nextMonth')} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
           <ChevronRight className="h-6 w-6 text-stone-600" />
         </button>
       </div>

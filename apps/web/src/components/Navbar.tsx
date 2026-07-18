@@ -86,8 +86,8 @@ export default function Navbar({ lang, user }: Props) {
             <Link href={`/${lang}/rules`} className={navLinkClass('rules', `/${lang}/rules`)}>{t('nav.rules')}</Link>
             
             <div className="flex items-center h-8 border-l border-stone-200 ml-4 pl-4 gap-2">
-              <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-[10px] font-bold px-2 py-1 rounded transition-colors ${lang === 'cs' ? 'bg-stone-900 text-white' : 'text-stone-400 hover:text-stone-900'}`}>{t('nav.lang.cs')}</Link>
-              <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-[10px] font-bold px-2 py-1 rounded transition-colors ${lang === 'en' ? 'bg-stone-900 text-white' : 'text-stone-400 hover:text-stone-900'}`}>{t('nav.lang.en')}</Link>
+              <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-[10px] font-bold px-2 py-1 rounded transition-colors ${lang === 'cs' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'}`}>{t('nav.lang.cs')}</Link>
+              <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-[10px] font-bold px-2 py-1 rounded transition-colors ${lang === 'en' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'}`}>{t('nav.lang.en')}</Link>
             </div>
 
             <div className="flex items-center ml-4">
@@ -114,11 +114,13 @@ export default function Navbar({ lang, user }: Props) {
           {/* Mobile Menu Button */}
           <div className="lg:hidden flex items-center gap-4">
             <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-lg">
-              <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'cs' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}>CZ</Link>
-              <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'en' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-400'}`}>EN</Link>
+              <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'cs' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-600'}`}>CZ</Link>
+              <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'en' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-600'}`}>EN</Link>
             </div>
-            <button 
+            <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              aria-expanded={isMobileMenuOpen}
               className="p-2 rounded-xl bg-stone-50 border border-stone-200 text-stone-600 hover:text-stone-900 transition-colors"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}

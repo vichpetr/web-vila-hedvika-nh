@@ -34,8 +34,8 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "GOOGLE_REDIRECT_URI": "https://feature-partner-icons.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
-        "APP_URL": "https://feature-partner-icons.web-vila-hedvika-nh.pages.dev",
+        "GOOGLE_REDIRECT_URI": "https://fix-seo-p0-canonical-sitemap-404.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
+        "APP_URL": "https://fix-seo-p0-canonical-sitemap-404.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
         "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
