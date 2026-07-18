@@ -94,14 +94,9 @@ export default function Reviews({ lang }: { lang: string }) {
     setMounted(true);
     let cancelled = false;
 
-    // Only reviews with actual text make a card — a rating-only review (stars, no
-    // comment, common on Google) would render as an empty quote.
-    const withText = (r: Review) => r.text.trim().length > 0;
-
     const fallback = (staticReviews as unknown[])
       .map(normalizeReview)
-      .filter((r): r is Review => r !== null)
-      .filter(withText);
+      .filter((r): r is Review => r !== null);
 
     (async () => {
       try {
@@ -109,12 +104,12 @@ export default function Reviews({ lang }: { lang: string }) {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as ReviewsApiResponse;
         const list = Array.isArray(data.reviews) ? data.reviews : [];
-        const mapped = list.map(normalizeReview).filter((r): r is Review => r !== null).filter(withText);
+        const mapped = list.map(normalizeReview).filter((r): r is Review => r !== null);
         const nextSources = {
           google: (data.sources?.google?.count ?? 0) > 0 ? data.sources!.google! : null,
           firmy: (data.sources?.firmy?.count ?? 0) > 0 ? data.sources!.firmy! : null,
         };
-        // Nothing worth showing — no readable reviews and no rating summary either.
+        // Nothing to show — no reviews and no rating summary either.
         if (mapped.length === 0 && !nextSources.google && !nextSources.firmy) {
           throw new Error('no reviews');
         }
@@ -228,14 +223,18 @@ export default function Reviews({ lang }: { lang: string }) {
                       )}
                     </div>
                     <div className="mb-8 flex-grow">
-                      <ExpandableText
-                        text={`„${review.text}“`}
-                        clampLines={8}
-                        className="text-stone-200 italic leading-relaxed"
-                        buttonClassName="text-[11px] text-amber-400 hover:text-white"
-                        moreLabel={t('reviews.showMore')}
-                        lessLabel={t('reviews.showLess')}
-                      />
+                      {review.text.trim().length > 0 ? (
+                        <ExpandableText
+                          text={`„${review.text}“`}
+                          clampLines={8}
+                          className="text-stone-200 italic leading-relaxed"
+                          buttonClassName="text-[11px] text-amber-400 hover:text-white"
+                          moreLabel={t('reviews.showMore')}
+                          lessLabel={t('reviews.showLess')}
+                        />
+                      ) : (
+                        <p className="text-stone-500 italic">{t('reviews.ratingOnly')}</p>
+                      )}
                     </div>
                     <div className="pt-6 border-t border-white/10 mt-auto">
                       <div className="font-bold">{review.author}</div>

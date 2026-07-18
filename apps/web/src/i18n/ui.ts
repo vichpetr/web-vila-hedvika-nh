@@ -288,6 +288,7 @@ export const ui = {
     'reviews.showLess': 'Zobrazit méně',
     'reviews.showMoreReviews': 'Zobrazit další recenze',
     'reviews.showFewer': 'Zobrazit méně',
+    'reviews.ratingOnly': 'Hodnocení bez komentáře',
     'reviews.months': 'Leden,Únor,Březen,Duben,Květen,Červen,Červenec,Srpen,Září,Říjen,Listopad,Prosinec',
   },
   en: {
@@ -572,6 +573,7 @@ export const ui = {
     'reviews.showLess': 'Show less',
     'reviews.showMoreReviews': 'Show more reviews',
     'reviews.showFewer': 'Show fewer',
+    'reviews.ratingOnly': 'Rating without a comment',
     'reviews.months': 'January,February,March,April,May,June,July,August,September,October,November,December',
   },
 } as const;
