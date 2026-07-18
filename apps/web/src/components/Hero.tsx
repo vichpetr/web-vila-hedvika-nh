@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { getTranslations } from '@/i18n/utils';
 import Link from 'next/link';
 import { HERO_SRC } from '@/lib/images';
+import HeroReviewBadge from './HeroReviewBadge';
 
 export default function Hero({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
@@ -36,6 +37,8 @@ export default function Hero({ lang }: { lang: string }) {
             {t('nav.booking')}
           </Link>
         </div>
+
+        <HeroReviewBadge lang={lang} />
       </div>
 
       {/* Scroll Down Indicator */}

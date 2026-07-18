@@ -289,6 +289,8 @@ export const ui = {
     'reviews.showMoreReviews': 'Zobrazit další recenze',
     'reviews.showFewer': 'Zobrazit méně',
     'reviews.ratingOnly': 'Hodnocení bez komentáře',
+    'reviews.ratings': 'hodnocení',
+    'reviews.badgeAria': 'Zobrazit recenze hostů',
     'reviews.months': 'Leden,Únor,Březen,Duben,Květen,Červen,Červenec,Srpen,Září,Říjen,Listopad,Prosinec',
   },
   en: {
@@ -574,6 +576,8 @@ export const ui = {
     'reviews.showMoreReviews': 'Show more reviews',
     'reviews.showFewer': 'Show fewer',
     'reviews.ratingOnly': 'Rating without a comment',
+    'reviews.ratings': 'ratings',
+    'reviews.badgeAria': 'View guest reviews',
     'reviews.months': 'January,February,March,April,May,June,July,August,September,October,November,December',
   },
 } as const;

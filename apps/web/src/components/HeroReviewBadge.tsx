@@ -1,0 +1,69 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Star } from 'lucide-react';
+import { getTranslations } from '@/i18n/utils';
+
+/**
+ * Compact rating badge for the hero. Shows the aggregate score and links to the
+ * reviews section. Client-fetched and hidden until there is a rating, so it never
+ * flashes an empty badge before reviews are configured.
+ */
+export default function HeroReviewBadge({ lang }: { lang: string }) {
+  const t = getTranslations(lang as any);
+  const [data, setData] = useState<{ rating: number; count: number } | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/reviews');
+        if (!res.ok) return;
+        const d = (await res.json()) as { rating?: number; count?: number };
+        if (cancelled) return;
+        if (typeof d.rating === 'number' && (d.count ?? 0) > 0) {
+          setData({ rating: d.rating, count: d.count as number });
+        }
+      } catch {
+        // stay hidden
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!mounted || !data) return null;
+
+  const handleClick = (e: React.MouseEvent) => {
+    const target = document.getElementById('reviews');
+    if (target) {
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  return (
+    <a
+      href="#reviews"
+      onClick={handleClick}
+      aria-label={t('reviews.badgeAria')}
+      className="mt-10 inline-flex items-center gap-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-2.5 hover:bg-white/20 transition-colors"
+    >
+      <span className="flex items-center gap-0.5 text-amber-400">
+        {[...Array(5)].map((_, i) => (
+          <Star
+            key={i}
+            className={`w-4 h-4 ${i < Math.round(data.rating) ? 'fill-current' : 'text-white/25'}`}
+          />
+        ))}
+      </span>
+      <span className="font-bold text-white">{data.rating.toFixed(1)}</span>
+      <span className="text-sm text-stone-200">
+        {data.count} {t('reviews.ratings')}
+      </span>
+    </a>
+  );
+}
