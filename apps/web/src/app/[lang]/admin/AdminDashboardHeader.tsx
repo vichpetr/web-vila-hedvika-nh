@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function AdminDashboardHeader({ email, lang }: Props) {
-  const t = useTranslations(lang);
+  const t = getTranslations(lang);
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 

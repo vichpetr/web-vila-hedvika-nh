@@ -2,12 +2,12 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 
 export default function Gallery({ lang }: { lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [index, setIndex] = useState(-1);
 
   const photos = [

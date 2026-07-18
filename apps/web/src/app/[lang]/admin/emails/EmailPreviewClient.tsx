@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import { Mail, User, ShieldCheck, XCircle, CheckCircle, Smartphone, Monitor } from 'lucide-react';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 
 export default function EmailPreviewClient({ lang }: { lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [selectedType, setSelectedType] = useState('client');
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import { Loader2, CheckCircle2 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export default function ReservationForm({ lang, startDate, endDate }: Props) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const containerRef = useRef<HTMLDivElement>(null);
   
   const [formData, setFormData] = useState({

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useTranslations } from '../i18n/utils';
+import { getTranslations } from '../i18n/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, LogOut } from 'lucide-react';
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export default function Navbar({ lang, user }: Props) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const pathname = usePathname();
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

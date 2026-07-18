@@ -2,12 +2,12 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import Link from 'next/link';
 import { HERO_SRC } from '@/lib/images';
 
 export default function Hero({ lang }: { lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
 
   return (
     <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">

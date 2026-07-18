@@ -3,10 +3,10 @@
 import React, { useState, useCallback } from 'react';
 import AvailabilityCalendar from './AvailabilityCalendar';
 import ReservationForm from './ReservationForm';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 
 export default function BookingSection({ lang }: { lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
 
   const handleRangeSelect = useCallback((start: string | null, end: string | null) => {
