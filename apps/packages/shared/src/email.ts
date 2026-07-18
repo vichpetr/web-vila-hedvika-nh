@@ -306,17 +306,23 @@ export async function getPaidEmailHtml(data: EmailData): Promise<EmailResponse> 
 
 export async function getThankYouEmailHtml(data: EmailData): Promise<EmailResponse> {
   const { firstName } = data;
-  const reviewLink = 'https://share.google/bjR0jPC7AdqFIlqdO';
+  // Direct "write a review" links (open the review form straight away), not a search
+  // panel. Google uses the Place ID; Mapy.cz/Firmy.cz uses the owner's profile.
+  const googleReviewLink = 'https://search.google.com/local/writereview?placeid=ChIJU7TWIxOVDUcRxoClJg7byT0';
+  const mapyReviewLink = 'https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html';
+
+  const buttonStyle = `display: inline-block; background-color: ${colors.primary}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;`;
 
   const contentCs = `
     <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 20px; text-align: center;">Děkujeme za návštěvu</h2>
     <p style="font-size: 15px; line-height: 1.6; color: ${colors.stone900};">
       Dobrý den, ${firstName},<br><br>
       děkujeme, že jste si pro svůj pobyt vybrali Vilu Hedvika. Doufáme, že jste si čas u nás užili a odvezli si krásné vzpomínky.<br><br>
-      Budeme velmi rádi, pokud nám napíšete krátkou recenzi na Google. Pomůže nám to neustále se zlepšovat.
+      Budeme velmi rádi, pokud nám napíšete krátkou recenzi na Google nebo Mapy.cz. Pomůže nám to neustále se zlepšovat a ostatním s výběrem.
     </p>
     <div style="margin-top: 32px; text-align: center;">
-      <a href="${reviewLink}" style="display: inline-block; background-color: ${colors.primary}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;">Napsat recenzi na Google</a>
+      <a href="${googleReviewLink}" style="${buttonStyle} margin: 0 6px 12px;">Recenze na Google</a>
+      <a href="${mapyReviewLink}" style="${buttonStyle} margin: 0 6px 12px;">Recenze na Mapy.cz</a>
     </div>
   `;
 
@@ -325,10 +331,11 @@ export async function getThankYouEmailHtml(data: EmailData): Promise<EmailRespon
     <p style="font-size: 15px; line-height: 1.6; color: ${colors.stone900};">
       Hello ${firstName},<br><br>
       thank you for choosing Vila Hedvika for your stay. We hope you enjoyed your time with us and made some wonderful memories.<br><br>
-      We would be very grateful if you could write a short review on Google. It helps us to keep improving.
+      We would be very grateful if you could write a short review on Google or Mapy.cz. It helps us keep improving and helps others choose.
     </p>
     <div style="margin-top: 32px; text-align: center;">
-      <a href="${reviewLink}" style="display: inline-block; background-color: ${colors.primary}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;">Write a review on Google</a>
+      <a href="${googleReviewLink}" style="${buttonStyle} margin: 0 6px 12px;">Review on Google</a>
+      <a href="${mapyReviewLink}" style="${buttonStyle} margin: 0 6px 12px;">Review on Mapy.cz</a>
     </div>
   `;
 
