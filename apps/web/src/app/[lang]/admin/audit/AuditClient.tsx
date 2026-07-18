@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import { Mail, Landmark, Settings, Search, Clock, Calendar as CalendarIcon, Info } from 'lucide-react';
 
 export default function AuditClient({ initialLogs, lang }: { initialPayments?: any, initialLogs: any[], lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
   const [logs, setLogs] = useState(initialLogs);
   const [filterType, setFilterType] = useState('all');
   const [filterDate, setFilterDate] = useState('');

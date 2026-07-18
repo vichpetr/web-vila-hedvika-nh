@@ -3,8 +3,8 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { useTranslations } from "@/i18n/utils";
-import { buildAlternates, buildOpenGraph, getSiteUrl, isLang } from "@/lib/site";
+import { getTranslations } from "@/i18n/utils";
+import { buildAlternates, buildOpenGraph, getSiteUrl, isLang, isProductionHost } from "@/lib/site";
 import { buildLodgingSchema, serializeJsonLd } from "@/lib/business";
 import { OG_IMAGE } from "@/lib/images";
 
@@ -15,7 +15,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
-  const t = useTranslations(lang);
+  const t = getTranslations(lang);
 
   return {
     metadataBase: new URL(getSiteUrl()),
@@ -35,6 +35,9 @@ export async function generateMetadata({
     twitter: {
       card: 'summary_large_image',
     },
+    // Preview deploys (*.pages.dev) share this code and now carry their own canonicals;
+    // keep them out of the index so they never compete with production.
+    ...(isProductionHost() ? {} : { robots: { index: false, follow: false } }),
   };
 }
 
@@ -46,11 +49,11 @@ export default async function LocaleLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  // Without this an unknown first segment (/sitemap.xml, /typo) reaches useTranslations,
+  // Without this an unknown first segment (/sitemap.xml, /typo) reaches getTranslations,
   // which throws on an unknown locale and turns every 404 into a 500.
   if (!isLang(lang)) notFound();
   const { user } = await validateRequest();
-  const t = useTranslations(lang);
+  const t = getTranslations(lang);
 
   const lodgingSchema = buildLodgingSchema({
     siteUrl: getSiteUrl(),

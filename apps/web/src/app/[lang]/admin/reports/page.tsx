@@ -2,7 +2,7 @@ import { validateRequest } from "@/lib/auth-next";
 import { redirect } from "next/navigation";
 import { getDB } from "@/lib/cloudflare";
 import AdminDashboardHeader from "../AdminDashboardHeader";
-import { useTranslations } from "@/i18n/utils";
+import { getTranslations } from "@/i18n/utils";
 
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default async function ReportsPage({
 }) {
   const { lang } = await params;
   const { year } = await searchParams;
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
 	const { user } = await validateRequest();
 
 	if (!user || user.role !== "admin") {

@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import { useTranslations } from '@/i18n/utils';
+import { getTranslations } from '@/i18n/utils';
 import { FORMATTED_ADDRESS, NAP } from '@/lib/business';
 
 export default function Footer({ lang }: { lang: string }) {
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
 
   return (
     <footer className="bg-stone-900 text-stone-400 py-12">

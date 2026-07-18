@@ -1,7 +1,7 @@
 import Hero from "@/components/Hero";
 import Gallery from "@/components/Gallery";
 import BookingSection from "@/components/BookingSection";
-import { useTranslations } from "@/i18n/utils";
+import { getTranslations } from "@/i18n/utils";
 import Link from "next/link";
 import { HERO_SRC } from "@/lib/images";
 
@@ -13,7 +13,7 @@ export default async function HomePage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  const t = useTranslations(lang as any);
+  const t = getTranslations(lang as any);
 
   return (
     <>
