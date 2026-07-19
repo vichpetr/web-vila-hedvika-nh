@@ -34,7 +34,7 @@ interface ReviewsApiResponse {
 
 const SOURCE_LABEL: Record<ReviewSource, string> = {
   google: 'Google',
-  firmy: 'Firmy.cz',
+  firmy: 'Mapy.cz',
 };
 
 function normalizeReview(r: unknown): Review | null {

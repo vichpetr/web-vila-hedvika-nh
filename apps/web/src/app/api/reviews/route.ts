@@ -51,47 +51,64 @@ const normalizeFirmyDate = (dateStr: string) => {
   return dateStr;
 };
 
+async function fetchFirmyHtml(profileUrl: string): Promise<string> {
+  // Firmy.cz intermittently drops connections; one retry makes the hourly fetch reliable.
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(profileUrl, {
+        headers: {
+          "User-Agent":
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+          "Accept-Language": "cs-CZ,cs;q=0.9",
+        },
+      });
+      return await res.text();
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
 async function fetchFirmy(profileUrl?: string): Promise<SourceResult> {
   if (!profileUrl) return { reviews: [], rating: null, count: 0, error: "FIRMY_PROFILE_URL not set" };
   try {
-    const res = await fetch(profileUrl, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Accept-Language": "cs-CZ,cs;q=0.9",
-      },
-    });
-    const html = await res.text();
+    const html = await fetchFirmyHtml(profileUrl);
+    const cleanUrl = profileUrl.replace(/\?.*$/, "");
     const blocks = html.split('<div class="item">').slice(1);
     const reviews: Review[] = [];
     for (const block of blocks) {
       const authorMatch = block.match(/<div class="authorName">\s*<span>([^<]+)<\/span>/);
+      if (!authorMatch) continue; // an item without an author isn't a review
+      const author = authorMatch[1].trim();
       const dateMatch = block.match(/<span class="date">([^<]+)<\/span>/);
+      const date = dateMatch ? normalizeFirmyDate(dateMatch[1].trim()) : "2024-01-01";
+      // Rating lives on the reviewRating span as title="NN %" (100 % = 5 stars).
+      const ratingMatch = block.match(/class="reviewRating[^"]*"[^>]*title="(\d+)\s*%"/);
+      const stars = ratingMatch ? parseInt(ratingMatch[1], 10) / 20 : 5;
+      // Free-text reviews have a .text block; structured-only ratings (categories,
+      // no comment) don't — keep them anyway, they render as a rating-only card.
       const textMatch = block.match(/<div class="text">([\s\S]*?)<\/div>/);
-      const ratingMatch = block.match(/title="(\d+) %"/);
-      if (authorMatch && textMatch) {
-        const author = authorMatch[1].trim();
-        const date = dateMatch ? normalizeFirmyDate(dateMatch[1].trim()) : "2024-01-01";
-        const stars = ratingMatch ? parseInt(ratingMatch[1], 10) / 20 : 5;
-        reviews.push({
-          id: `firmy-${date}-${slug(author)}`,
-          source: "firmy",
-          author,
-          text: textMatch[1].trim().replace(/<[^>]*>?/gm, ""),
-          date,
-          rating: stars,
-          sourceUrl: profileUrl.replace(/\?.*$/, ""),
-        });
-      }
+      const text = textMatch ? textMatch[1].trim().replace(/<[^>]*>?/gm, "") : "";
+      reviews.push({
+        id: `firmy-${date}-${slug(author)}`,
+        source: "firmy",
+        author,
+        text,
+        date,
+        rating: stars,
+        sourceUrl: cleanUrl,
+      });
     }
-    const statsMatch = html.match(/<div class="badge green">\s*([\d,]+)\s*<\/div>/);
-    const countMatch = html.match(/<span class="ratingCount">(\d+)\s*hodnocení<\/span>/);
-    return {
-      reviews,
-      rating: statsMatch ? parseFloat(statsMatch[1].replace(",", ".")) : null,
-      count: countMatch ? parseInt(countMatch[1], 10) : reviews.length,
-      sourceUrl: profileUrl.replace(/\?.*$/, ""),
-    };
+    // Total rating count comes from the widget's analytics payload (reviewsTotal).
+    const totalMatch = html.match(/reviewsTotal:\s*(\d+)/);
+    const count = totalMatch ? parseInt(totalMatch[1], 10) : reviews.length;
+    // No overall score in the widget — average the per-review ratings.
+    const rating = reviews.length
+      ? Math.round((reviews.reduce((a, r) => a + r.rating, 0) / reviews.length) * 10) / 10
+      : null;
+    return { reviews, rating, count, sourceUrl: cleanUrl };
   } catch (e) {
     return { reviews: [], rating: null, count: 0, error: `firmy: ${(e as Error).message}` };
   }
