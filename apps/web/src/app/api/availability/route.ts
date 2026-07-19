@@ -26,7 +26,12 @@ export async function GET() {
       end: settings['season_end'] || '09-30'
     };
     
-    const pricePerNight = parseInt(settings['price_per_night'] || '3500');
+    // price_per_night is admin-managed and not seeded, so it can genuinely be missing.
+    // Report null rather than inventing a number — a stale default here reached the
+    // calendar, the booking form and (via MCP) AI agents.
+    const rawPrice = settings['price_per_night'];
+    const parsedPrice = rawPrice ? parseInt(rawPrice) : NaN;
+    const pricePerNight = Number.isFinite(parsedPrice) ? parsedPrice : null;
 
     // 3. Get Google Calendar dates
     let googleOccupied: any[] = [];
@@ -60,7 +65,7 @@ export async function GET() {
     return Response.json({
       occupied: [],
       season: { start: '04-01', end: '09-30' },
-      pricePerNight: 3500,
+      pricePerNight: null,
       error: 'Failed to fetch availability'
     });
   }

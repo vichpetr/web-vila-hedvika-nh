@@ -16,7 +16,9 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const emailTemplateEn = settingsMap['email_template_en'] || "";
   const seasonStart = settingsMap['season_start'] || "04-01";
   const seasonEnd = settingsMap['season_end'] || "09-30";
-  const pricePerNight = settingsMap['price_per_night'] || "3500";
+  // Empty when unset, so it's visibly missing rather than pre-filled with a stale number
+  // an admin might save by accident.
+  const pricePerNight = settingsMap['price_per_night'] || "";
   const houseRulesCs = settingsMap['house_rules_cs'] || "";
   const houseRulesEn = settingsMap['house_rules_en'] || "";
   const equipmentIncludedCs = settingsMap['equipment_included_cs'] || "";
