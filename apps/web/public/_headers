@@ -1,17 +1,18 @@
-# Cloudflare Pages headers. Agent-discovery Link relations (RFC 8288) — truthful only:
-# service-doc (llms.txt), api-catalog, agent-card. No OAuth/OIDC/MCP-server rels,
-# because vila is not an authorization server and runs no MCP server.
+# Cloudflare Pages headers. Agent-discovery Link relations (RFC 8288), truthful only:
+# service-doc (llms.txt), api-catalog, agent-card and mcp-server — the MCP endpoint is
+# real and public. No OAuth/OIDC rels: vila is not an authorization server, and the MCP
+# server exposes only public data, so it needs no auth.
 
 /
-  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card"
+  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"
   Vary: Accept
 
 /cs
-  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card"
+  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"
   Vary: Accept
 
 /en
-  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card"
+  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"
   Vary: Accept
 
 /.well-known/api-catalog
@@ -21,4 +22,7 @@
   Content-Type: application/json
 
 /.well-known/agent-skills/index.json
+  Content-Type: application/json
+
+/.well-known/mcp/server-card.json
   Content-Type: application/json

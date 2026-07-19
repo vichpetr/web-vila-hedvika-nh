@@ -3,10 +3,10 @@ import type { NextRequest } from "next/server";
 
 import { LLMS_MD } from "@/lib/llms";
 
-// Truthful discovery relations only — vila is not an OAuth authorization server and
-// runs no MCP server, so those rels are intentionally absent (see feat/agent-discovery).
+// Truthful discovery relations only. OAuth/OIDC rels are intentionally absent — vila is
+// not an authorization server; the MCP server it does run is public and unauthenticated.
 const LINK_HEADER =
-  '</llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card"';
+  '</llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

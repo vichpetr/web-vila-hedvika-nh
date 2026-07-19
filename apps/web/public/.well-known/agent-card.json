@@ -4,7 +4,8 @@
   "description": "Agent for Vila Hedvika — a whole-house holiday rental in Nové Hrady near Litomyšl, Czech Republic (sleeps 6).",
   "url": "https://www.vila-hedvika.net",
   "supportedInterfaces": [
-    { "url": "https://www.vila-hedvika.net", "protocol": "https" }
+    { "url": "https://www.vila-hedvika.net", "protocol": "https" },
+    { "url": "https://web-vila-hedvika-nh-cron.petr-c3c.workers.dev/mcp", "protocol": "mcp" }
   ],
   "capabilities": [
     "information-retrieval",
@@ -20,6 +21,11 @@
       "id": "get-reviews",
       "name": "Get reviews",
       "description": "Get aggregated guest reviews (Google + Mapy.cz) as JSON."
+    },
+    {
+      "id": "get-property-info",
+      "name": "Get property info",
+      "description": "Get address, capacity, price, check-in/out, amenities and links as markdown."
     }
   ]
 }

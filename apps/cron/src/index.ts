@@ -5,7 +5,8 @@ import {
   decrypt,
   fetchFioTransactionsByPeriod,
   logAudit,
-  buildReviewsData
+  buildReviewsData,
+  handleMcpMessage
 } from '@vila-hedvika/shared';
 
 export interface Env {
@@ -70,6 +71,47 @@ export default {
           'Cache-Control': 'public, max-age=3600, s-maxage=3600',
           ...REVIEWS_CORS,
         },
+      });
+    }
+
+    // Public MCP endpoint (JSON-RPC 2.0, Streamable HTTP). Read-only public data,
+    // so no auth — same reasoning as /reviews. Advertised via
+    // /.well-known/mcp/server-card.json on the website.
+    if (url.pathname === '/mcp') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          headers: { ...REVIEWS_CORS, 'Access-Control-Allow-Headers': 'Content-Type' },
+        });
+      }
+      if (request.method !== 'POST') {
+        return new Response('Method Not Allowed', { status: 405, headers: REVIEWS_CORS });
+      }
+      const mcpConfig = {
+        siteUrl: (env.APP_URL || 'https://www.vila-hedvika.net').replace(/\/+$/, ''),
+        googlePlaceId: env.GOOGLE_PLACE_ID,
+        googleApiKey: env.GOOGLE_API_KEY,
+        firmyProfileUrl: env.FIRMY_PROFILE_URL,
+      };
+      let payload: unknown;
+      try {
+        payload = await request.json();
+      } catch {
+        return new Response(
+          JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }),
+          { status: 400, headers: { 'Content-Type': 'application/json', ...REVIEWS_CORS } },
+        );
+      }
+      // A client may batch messages in an array.
+      const messages = Array.isArray(payload) ? payload : [payload];
+      const responses = (
+        await Promise.all(messages.map((m) => handleMcpMessage(m as never, mcpConfig)))
+      ).filter((r): r is object => r !== null);
+
+      if (responses.length === 0) {
+        return new Response(null, { status: 202, headers: REVIEWS_CORS });
+      }
+      return new Response(JSON.stringify(Array.isArray(payload) ? responses : responses[0]), {
+        headers: { 'Content-Type': 'application/json', ...REVIEWS_CORS },
       });
     }
 
