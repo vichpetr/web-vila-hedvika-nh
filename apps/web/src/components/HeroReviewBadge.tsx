@@ -12,7 +12,12 @@ import { REVIEWS_API_URL } from '@/lib/images';
  */
 export default function HeroReviewBadge({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
-  const [data, setData] = useState<{ rating: number; count: number; writeReviewUrl: string | null } | null>(null);
+  const [data, setData] = useState<{
+    rating: number;
+    count: number;
+    writeReviewUrl: string | null;
+    mapyReviewUrl: string | null;
+  } | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -23,10 +28,20 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
         if (!REVIEWS_API_URL) return;
         const res = await fetch(REVIEWS_API_URL);
         if (!res.ok) return;
-        const d = (await res.json()) as { rating?: number; count?: number; writeReviewUrl?: string | null };
+        const d = (await res.json()) as {
+          rating?: number;
+          count?: number;
+          writeReviewUrl?: string | null;
+          mapyReviewUrl?: string | null;
+        };
         if (cancelled) return;
         if (typeof d.rating === 'number' && (d.count ?? 0) > 0) {
-          setData({ rating: d.rating, count: d.count as number, writeReviewUrl: d.writeReviewUrl ?? null });
+          setData({
+            rating: d.rating,
+            count: d.count as number,
+            writeReviewUrl: d.writeReviewUrl ?? null,
+            mapyReviewUrl: d.mapyReviewUrl ?? null,
+          });
         }
       } catch {
         // stay hidden
@@ -69,15 +84,30 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
         </span>
       </a>
 
-      {data.writeReviewUrl && (
-        <a
-          href={data.writeReviewUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[11px] font-semibold uppercase tracking-[0.2em] text-stone-300 hover:text-amber-400 transition-colors"
-        >
-          {t('reviews.rateUs')}
-        </a>
+      {(data.writeReviewUrl || data.mapyReviewUrl) && (
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.2em]">
+          <span className="text-stone-400">{t('reviews.rateUs')}</span>
+          {data.writeReviewUrl && (
+            <a
+              href={data.writeReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-stone-300 hover:text-amber-400 transition-colors"
+            >
+              Google
+            </a>
+          )}
+          {data.mapyReviewUrl && (
+            <a
+              href={data.mapyReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-stone-300 hover:text-amber-400 transition-colors"
+            >
+              Mapy.cz
+            </a>
+          )}
+        </div>
       )}
     </div>
   );

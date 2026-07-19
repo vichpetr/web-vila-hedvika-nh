@@ -26,6 +26,7 @@ export interface ReviewsData {
   rating: number | null;
   count: number;
   writeReviewUrl: string | null;
+  mapyReviewUrl: string | null;
   reviews: Review[];
   sources: { google: SourceSummary; firmy: SourceSummary };
   lastUpdate: string;
@@ -205,11 +206,14 @@ export async function buildReviewsData(config: ReviewsConfig): Promise<ReviewsDa
   const writeReviewUrl = config.googlePlaceId
     ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(config.googlePlaceId)}`
     : null;
+  // Mapy.cz rating goes through the Firmy.cz profile — link to it without the widget query.
+  const mapyReviewUrl = config.firmyProfileUrl ? config.firmyProfileUrl.replace(/\?.*$/, "") : null;
 
   return {
     rating: aggregate != null ? Math.round(aggregate * 10) / 10 : null,
     count: (google.count || 0) + (firmy.count || 0),
     writeReviewUrl,
+    mapyReviewUrl,
     reviews: allReviews,
     sources: {
       google: { rating: google.rating, count: google.count, sourceUrl: google.sourceUrl || null, error: google.error || null },
