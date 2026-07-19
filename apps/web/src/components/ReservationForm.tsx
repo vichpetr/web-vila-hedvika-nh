@@ -29,14 +29,21 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  const [pricePerNight, setPricePerNight] = useState(3500);
+  // Null until the API answers — showing a hardcoded default would quote the guest a
+  // price that may not be the real one.
+  const [pricePerNight, setPricePerNight] = useState<number | null>(null);
 
   useEffect(() => {
     fetch('/api/availability')
       .then(res => res.json())
       .then(json => {
-        const data = json as { pricePerNight?: number };
-        if (data.pricePerNight) setPricePerNight(data.pricePerNight);
+        const data = json as { pricePerNight?: number | null };
+        if (typeof data.pricePerNight === 'number' && data.pricePerNight > 0) {
+          setPricePerNight(data.pricePerNight);
+        }
+      })
+      .catch(() => {
+        // leave null — the form shows "price on request"
       });
   }, []);
 
@@ -44,7 +51,7 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
     ? Math.ceil(Math.abs(new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24))
     : 0;
 
-  const totalPrice = diffNights * pricePerNight;
+  const totalPrice = pricePerNight != null ? diffNights * pricePerNight : null;
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -121,11 +128,17 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
               <div className="flex justify-between items-center">
                 <span className="text-stone-600">{t('booking.totalPrice')}</span>
                 <div className="text-right">
-                  <span className="text-2xl font-bold text-stone-900">{totalPrice.toLocaleString(t('common.locale'))}</span>
-                  <span className="text-stone-900 font-bold ml-1">{t('common.currency')}</span>
-                  <div className="text-[10px] text-stone-500">
-                    {diffNights} {t(`common.night.${diffNights === 1 ? '1' : (diffNights > 1 && diffNights < 5 ? '2_4' : '5_plus')}` as any)} × {pricePerNight} {t('common.currency')}
-                  </div>
+                  {totalPrice != null && pricePerNight != null ? (
+                    <>
+                      <span className="text-2xl font-bold text-stone-900">{totalPrice.toLocaleString(t('common.locale'))}</span>
+                      <span className="text-stone-900 font-bold ml-1">{t('common.currency')}</span>
+                      <div className="text-[10px] text-stone-500">
+                        {diffNights} {t(`common.night.${diffNights === 1 ? '1' : (diffNights > 1 && diffNights < 5 ? '2_4' : '5_plus')}` as any)} × {pricePerNight} {t('common.currency')}
+                      </div>
+                    </>
+                  ) : (
+                    <span className="text-base font-semibold text-stone-700">{t('rules.priceOnRequest')}</span>
+                  )}
                 </div>
               </div>
             </div>

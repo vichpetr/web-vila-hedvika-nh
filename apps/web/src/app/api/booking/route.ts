@@ -44,7 +44,19 @@ export async function POST(request: Request) {
       }
 
       const { results: priceSettings } = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").all();
-      const pricePerNight = parseInt((priceSettings?.[0]?.value as string) || '3500');
+      const rawPrice = priceSettings?.[0]?.value as string | undefined;
+      const pricePerNight = rawPrice ? parseInt(rawPrice) : NaN;
+
+      // Never invent a price: this figure is written to the reservation and goes out in
+      // the confirmation e-mail and the payment QR code. If the setting is missing,
+      // refuse the booking instead of charging a made-up amount.
+      if (!Number.isFinite(pricePerNight) || pricePerNight <= 0) {
+        console.error('Booking refused: price_per_night is not configured');
+        return Response.json(
+          { error: 'price_unavailable', message: 'Cenu se nepodařilo načíst. Zkuste to prosím znovu nebo nás kontaktujte.' },
+          { status: 503 },
+        );
+      }
 
       totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight);
       variableSymbol = generateVariableSymbol();
