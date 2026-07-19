@@ -1,6 +1,7 @@
 import { validateRequest } from "@/lib/auth-next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import WebMCP from "@/components/WebMCP";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/utils";
@@ -72,11 +73,20 @@ export default async function LocaleLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(lodgingSchema) }}
         />
+        {/* Agent discovery mirrored as HTML links. Cloudflare Pages drops response
+            headers on SSR pages (middleware and next.config headers() are both
+            ignored there), so the Link header itself needs a Transform Rule — see
+            AGENTS.md. These tags at least reach agents that parse the document. */}
+        <link rel="service-doc" href="/llms.txt" type="text/markdown" />
+        <link rel="api-catalog" href="/.well-known/api-catalog" />
+        <link rel="agent-card" href="/.well-known/agent-card.json" />
+        <link rel="mcp-server" href="/.well-known/mcp/server-card.json" />
         <Navbar lang={lang} user={user} />
         <main className="flex-1">
           {children}
         </main>
         <Footer lang={lang} />
+        <WebMCP />
       </body>
     </html>
   );

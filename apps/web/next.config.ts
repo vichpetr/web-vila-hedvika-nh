@@ -25,7 +25,28 @@ if (!reviewsApiUrl) {
   // No branch (e.g. plain local build) → leave empty; reviews UI stays hidden.
 }
 
+// Agent-discovery Link relations (RFC 8288). Set here rather than in middleware or
+// public/_headers: middleware headers get overwritten by the page response on
+// Cloudflare Pages, and _headers only applies to static assets, not SSR functions.
+const DISCOVERY_LINK = [
+  '</llms.txt>; rel="service-doc"',
+  '</.well-known/api-catalog>; rel="api-catalog"',
+  '</.well-known/agent-card.json>; rel="agent-card"',
+  '</.well-known/mcp/server-card.json>; rel="mcp-server"',
+].join(", ");
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/:path((?:cs|en)?)",
+        headers: [
+          { key: "Link", value: DISCOVERY_LINK },
+          { key: "Vary", value: "Accept" },
+        ],
+      },
+    ];
+  },
   env: {
     NEXT_PUBLIC_REVIEWS_API_URL: reviewsApiUrl,
   },
