@@ -1,6 +1,12 @@
 // Client-safe constants: no server-only imports, so client components may import this.
 // (lib/site.ts pulls in @cloudflare/next-on-pages and must stay server-side.)
 
+/**
+ * Reviews API — the cron worker's public /reviews endpoint. Set at build time via
+ * NEXT_PUBLIC_REVIEWS_API_URL (see REVIEWS.md). Empty = reviews UI stays hidden.
+ */
+export const REVIEWS_API_URL = process.env.NEXT_PUBLIC_REVIEWS_API_URL || '';
+
 /** Homepage LCP image, preloaded from [lang]/page.tsx. */
 export const HERO_SRC = "/images/home-page-foto.jpg";
 

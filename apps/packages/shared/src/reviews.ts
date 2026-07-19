@@ -1,18 +1,9 @@
-import { getRuntime } from "@/lib/cloudflare";
+// Live reviews from Google Places and Seznam Firmy.cz/Mapy.cz, merged into one shape
+// with a `source` field ("google" | "firmy"). Same contract as the izodiamant reviews
+// worker. Pure/env-agnostic: pass config in, get data out — the cron worker wraps this
+// in an HTTP handler (see apps/cron/src/index.ts).
 
-export const runtime = "edge";
-
-// Live reviews from Google Places and Seznam Firmy.cz, merged into one shape with a
-// `source` field ("google" | "firmy"). Same contract as the izodiamant reviews worker,
-// but served from an edge API route because this app already runs on the edge — no
-// separate worker to deploy, no CORS.
-//
-// Config (Cloudflare vars/secret, see apps/web/wrangler.jsonc and REVIEWS.md):
-//   GOOGLE_PLACE_ID    – vars   – Place ID (ChIJ...); empty = Google skipped
-//   GOOGLE_API_KEY     – secret – key with Places API enabled
-//   FIRMY_PROFILE_URL  – vars   – Firmy.cz profile URL (?widget&limit=...); empty = skipped
-
-interface Review {
+export interface Review {
   id: string;
   source: "google" | "firmy";
   author: string;
@@ -24,12 +15,31 @@ interface Review {
   profilePhoto?: string;
 }
 
-interface SourceResult {
-  reviews: Review[];
+export interface SourceSummary {
   rating: number | null;
   count: number;
-  sourceUrl?: string;
+  sourceUrl?: string | null;
   error?: string | null;
+}
+
+export interface ReviewsData {
+  rating: number | null;
+  count: number;
+  writeReviewUrl: string | null;
+  mapyReviewUrl: string | null;
+  reviews: Review[];
+  sources: { google: SourceSummary; firmy: SourceSummary };
+  lastUpdate: string;
+}
+
+export interface ReviewsConfig {
+  googlePlaceId?: string;
+  googleApiKey?: string;
+  firmyProfileUrl?: string;
+}
+
+interface SourceResult extends SourceSummary {
+  reviews: Review[];
 }
 
 const slug = (t: string) =>
@@ -42,7 +52,7 @@ const slug = (t: string) =>
     .replace(/--+/g, "-")
     .trim();
 
-// Firmy.cz uses "D.M.YYYY"
+// Firmy.cz uses "D. M. YYYY"
 const normalizeFirmyDate = (dateStr: string) => {
   const parts = String(dateStr || "").split(".").map((p) => p.trim());
   if (parts.length === 3) {
@@ -172,12 +182,10 @@ async function fetchGoogle(placeId?: string, apiKey?: string): Promise<SourceRes
   }
 }
 
-export async function GET() {
-  const env = getRuntime().env;
-
+export async function buildReviewsData(config: ReviewsConfig): Promise<ReviewsData> {
   const [google, firmy] = await Promise.all([
-    fetchGoogle(env.GOOGLE_PLACE_ID, env.GOOGLE_API_KEY),
-    fetchFirmy(env.FIRMY_PROFILE_URL),
+    fetchGoogle(config.googlePlaceId, config.googleApiKey),
+    fetchFirmy(config.firmyProfileUrl),
   ]);
 
   const allReviews = [...google.reviews, ...firmy.reviews].sort((a, b) =>
@@ -194,27 +202,23 @@ export async function GET() {
     aggregate = weighted.reduce((a, [r, n]) => a + r * n, 0) / totalN;
   }
 
-  // Google's direct "write a review" link needs only the Place ID (no API key),
-  // so it's available even when review fetching is off.
-  const writeReviewUrl = env.GOOGLE_PLACE_ID
-    ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(env.GOOGLE_PLACE_ID)}`
+  // Google's direct "write a review" link needs only the Place ID (no API key).
+  const writeReviewUrl = config.googlePlaceId
+    ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(config.googlePlaceId)}`
     : null;
+  // Mapy.cz rating goes through the Firmy.cz profile — link to it without the widget query.
+  const mapyReviewUrl = config.firmyProfileUrl ? config.firmyProfileUrl.replace(/\?.*$/, "") : null;
 
-  return Response.json(
-    {
-      rating: aggregate != null ? Math.round(aggregate * 10) / 10 : null,
-      count: (google.count || 0) + (firmy.count || 0),
-      writeReviewUrl,
-      reviews: allReviews,
-      sources: {
-        google: { rating: google.rating, count: google.count, sourceUrl: google.sourceUrl || null, error: google.error || null },
-        firmy: { rating: firmy.rating, count: firmy.count, sourceUrl: firmy.sourceUrl || null, error: firmy.error || null },
-      },
-      lastUpdate: new Date().toISOString(),
+  return {
+    rating: aggregate != null ? Math.round(aggregate * 10) / 10 : null,
+    count: (google.count || 0) + (firmy.count || 0),
+    writeReviewUrl,
+    mapyReviewUrl,
+    reviews: allReviews,
+    sources: {
+      google: { rating: google.rating, count: google.count, sourceUrl: google.sourceUrl || null, error: google.error || null },
+      firmy: { rating: firmy.rating, count: firmy.count, sourceUrl: firmy.sourceUrl || null, error: firmy.error || null },
     },
-    {
-      // Cache at the edge for an hour; reviews change slowly and Places API is rate-limited/billed.
-      headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600" },
-    },
-  );
+    lastUpdate: new Date().toISOString(),
+  };
 }

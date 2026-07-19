@@ -1,10 +1,11 @@
 import { Resend } from 'resend';
-import { 
-  getThankYouEmailHtml, 
-  getPaidEmailHtml, 
-  decrypt, 
+import {
+  getThankYouEmailHtml,
+  getPaidEmailHtml,
+  decrypt,
   fetchFioTransactionsByPeriod,
-  logAudit
+  logAudit,
+  buildReviewsData
 } from '@vila-hedvika/shared';
 
 export interface Env {
@@ -15,7 +16,15 @@ export interface Env {
   CRON_SECRET: string;
   FIO_ENCRYPTION_KEY: string;
   FIO_BASE_URL: string;
+  GOOGLE_PLACE_ID?: string;
+  GOOGLE_API_KEY?: string;
+  FIRMY_PROFILE_URL?: string;
 }
+
+const REVIEWS_CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, OPTIONS',
+};
 
 export default {
   /**
@@ -43,8 +52,29 @@ export default {
    */
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    // Public reviews endpoint (Google + Mapy.cz), served from this worker so the
+    // frontend has a single reviews API. No secret — reviews are public. CORS + 1h cache.
+    if (url.pathname === '/reviews') {
+      if (request.method === 'OPTIONS') {
+        return new Response(null, { headers: REVIEWS_CORS });
+      }
+      const data = await buildReviewsData({
+        googlePlaceId: env.GOOGLE_PLACE_ID,
+        googleApiKey: env.GOOGLE_API_KEY,
+        firmyProfileUrl: env.FIRMY_PROFILE_URL,
+      });
+      return new Response(JSON.stringify(data), {
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+          ...REVIEWS_CORS,
+        },
+      });
+    }
+
     const authHeader = request.headers.get('Authorization');
-    
+
     const secret = env.CRON_SECRET;
     if (secret && authHeader !== `Bearer ${secret}` && url.searchParams.get('secret') !== secret) {
       return new Response('Unauthorized', { status: 401 });

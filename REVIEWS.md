@@ -6,28 +6,41 @@ recenze** — dokud nic nenastavíš, zůstane skrytá a nikde nic nebliká.
 
 ## Jak to funguje
 
-- Data servíruje edge API route **`/api/reviews`** (soubor
-  `apps/web/src/app/api/reviews/route.ts`). Volá Google Places API a stahuje HTML
-  widget z Firmy.cz, sjednotí je do jednoho tvaru s polem `source` (`google` / `firmy`)
-  a výsledek cachuje na 1 hodinu.
-- Komponenta `Reviews.tsx` si data načte z `/api/reviews` a vykreslí je. Je to
-  **stejný princip jako na izodiamant.cz**, jen bez samostatného workeru — tenhle web
-  běží na edge, takže recenze obslouží přímo API route (žádný druhý worker k nasazení,
-  žádné CORS, žádná veřejná `NEXT_PUBLIC_` proměnná).
-- Když některý zdroj není nastavený nebo selže, prostě se přeskočí. Když selžou oba,
-  sekce se nezobrazí.
+Stejný princip jako izodiamant.cz — recenze obsluhuje **samostatný Cloudflare Worker**.
+Tady je to **cron worker** (`apps/cron`), který kromě plánovaných úloh (platby, děkovné
+e-maily) obsluhuje i veřejný endpoint **`/reviews`**:
 
-Konfigurace jsou **tři proměnné**. Žádná z nich není potřeba při buildu — všechny se
-čtou za běhu, takže je stačí nastavit v Cloudflare a případně redeploynout.
+- Logika je v `apps/packages/shared/src/reviews.ts` (`buildReviewsData`) — volá Google
+  Places API a stahuje HTML widget z Firmy.cz/Mapy.cz, sjednotí je do jednoho tvaru s
+  polem `source` (`google` / `firmy`) a přidá odkaz na napsání recenze.
+- Cron worker (`apps/cron/src/index.ts`) to vystaví na `GET /reviews` s CORS a
+  hodinovou cache.
+- Komponenty `Reviews.tsx` a `HeroReviewBadge.tsx` si data načtou z URL v
+  **`NEXT_PUBLIC_REVIEWS_API_URL`** a vykreslí je.
+- Když některý zdroj není nastavený nebo selže, přeskočí se. Když nejsou žádné recenze,
+  sekce i badge zůstanou skryté.
+
+Konfigurace — **tři proměnné na workeru** (`apps/cron`) plus **jedna na webu**:
 
 | Proměnná | Typ | Kde | K čemu |
 |---|---|---|---|
-| `GOOGLE_PLACE_ID` | veřejná (var) | `apps/web/wrangler.jsonc` **nebo** Pages dashboard | Které místo na Google |
-| `GOOGLE_API_KEY` | **tajná (secret)** | **jen** Pages dashboard (encrypted) | Klíč k Places API |
-| `FIRMY_PROFILE_URL` | veřejná (var) | `apps/web/wrangler.jsonc` **nebo** Pages dashboard | Profil na Firmy.cz |
+| `GOOGLE_PLACE_ID` | veřejná (var) | `apps/cron/wrangler.jsonc` (už vyplněno) | Které místo na Google |
+| `FIRMY_PROFILE_URL` | veřejná (var) | `apps/cron/wrangler.jsonc` (už vyplněno) | Profil na Firmy.cz/Mapy.cz |
+| `GOOGLE_API_KEY` | **tajná (secret)** | **cron worker** v Cloudflare (encrypted) | Klíč k Places API |
+| `NEXT_PUBLIC_REVIEWS_API_URL` | build-time (web) | Pages dashboard → Environment variables | URL workeru + `/reviews` |
+
+> ⚠️ **Dvě věci musíš nastavit ručně, jinak se recenze nezobrazí:**
+> 1. **`GOOGLE_API_KEY`** dej jako *Secret* na **cron worker** (Workers & Pages →
+>    `web-vila-hedvika-nh-cron` → Settings → Variables). Pokud jsi ho dřív dal na web
+>    (Pages), přesuň ho sem — web už recenze neobsluhuje.
+> 2. **`NEXT_PUBLIC_REVIEWS_API_URL`** nastav v **Pages** build env na veřejnou URL
+>    cron workeru + `/reviews`, např.
+>    `https://web-vila-hedvika-nh-cron.<tvůj-účet>.workers.dev/reviews`. URL workeru
+>    najdeš v Cloudflare dashboardu u workeru (Triggers → Routes / workers.dev). Je to
+>    build-time proměnná, takže po změně web **rebuildni**.
 
 > ⚠️ `GOOGLE_API_KEY` je tajný klíč — **nikdy ho nedávej do `wrangler.jsonc`** (ten je
-> v gitu). Patří výhradně do Cloudflare Pages jako *encrypted* proměnná.
+> v gitu).
 
 ---
 
@@ -55,51 +68,43 @@ Firma už má profil na Google Maps (odkaz:
    se vejde do bezplatného měsíčního kreditu, ale bez billingu API vrací chybu.
 
 ### c) Nastav proměnné
-- **`GOOGLE_PLACE_ID`**: vlož `ChIJ…` do `apps/web/wrangler.jsonc` (řádek
-  `"GOOGLE_PLACE_ID": ""`) **nebo** do Pages dashboardu.
+- **`GOOGLE_PLACE_ID`**: už je v `apps/cron/wrangler.jsonc`
+  (`ChIJU7TWIxOVDUcRxoClJg7byT0`).
 - **`GOOGLE_API_KEY`**: v **Cloudflare dashboard → Workers & Pages →
-  `web-vila-hedvika-nh` → Settings → Variables and Secrets** přidej proměnnou
-  `GOOGLE_API_KEY`, hodnotu vlož a **označ ji jako *Secret* (encrypt)**. Přidej ji do
-  **Production** i **Preview**, pokud chceš recenze i na preview.
+  `web-vila-hedvika-nh-cron` → Settings → Variables and Secrets** přidej proměnnou
+  `GOOGLE_API_KEY`, hodnotu vlož a **označ ji jako *Secret* (encrypt)**. (Pokud jsi ho
+  dřív dal na web/Pages, přesuň ho sem — recenze teď obsluhuje cron worker.)
 
 Google Places vrací **max. 5 nejrelevantnějších recenzí** — to je limit Googlu, ne
 webu.
 
 ---
 
-## 2) Firmy.cz recenze
+## 2) Firmy.cz / Mapy.cz recenze
 
-Firma **zatím nemá profil na Firmy.cz**, takže tenhle zdroj je vypnutý
-(`FIRMY_PROFILE_URL` je prázdné) a nic se neděje. Až profil vznikne:
-
-1. Otevři profil firmy na Firmy.cz a zkopíruj jeho URL, např.
-   `https://www.firmy.cz/detail/XXXXXXX-vila-hedvika-nove-hrady.html`.
-2. Přidej na konec `?widget&limit=150` (widget = odlehčené HTML, které umíme
-   parsovat; limit = kolik recenzí stáhnout).
-3. Vlož výslednou URL do `FIRMY_PROFILE_URL` v `apps/web/wrangler.jsonc` (nebo v Pages
-   dashboardu).
-
-Do té doby žádnou akci nedělej — sekce prostě ukáže jen Google (nebo zůstane skrytá).
+Zdroj je **zapnutý** — profil [13481366](https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html)
+je v `apps/cron/wrangler.jsonc` jako `FIRMY_PROFILE_URL` a jeho recenze se zobrazují
+pod labelem „Mapy.cz". Kdyby ses někdy potřeboval vrátit k jinému profilu, uprav tam
+URL (formát `…?widget&limit=150`).
 
 ---
 
 ## 3) Lokální vývoj
 
-Pro test na `localhost` vytvoř soubor `apps/web/.dev.vars` (je v `.gitignore`
-Wranglerem, nekomituje se):
+Endpoint běží v cron workeru. Spusť ho s vyplněnými proměnnými:
 
 ```
-GOOGLE_PLACE_ID=ChIJ...
-GOOGLE_API_KEY=...
-FIRMY_PROFILE_URL=https://www.firmy.cz/detail/....html?widget&limit=150
+cd apps/cron
+GOOGLE_PLACE_ID=ChIJU7TWIxOVDUcRxoClJg7byT0 \
+GOOGLE_API_KEY=... \
+FIRMY_PROFILE_URL="https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html?widget&limit=150" \
+npx wrangler dev --port 8799 --local
 ```
 
-a spusť `npm run dev:pages` (běh přes Wrangler, který `.dev.vars` načte). Recenze pak
-uvidíš i lokálně.
+Rychlý test bez UI: `http://localhost:8799/reviews` vrátí JSON. Pole
+`sources.google.error` / `sources.firmy.error` řekne, proč se zdroj případně nenačetl.
 
-Rychlý test bez UI: otevři `http://localhost:3000/api/reviews` — vrátí JSON. Pole
-`sources.google.error` / `sources.firmy.error` ti řekne, proč se zdroj případně
-nenačetl (např. `GOOGLE_PLACE_ID / GOOGLE_API_KEY not set`).
+Pro celý web lokálně spusť web s `NEXT_PUBLIC_REVIEWS_API_URL=http://localhost:8799/reviews`.
 
 ---
 
