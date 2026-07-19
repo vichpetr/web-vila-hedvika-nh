@@ -7,17 +7,20 @@ export const runtime = "edge";
 export function GET() {
   const site = getSiteUrl();
 
-  // Preview deploys must not be crawled at all.
+  // Content signals (contentsignals.org): findable and usable for answering, but not
+  // for model training. Owner's preference — change the values here.
+  const contentSignal = "Content-Signal: search=yes, ai-input=yes, ai-train=no";
+
+  // Preview deploys must not be crawled at all. The signal is still emitted so a scan
+  // of a preview URL reflects what production will say.
   if (!isProductionHost()) {
-    const body = `User-agent: *\nDisallow: /\n`;
+    const body = ["User-agent: *", contentSignal, "Disallow: /", ""].join("\n");
     return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
 
-  // Content signals (contentsignals.org): let it be found and used to answer, but not
-  // used for model training. Owner's preference — flip any value here to change it.
   const body = [
     "User-agent: *",
-    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+    contentSignal,
     "Allow: /",
     "Disallow: /api/",
     "Disallow: /*/admin",
