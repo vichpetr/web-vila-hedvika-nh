@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agentskills.io/schema/v0.2.0/index.json",
+  "skills": [
+    {
+      "name": "check-availability",
+      "type": "skill",
+      "description": "Check Vila Hedvika availability and nightly price via GET /api/availability.",
+      "url": "https://www.vila-hedvika.net/.well-known/agent-skills/check-availability/SKILL.md",
+      "digest": "sha256:e55fd16fe81adbd1f3df7884514de515c41bf8df259082326a726374db3604ac"
+    }
+  ]
+}

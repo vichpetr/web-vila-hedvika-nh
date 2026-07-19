@@ -1,0 +1,24 @@
+# Cloudflare Pages headers. Agent-discovery Link relations (RFC 8288) — truthful only:
+# service-doc (llms.txt), api-catalog, agent-card. No OAuth/OIDC/MCP-server rels,
+# because vila is not an authorization server and runs no MCP server.
+
+/
+  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card"
+  Vary: Accept
+
+/cs
+  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card"
+  Vary: Accept
+
+/en
+  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card"
+  Vary: Accept
+
+/.well-known/api-catalog
+  Content-Type: application/linkset+json
+
+/.well-known/agent-card.json
+  Content-Type: application/json
+
+/.well-known/agent-skills/index.json
+  Content-Type: application/json

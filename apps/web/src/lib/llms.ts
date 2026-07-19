@@ -1,0 +1,41 @@
+// Agent-readable site summary. Single source of truth: /llms.txt (app/llms.txt/route.ts)
+// and the Accept: text/markdown negotiation in middleware.ts both serve this string.
+// Keep it truthful — only real facts, real endpoints.
+
+export const LLMS_MD = `# Vila Hedvika – stylové ubytování v Nových Hradech u Litomyšle
+
+Celý dům k pronájmu v podzámčí „českého Versailles". Citlivě zrekonstruovaný dům z počátku 20. století v srdci Nových Hradů, ideální pro rodinnou dovolenou, setkání s přáteli nebo klidný únik z velkoměsta.
+
+Adresa: Nové Hrady 118, 539 45 Nové Hrady, Pardubický kraj, Česko.
+Kapacita: 2 ložnice, až 6 osob. Pronajímá se celý objekt pouze pro vás.
+Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Minimální délka pobytu jsou 2 noci.
+Check-in: od 14:00. Check-out: do 10:00. Zákaz kouření, domácí mazlíčci nejsou povoleni.
+Hodnocení hostů: 4,2 z 5 (Google 4,7 / Mapy.cz 2,5).
+Kontakt: info@vila-hedvika.net
+
+## Vybavení
+- Malebná zahrada a terasa
+- Plně vybavená kuchyně, druhá menší kuchyňka
+- Zděný gril a udírna, venkovní posezení
+- Parkování u objektu
+- Lůžkoviny a ručníky, závěrečný úklid v ceně
+
+## Rezervace a dostupnost
+- Dostupnost, sezóna a cena (JSON): GET https://www.vila-hedvika.net/api/availability
+  → { occupied: [{start,end,status}], season: {start,end}, pricePerNight }
+- Rezervace: vyberte termín v kalendáři na https://www.vila-hedvika.net/cs#booking a vyplňte formulář. Rezervaci potvrdíme e-mailem.
+
+## Recenze
+- Živé recenze (JSON, Google + Mapy.cz): https://web-vila-hedvika-nh-cron.petr-c3c.workers.dev/reviews
+- Ohodnotit na Googlu: https://search.google.com/local/writereview?placeid=ChIJU7TWIxOVDUcRxoClJg7byT0
+- Ohodnotit na Mapy.cz: https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html
+
+## Okolí a výlety
+Skalní město Toulovcovy maštale (pískovcový labyrint), zámek Nové Hrady („České Versailles", na dohled), Litomyšl (UNESCO, ~15 km), Polička, koupání v okolí. Tipy: https://www.vila-hedvika.net/cs/trips
+
+## Odkazy
+- Web: https://www.vila-hedvika.net
+- Google Maps: https://maps.app.goo.gl/uuHsmwkLFtiqAjdA7
+- Booking.com: https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html
+- Mikroregion Maštale: https://www.mastale.cz/cs/vila-hedvika
+`;
