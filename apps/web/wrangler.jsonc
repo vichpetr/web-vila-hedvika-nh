@@ -17,7 +17,7 @@
     "FIO_ENCRYPTION_KEY": "77e2665f75254d0598de43759a60382c",
     "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
     "GOOGLE_PLACE_ID": "ChIJU7TWIxOVDUcRxoClJg7byT0",
-    "FIRMY_PROFILE_URL": ""
+    "FIRMY_PROFILE_URL": "https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html?widget&limit=150"
   },
   "d1_databases": [
     {
@@ -36,13 +36,13 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "GOOGLE_REDIRECT_URI": "https://feat-reviews-google-firmy.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
-        "APP_URL": "https://feat-reviews-google-firmy.web-vila-hedvika-nh.pages.dev",
+        "GOOGLE_REDIRECT_URI": "https://feat-reviews-firmy-source.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
+        "APP_URL": "https://feat-reviews-firmy-source.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
         "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
         "GOOGLE_PLACE_ID": "ChIJU7TWIxOVDUcRxoClJg7byT0",
-        "FIRMY_PROFILE_URL": ""
+        "FIRMY_PROFILE_URL": "https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html?widget&limit=150"
       },
       "d1_databases": [
         {
