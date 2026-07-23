@@ -19,6 +19,7 @@ on:
     branches: [main]
     paths:
       - "apps/web/migrations/**"
+      - ".github/workflows/d1-migrate.yml"
   workflow_dispatch:
 
 concurrency:
