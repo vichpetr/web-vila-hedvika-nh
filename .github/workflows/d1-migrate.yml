@@ -37,6 +37,8 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Bez pinu si akce instaluje wrangler 3.x, který neumí wrangler.jsonc.
+          wranglerVersion: "4.114.0"
           workingDirectory: apps/web
           command: d1 migrations apply DB --remote --env preview
 
@@ -52,5 +54,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Bez pinu si akce instaluje wrangler 3.x, který neumí wrangler.jsonc.
+          wranglerVersion: "4.114.0"
           workingDirectory: apps/web
           command: d1 migrations apply DB --remote
