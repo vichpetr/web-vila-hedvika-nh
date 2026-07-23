@@ -7,7 +7,7 @@
   "protocolVersion": "2024-11-05",
   "transport": {
     "type": "streamable-http",
-    "endpoint": "https://web-vila-hedvika-nh-cron.petr-c3c.workers.dev/mcp"
+    "endpoint": "https://mcp.vila-hedvika.net/mcp"
   },
   "capabilities": {
     "tools": {

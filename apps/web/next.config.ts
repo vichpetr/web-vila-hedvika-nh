@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 // pick the URL by branch here — mirroring how APP_URL is split between prod and preview.
 //
 // Cloudflare Pages sets CF_PAGES_BRANCH during the build. The cron worker is exposed at:
-//   production  →  web-vila-hedvika-nh-cron.petr-c3c.workers.dev
+//   production  →  mcp.vila-hedvika.net (custom domain on the worker)
 //   preview     →  <branch>-web-vila-hedvika-nh-cron.petr-c3c.workers.dev
 // where <branch> is the branch name sanitised the way Cloudflare aliases it
 // (lowercase, non-alphanumerics → "-"). A dashboard/local NEXT_PUBLIC_REVIEWS_API_URL
@@ -18,7 +18,7 @@ const branchAlias = branch.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^
 let reviewsApiUrl = process.env.NEXT_PUBLIC_REVIEWS_API_URL || "";
 if (!reviewsApiUrl) {
   if (branch === "main") {
-    reviewsApiUrl = `https://${CRON_WORKER_HOST}/reviews`;
+    reviewsApiUrl = "https://mcp.vila-hedvika.net/reviews";
   } else if (branchAlias) {
     reviewsApiUrl = `https://${branchAlias}-${CRON_WORKER_HOST}/reviews`;
   }
