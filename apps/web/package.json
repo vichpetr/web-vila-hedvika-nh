@@ -11,7 +11,7 @@
     "build": "next build",
     "lint": "eslint .",
     "pages:build": "npx @cloudflare/next-on-pages",
-    "db:init:local": "npx wrangler d1 execute DB --local --file=./schema.sql --config wrangler.jsonc --persist-to ../../.wrangler && npm run db:migrate:local",
+    "db:init:local": "npx wrangler d1 execute DB --local --file=./schema.sql --config wrangler.jsonc --persist-to ../../.wrangler && node ../../scripts/mark-local-migrations-applied.mjs",
     "db:migrate:local": "npx wrangler d1 migrations apply DB --local --config wrangler.jsonc --persist-to ../../.wrangler",
     "db:migrate:preview": "npx wrangler d1 migrations apply DB --remote --env preview --config wrangler.jsonc",
     "db:migrate:prod": "npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc"

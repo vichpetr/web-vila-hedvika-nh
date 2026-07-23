@@ -25,8 +25,12 @@ Workflow: `.github/workflows/d1-migrate.yml`.
 ```bash
 cd apps/web
 npm run db:migrate:local     # aplikuje nové migrace na lokální D1 (.wrangler)
-npm run db:init:local        # založení čerstvé lokální DB (schema.sql + migrace)
+npm run db:init:local        # založení čerstvé lokální DB ze schema.sql
 ```
+
+`db:init:local` po založení označí všechny existující migrace jako aplikované
+(`scripts/mark-local-migrations-applied.mjs`) — `schema.sql` totiž obsahuje už
+výsledné schéma. Proto při každé změně schématu **aktualizuj migraci i schema.sql**.
 
 Nouzové ruční spuštění proti remote DB (jen když Actions nejde použít):
 
