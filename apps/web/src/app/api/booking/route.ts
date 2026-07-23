@@ -96,22 +96,24 @@ export async function POST(request: Request) {
     let paymentDueDays = DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL;
     let paymentDueDate = '';
     let exemptFromAutoCancel = false;
+    let contactPhone = CONTACT_PHONE;
 
     if (db) {
       // Web bookings must be made at least N days ahead; later than that the guest
       // has to call. Admins and admin-issued links bypass the cutoff.
       const { results: lifecycleSettings } = await db.prepare(
-        "SELECT key, value FROM settings WHERE key IN ('booking_min_days_before_arrival', 'payment_due_days_before_arrival')"
+        "SELECT key, value FROM settings WHERE key IN ('booking_min_days_before_arrival', 'payment_due_days_before_arrival', 'contact_phone')"
       ).all();
       const lifecycleMap = Object.fromEntries((lifecycleSettings || []).map((s: any) => [s.key, s.value]));
       const minDays = parseDaysSetting(lifecycleMap['booking_min_days_before_arrival'], DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL);
       paymentDueDays = parseDaysSetting(lifecycleMap['payment_due_days_before_arrival'], DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL);
+      contactPhone = (lifecycleMap['contact_phone'] as string | undefined)?.trim() || CONTACT_PHONE;
 
       const daysUntilArrival = daysBetween(today, arrival);
       if (!isAdmin && !hasValidToken && daysUntilArrival < minDays) {
         return Response.json({
           error: 'too_late_for_web_booking',
-          message: `Rezervaci přes web lze vytvořit nejpozději ${minDays} dní před příjezdem. Zavolejte nám prosím na ${CONTACT_PHONE} a termín domluvíme telefonicky.`,
+          message: `Rezervaci přes web lze vytvořit nejpozději ${minDays} dní před příjezdem. Zavolejte nám prosím na ${contactPhone} a termín domluvíme telefonicky.`,
         }, { status: 400 });
       }
 
@@ -218,7 +220,8 @@ export async function POST(request: Request) {
           templateCs,
           templateEn,
           qrCodeUrl,
-          paymentDueDate
+          paymentDueDate,
+          contactPhone
         };
 
         // Send to client

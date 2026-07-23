@@ -4,8 +4,9 @@ import React from 'react';
 import { getTranslations } from '@/i18n/utils';
 import { FORMATTED_ADDRESS, NAP } from '@/lib/business';
 
-export default function Footer({ lang }: { lang: string }) {
+export default function Footer({ lang, phone }: { lang: string; phone?: string }) {
   const t = getTranslations(lang as any);
+  const contactPhone = phone || NAP.phone;
 
   return (
     <footer className="bg-stone-900 text-stone-400 py-12">
@@ -20,8 +21,8 @@ export default function Footer({ lang }: { lang: string }) {
             </a>
           </p>
           <p>
-            <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="text-stone-300 hover:text-white transition-colors">
-              {NAP.phone}
+            <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="text-stone-300 hover:text-white transition-colors">
+              {contactPhone}
             </a>
           </p>
         </address>

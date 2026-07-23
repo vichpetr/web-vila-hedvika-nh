@@ -24,6 +24,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   const [occupiedDates, setOccupiedDates] = useState<any[]>([]);
   const [season, setSeason] = useState({ start: '04-01', end: '09-30' });
   const [minDaysBeforeArrival, setMinDaysBeforeArrival] = useState(0);
+  const [contactPhone, setContactPhone] = useState<string>(NAP.phone);
   const [loading, setLoading] = useState(true);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -51,10 +52,11 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
     fetch(url)
       .then(res => res.json())
       .then(json => {
-        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number };
+        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string };
         setOccupiedDates(data.occupied || []);
         if (data.season) setSeason(data.season);
         setMinDaysBeforeArrival(typeof data.minDaysBeforeArrival === 'number' ? data.minDaysBeforeArrival : 0);
+        if (data.contactPhone) setContactPhone(data.contactPhone);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -196,7 +198,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
       {!loading && minDaysBeforeArrival > 0 && (
         <p className="text-stone-500 text-xs text-center -mt-4 mb-6">
           {t('booking.phoneNotice').split('{phone}')[0].replace('{days}', String(minDaysBeforeArrival))}
-          <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="font-semibold text-stone-700 hover:underline whitespace-nowrap">{NAP.phone}</a>
+          <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-stone-700 hover:underline whitespace-nowrap">{contactPhone}</a>
           {t('booking.phoneNotice').split('{phone}')[1] || ''}
         </p>
       )}

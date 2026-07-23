@@ -79,8 +79,10 @@ export function buildLodgingSchema(opts: {
   name: string;
   description: string;
   imageUrl: string;
+  /** Admin-managed contact phone; defaults to the NAP constant. */
+  phone?: string;
 }) {
-  const { siteUrl, lang, name, description, imageUrl } = opts;
+  const { siteUrl, lang, name, description, imageUrl, phone } = opts;
 
   const address: Record<string, string> = {
     "@type": "PostalAddress",
@@ -100,7 +102,7 @@ export function buildLodgingSchema(opts: {
     url: `${siteUrl}/${lang}`,
     image: `${siteUrl}${imageUrl}`,
     email: NAP.email,
-    telephone: NAP.phone,
+    telephone: phone || NAP.phone,
     address,
     geo: {
       "@type": "GeoCoordinates",

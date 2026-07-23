@@ -21,15 +21,17 @@ export async function GET(request: Request) {
 
     let paidInfoCs = '';
     let paidInfoEn = '';
+    let contactPhone = '';
 
     if (db) {
-      const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en', 'paid_email_info_cs', 'paid_email_info_en')").all();
+      const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en', 'paid_email_info_cs', 'paid_email_info_en', 'contact_phone')").all();
       const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
       if (sMap['bank_account']) bankAccount = sMap['bank_account'];
       templateCs = sMap['email_template'] || '';
       templateEn = sMap['email_template_en'] || '';
       paidInfoCs = sMap['paid_email_info_cs'] || '';
       paidInfoEn = sMap['paid_email_info_en'] || '';
+      contactPhone = (sMap['contact_phone'] || '').trim();
     }
 
     const sampleData: EmailData = {
@@ -47,7 +49,8 @@ export async function GET(request: Request) {
       templateEn: templateEn,
       paymentDueDate: '2026-05-10',
       paidInfoCs: paidInfoCs,
-      paidInfoEn: paidInfoEn
+      paidInfoEn: paidInfoEn,
+      contactPhone: contactPhone || undefined
     };
 
     // For client/default type, we can generate a mock QR code data URL

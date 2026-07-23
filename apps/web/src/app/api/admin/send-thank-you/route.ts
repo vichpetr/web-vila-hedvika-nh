@@ -1,5 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
+import { getContactPhone } from "@/lib/settings";
 import { getThankYouEmailHtml, canSendThankYou, thankYouEligibleFrom } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
@@ -51,7 +52,8 @@ export async function POST(request: Request) {
       dateTo: res.date_to,
       totalPrice: res.price || 0,
       variableSymbol: res.variable_symbol || '',
-      baseUrl
+      baseUrl,
+      contactPhone: await getContactPhone()
     };
 
     try {

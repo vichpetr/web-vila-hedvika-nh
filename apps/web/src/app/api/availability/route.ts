@@ -1,5 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import {
+  CONTACT_PHONE,
   DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL,
   parseDaysSetting,
   verifyBookingToken,
@@ -16,7 +17,7 @@ export async function GET(request: Request) {
 
     if (db) {
       // 1. Fetch settings
-      const { results } = await db.prepare("SELECT * FROM settings WHERE key IN ('season_start', 'season_end', 'price_per_night', 'booking_min_days_before_arrival')").all();
+      const { results } = await db.prepare("SELECT * FROM settings WHERE key IN ('season_start', 'season_end', 'price_per_night', 'booking_min_days_before_arrival', 'contact_phone')").all();
       settings = Object.fromEntries(results.map((r: any) => [r.key, r.value]));
 
       // 2. Fetch reservations from DB (excluding cancelled)
@@ -79,7 +80,8 @@ export async function GET(request: Request) {
       occupied: finalOccupied,
       season,
       pricePerNight,
-      minDaysBeforeArrival
+      minDaysBeforeArrival,
+      contactPhone: (settings['contact_phone'] as string | undefined)?.trim() || CONTACT_PHONE
     });
   } catch (error) {
     console.error('Critical error in availability API:', error);

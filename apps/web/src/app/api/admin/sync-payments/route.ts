@@ -94,7 +94,7 @@ export async function POST(request: Request) {
               const resend = new Resend(runtime.env.RESEND_API_KEY);
 
               const { results: infoRows } = await db.prepare(
-                "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en')"
+                "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
               ).all();
               const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
 
@@ -109,7 +109,8 @@ export async function POST(request: Request) {
                 variableSymbol: res.variable_symbol || t.variableSymbol,
                 baseUrl: runtime.env.APP_URL || 'https://www.vila-hedvika.net',
                 paidInfoCs: infoMap['paid_email_info_cs'] || '',
-                paidInfoEn: infoMap['paid_email_info_en'] || ''
+                paidInfoEn: infoMap['paid_email_info_en'] || '',
+                contactPhone: (infoMap['contact_phone'] || '').trim() || undefined
               };
               const emailResponse = await getPaidEmailHtml(emailData);
               await resend.emails.send({

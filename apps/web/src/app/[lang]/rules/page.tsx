@@ -55,6 +55,7 @@ export default async function RulesPage({
 
   const houseRules = settingsMap[`house_rules_${lang}`] || t('rules.houseRulesItems');
   const bookingMinDays = parseDaysSetting(settingsMap['booking_min_days_before_arrival'], DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL);
+  const contactPhone = settingsMap['contact_phone']?.trim() || NAP.phone;
   const shortNoticeParts = t('rules.shortNoticeNote').replace('{days}', String(bookingMinDays)).split('{phone}');
   // No hardcoded fallback: a stale default here silently quoted guests a price that
   // was never real. If settings are unreachable, say so instead of inventing one.
@@ -94,7 +95,7 @@ export default async function RulesPage({
                 <AlertTriangle className="h-5 w-5 text-amber-500 mr-3 shrink-0 mt-0.5" />
                 <p className="text-stone-600 text-sm">
                   {shortNoticeParts[0]}
-                  <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="font-semibold text-stone-800 hover:underline whitespace-nowrap">{NAP.phone}</a>
+                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-stone-800 hover:underline whitespace-nowrap">{contactPhone}</a>
                   {shortNoticeParts[1] || ''}
                 </p>
               </div>
@@ -131,7 +132,7 @@ export default async function RulesPage({
               <p className="text-stone-300 text-sm mb-6 flex items-center">
                 <Phone className="h-4 w-4 mr-2 shrink-0" />
                 <span>{t('rules.callUs')}:{' '}
-                  <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="font-semibold text-white hover:underline whitespace-nowrap">{NAP.phone}</a>
+                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-white hover:underline whitespace-nowrap">{contactPhone}</a>
                 </span>
               </p>
               <Link href={`/${lang}#booking`} className="block w-full text-center bg-white text-stone-900 py-3 rounded-md font-bold hover:bg-stone-100 transition-colors">

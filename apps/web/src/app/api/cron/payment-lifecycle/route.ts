@@ -40,11 +40,12 @@ export async function GET(request: Request) {
     if (!db) return new Response('Database not available', { status: 500 });
 
     const { results: settingsRows } = await db.prepare(
-      "SELECT key, value FROM settings WHERE key IN ('payment_due_days_before_arrival', 'bank_account')"
+      "SELECT key, value FROM settings WHERE key IN ('payment_due_days_before_arrival', 'bank_account', 'contact_phone')"
     ).all();
     const settings = Object.fromEntries((settingsRows || []).map((s: any) => [s.key, s.value]));
     const dueDays = parseDaysSetting(settings['payment_due_days_before_arrival'], DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL);
     const bankAccount = settings['bank_account'] || '';
+    const contactPhone = (settings['contact_phone'] as string | undefined)?.trim() || undefined;
 
     const today = toDateOnly(new Date());
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
@@ -81,6 +82,7 @@ export async function GET(request: Request) {
         baseUrl,
         bankAccount,
         paymentDueDate: deadline,
+        contactPhone,
       };
 
       if (daysBetween(deadline, today) >= 0 && res.payment_reminder_sent) {

@@ -1,5 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
+import { getContactPhone } from "@/lib/settings";
 
 export const runtime = "edge";
 
@@ -47,7 +48,8 @@ export async function POST(request: Request) {
           dateTo: reservation.date_to,
           totalPrice: reservation.price || 0,
           variableSymbol: reservation.variable_symbol || '',
-          baseUrl
+          baseUrl,
+          contactPhone: await getContactPhone()
         };
 
         const clientEmail = await getCancelEmailHtml(emailData);

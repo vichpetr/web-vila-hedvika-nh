@@ -43,6 +43,8 @@ export async function GET(request: Request) {
     if (!runtime.env.RESEND_API_KEY) return new Response('Resend key missing', { status: 500 });
     const resend = new Resend(runtime.env.RESEND_API_KEY);
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+    const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
+    const contactPhone = phoneRow?.value?.trim() || undefined;
 
     let successCount = 0;
     let errorCount = 0;
@@ -66,7 +68,8 @@ export async function GET(request: Request) {
           dateTo: res.date_to,
           totalPrice: res.price || 0,
           variableSymbol: res.variable_symbol || '',
-          baseUrl
+          baseUrl,
+          contactPhone
         };
 
         const emailResponse = await getThankYouEmailHtml(emailData);

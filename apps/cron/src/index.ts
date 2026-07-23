@@ -223,7 +223,7 @@ export default {
       const resend = new Resend(env.RESEND_API_KEY);
 
       const { results: infoRows } = await env.DB.prepare(
-        "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en')"
+        "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
       ).all();
       const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
 
@@ -239,6 +239,7 @@ export default {
         baseUrl: env.APP_URL || 'https://www.vila-hedvika.net',
         paidInfoCs: infoMap['paid_email_info_cs'] || '',
         paidInfoEn: infoMap['paid_email_info_en'] || '',
+        contactPhone: (infoMap['contact_phone'] || '').trim() || undefined,
       };
 
       const emailResponse = await getPaidEmailHtml(emailData);
@@ -305,6 +306,9 @@ export default {
     const pendingThankYous = (candidates || []).filter(res => canSendThankYou(res.date_to, now));
 
     if (pendingThankYous.length === 0) return;
+
+    const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
+    const contactPhone = phoneRow?.value?.trim() || undefined;
     if (!env.RESEND_API_KEY) return;
 
     const resend = new Resend(env.RESEND_API_KEY);
@@ -327,7 +331,8 @@ export default {
           dateTo: res.date_to,
           totalPrice: res.price || 0,
           variableSymbol: res.variable_symbol || '',
-          baseUrl: env.APP_URL || 'https://www.vila-hedvika.net'
+          baseUrl: env.APP_URL || 'https://www.vila-hedvika.net',
+          contactPhone
         };
 
         const emailResponse = await getThankYouEmailHtml(emailData);

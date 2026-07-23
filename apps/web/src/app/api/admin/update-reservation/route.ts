@@ -47,7 +47,7 @@ export async function POST(request: Request) {
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
         const { results: infoRows } = await db.prepare(
-          "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en')"
+          "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
         ).all();
         const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
 
@@ -62,7 +62,8 @@ export async function POST(request: Request) {
           variableSymbol: reservation.variable_symbol || '',
           baseUrl,
           paidInfoCs: infoMap['paid_email_info_cs'] || '',
-          paidInfoEn: infoMap['paid_email_info_en'] || ''
+          paidInfoEn: infoMap['paid_email_info_en'] || '',
+          contactPhone: (infoMap['contact_phone'] || '').trim() || undefined
         };
 
         const emailResponse = await getPaidEmailHtml(emailData);

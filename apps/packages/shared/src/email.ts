@@ -19,10 +19,15 @@ export interface EmailData {
   /** Extra info sent to the guest once the payment arrives (key box code etc.). */
   paidInfoCs?: string;
   paidInfoEn?: string;
+  /** Admin-managed contact phone (settings key contact_phone); falls back to CONTACT_PHONE. */
+  contactPhone?: string;
 }
 
-/** Owner's phone for short-notice bookings; shown on the website and in emails. */
+/** Default owner's phone; the live value is admin-managed (settings key contact_phone). */
 export const CONTACT_PHONE = '+420 733 571 927';
+
+const phoneLink = (phone: string, style: string) =>
+  `<a href="tel:${phone.replace(/\s/g, '')}" style="${style}">${phone}</a>`;
 
 const colors = {
   primary: '#03335a',
@@ -44,7 +49,7 @@ const footer = (data: EmailData) => `
       <span style="margin: 0 8px; color: #d1d5db;">|</span>
       <a href="mailto:info@vila-hedvika.net" style="color: ${colors.primary}; text-decoration: none; font-weight: 500;">info@vila-hedvika.net</a>
       <span style="margin: 0 8px; color: #d1d5db;">|</span>
-      <a href="tel:${CONTACT_PHONE.replace(/\s/g, '')}" style="color: ${colors.primary}; text-decoration: none; font-weight: 500;">${CONTACT_PHONE}</a>
+      ${phoneLink(data.contactPhone || CONTACT_PHONE, `color: ${colors.primary}; text-decoration: none; font-weight: 500;`)}
     </p>
   </div>
 `;
@@ -331,6 +336,7 @@ export async function getPaidEmailHtml(data: EmailData): Promise<EmailResponse> 
 export async function getPaymentReminderEmailHtml(data: EmailData): Promise<EmailResponse> {
   const { firstName, dateFrom, dateTo, totalPrice, variableSymbol, bankAccount, paymentDueDate } = data;
   const dueDateStr = paymentDueDate ? new Date(paymentDueDate).toLocaleDateString('cs-CZ') : '';
+  const contactPhone = data.contactPhone || CONTACT_PHONE;
 
   const paymentDetails = (labelTitle: string, labels: { account: string; vs: string; amount: string }) => `
     <div style="margin-top: 24px; background-color: ${colors.stone100}; border-radius: 12px; padding: 16px; font-size: 14px; color: ${colors.stone900};">
@@ -347,7 +353,7 @@ export async function getPaymentReminderEmailHtml(data: EmailData): Promise<Emai
     <p style="color: ${colors.stone600}; font-size: 15px;">zatím jsme neobdrželi platbu za Vaši rezervaci ve Vile Hedvika v termínu <strong>${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</strong>.</p>
     <p style="color: ${colors.stone600}; font-size: 15px;">Prosíme o úhradu nejpozději do <strong>${dueDateStr}</strong>. Pokud do tohoto data nebude platba připsána na náš účet, rezervace bude automaticky zrušena.</p>
     ${paymentDetails('Platební údaje', { account: 'Číslo účtu', vs: 'Variabilní symbol', amount: 'Částka' })}
-    <p style="color: ${colors.stone600}; font-size: 14px; margin-top: 24px;">Pokud jste platbu již odeslali, považujte prosím tento e-mail za bezpředmětný. V případě dotazů nás kontaktujte na <a href="tel:${CONTACT_PHONE.replace(/\s/g, '')}" style="color: ${colors.primary};">${CONTACT_PHONE}</a>.</p>
+    <p style="color: ${colors.stone600}; font-size: 14px; margin-top: 24px;">Pokud jste platbu již odeslali, považujte prosím tento e-mail za bezpředmětný. V případě dotazů nás kontaktujte na ${phoneLink(contactPhone, `color: ${colors.primary};`)}.</p>
   `;
 
   const contentEn = `
@@ -356,7 +362,7 @@ export async function getPaymentReminderEmailHtml(data: EmailData): Promise<Emai
     <p style="color: ${colors.stone600}; font-size: 15px;">we have not yet received the payment for your reservation at Vila Hedvika for the dates <strong>${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</strong>.</p>
     <p style="color: ${colors.stone600}; font-size: 15px;">Please pay no later than <strong>${dueDateStr}</strong>. If the payment is not credited to our account by this date, the reservation will be automatically cancelled.</p>
     ${paymentDetails('Payment details', { account: 'Bank account', vs: 'Variable symbol', amount: 'Amount' })}
-    <p style="color: ${colors.stone600}; font-size: 14px; margin-top: 24px;">If you have already sent the payment, please disregard this email. If you have any questions, call us at <a href="tel:${CONTACT_PHONE.replace(/\s/g, '')}" style="color: ${colors.primary};">${CONTACT_PHONE}</a>.</p>
+    <p style="color: ${colors.stone600}; font-size: 14px; margin-top: 24px;">If you have already sent the payment, please disregard this email. If you have any questions, call us at ${phoneLink(contactPhone, `color: ${colors.primary};`)}.</p>
   `;
 
   const html = getLayoutHtml(data, contentCs, contentEn);
@@ -366,6 +372,7 @@ export async function getPaymentReminderEmailHtml(data: EmailData): Promise<Emai
 export async function getAutoCancelEmailHtml(data: EmailData, isAdmin: boolean = false): Promise<EmailResponse> {
   const { firstName, lastName, dateFrom, dateTo, variableSymbol, paymentDueDate } = data;
   const dueDateStr = paymentDueDate ? new Date(paymentDueDate).toLocaleDateString('cs-CZ') : '';
+  const contactPhone = data.contactPhone || CONTACT_PHONE;
   const termStr = `${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}`;
 
   const introCs = isAdmin
@@ -379,13 +386,13 @@ export async function getAutoCancelEmailHtml(data: EmailData, isAdmin: boolean =
   const contentCs = `
     <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 20px; text-align: center;">${isAdmin ? 'Rezervace automaticky zrušena' : 'Rezervace byla zrušena'}</h2>
     <p style="color: ${colors.stone600}; font-size: 15px;">${introCs}</p>
-    ${isAdmin ? '' : `<p style="color: ${colors.stone600}; font-size: 15px; margin-top: 24px;">Pokud máte o pobyt stále zájem, vytvořte si prosím novou rezervaci na našem webu, nebo nám zavolejte na <a href="tel:${CONTACT_PHONE.replace(/\s/g, '')}" style="color: ${colors.primary};">${CONTACT_PHONE}</a>.</p>`}
+    ${isAdmin ? '' : `<p style="color: ${colors.stone600}; font-size: 15px; margin-top: 24px;">Pokud máte o pobyt stále zájem, vytvořte si prosím novou rezervaci na našem webu, nebo nám zavolejte na ${phoneLink(contactPhone, `color: ${colors.primary};`)}.</p>`}
   `;
 
   const contentEn = `
     <h2 style="color: ${colors.primary}; margin-top: 0; font-size: 20px; text-align: center;">${isAdmin ? 'Reservation cancelled automatically' : 'Your reservation was cancelled'}</h2>
     <p style="color: ${colors.stone600}; font-size: 15px;">${introEn}</p>
-    ${isAdmin ? '' : `<p style="color: ${colors.stone600}; font-size: 15px; margin-top: 24px;">If you are still interested in the stay, please create a new reservation on our website or call us at <a href="tel:${CONTACT_PHONE.replace(/\s/g, '')}" style="color: ${colors.primary};">${CONTACT_PHONE}</a>.</p>`}
+    ${isAdmin ? '' : `<p style="color: ${colors.stone600}; font-size: 15px; margin-top: 24px;">If you are still interested in the stay, please create a new reservation on our website or call us at ${phoneLink(contactPhone, `color: ${colors.primary};`)}.</p>`}
   `;
 
   const html = getLayoutHtml(data, contentCs, contentEn);

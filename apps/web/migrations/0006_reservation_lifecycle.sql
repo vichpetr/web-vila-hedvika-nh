@@ -10,6 +10,7 @@ INSERT OR IGNORE INTO settings (key, value) VALUES ('booking_min_days_before_arr
 INSERT OR IGNORE INTO settings (key, value) VALUES ('payment_due_days_before_arrival', '10');
 INSERT OR IGNORE INTO settings (key, value) VALUES ('paid_email_info_cs', '');
 INSERT OR IGNORE INTO settings (key, value) VALUES ('paid_email_info_en', '');
+INSERT OR IGNORE INTO settings (key, value) VALUES ('contact_phone', '+420 733 571 927');
 
 -- Reservations that already exist and whose payment deadline has passed must not be
 -- swept by the first run of the auto-cancel cron: only new bookings opt into the rule.
