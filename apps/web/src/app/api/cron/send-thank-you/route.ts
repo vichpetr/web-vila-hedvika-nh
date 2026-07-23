@@ -1,5 +1,5 @@
 import { getRuntime } from "@/lib/cloudflare";
-import { getThankYouEmailHtml } from "@vila-hedvika/shared";
+import { getThankYouEmailHtml, canSendThankYou } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
 
@@ -23,18 +23,20 @@ export async function GET(request: Request) {
     const db = runtime.env.DB;
     if (!db) return new Response('Database not available', { status: 500 });
 
-    // 1. Calculate yesterday's date string (YYYY-MM-DD)
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    // 1. Candidates: paid, ended within the last 14 days, thank-you not sent yet.
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const lookbackStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-    // 2. Fetch paid reservations that ended yesterday and haven't received a thank you email
-    const { results: pendingThankYous } = await db.prepare(
-      "SELECT * FROM reservations WHERE date_to = ? AND status = 'paid' AND thank_you_sent = 0"
-    ).bind(yesterdayStr).all() as { results: any[] };
+    const { results: candidates } = await db.prepare(
+      "SELECT * FROM reservations WHERE date_to <= ? AND date_to >= ? AND status = 'paid' AND thank_you_sent = 0"
+    ).bind(today, lookbackStart).all() as { results: any[] };
 
-    if (!pendingThankYous || pendingThankYous.length === 0) {
-      return Response.json({ message: 'No pending thank you emails for ' + yesterdayStr });
+    // 2. Never send earlier than 24 hours after the end of the stay.
+    const pendingThankYous = (candidates || []).filter(res => canSendThankYou(res.date_to, now));
+
+    if (pendingThankYous.length === 0) {
+      return Response.json({ message: 'No pending thank you emails as of ' + today });
     }
 
     const { Resend } = await import('resend');
@@ -82,7 +84,7 @@ export async function GET(request: Request) {
     }
 
     return Response.json({
-      message: `Processed thank you emails for ${yesterdayStr}`,
+      message: `Processed thank you emails as of ${today}`,
       successCount,
       errorCount
     });

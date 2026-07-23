@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
+import { canSendThankYou } from '@vila-hedvika/shared';
 import { Heart, Plus, Link2, Loader2, X } from 'lucide-react';
 
 const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', dateFrom: '', dateTo: '' };
@@ -58,7 +59,8 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
         alert(t('admin.emailSent'));
         router.refresh();
       } else {
-        alert(t('admin.emailError'));
+        const data = await response.json().catch(() => ({})) as { message?: string };
+        alert(data.message || t('admin.emailError'));
       }
     } catch (err) {
       alert('Chyba spojení.');
@@ -238,20 +240,27 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                       <option value="cancelled">{t('status.cancelled')}</option>
                     </select>
 
-                    {res.status === 'paid' && (
-                      <button
-                        onClick={() => handleSendThankYou(res.id)}
-                        disabled={isSending === res.id}
-                        title={res.thank_you_sent ? t('admin.resendThankYou') : t('admin.sendThankYou')}
-                        className={`p-1.5 rounded transition-colors ${
-                          res.thank_you_sent 
-                            ? 'bg-purple-100 text-purple-600 hover:bg-purple-200' 
-                            : 'bg-stone-100 text-stone-400 hover:bg-purple-50 hover:text-purple-600'
-                        } ${isSending === res.id ? 'animate-pulse opacity-50' : ''}`}
-                      >
-                        <Heart className={`h-4 w-4 ${res.thank_you_sent ? 'fill-current' : ''}`} />
-                      </button>
-                    )}
+                    {res.status === 'paid' && (() => {
+                      // The thank-you goes out no earlier than 24h after the stay ends;
+                      // a premature click here is how a guest once got thanked before arriving.
+                      const thankYouAllowed = canSendThankYou(res.date_to);
+                      return (
+                        <button
+                          onClick={() => handleSendThankYou(res.id)}
+                          disabled={isSending === res.id || !thankYouAllowed}
+                          title={!thankYouAllowed ? t('admin.thankYouTooEarly') : (res.thank_you_sent ? t('admin.resendThankYou') : t('admin.sendThankYou'))}
+                          className={`p-1.5 rounded transition-colors ${
+                            !thankYouAllowed
+                              ? 'bg-stone-100 text-stone-300 cursor-not-allowed'
+                              : res.thank_you_sent
+                                ? 'bg-purple-100 text-purple-600 hover:bg-purple-200'
+                                : 'bg-stone-100 text-stone-400 hover:bg-purple-50 hover:text-purple-600'
+                          } ${isSending === res.id ? 'animate-pulse opacity-50' : ''}`}
+                        >
+                          <Heart className={`h-4 w-4 ${res.thank_you_sent ? 'fill-current' : ''}`} />
+                        </button>
+                      );
+                    })()}
                   </div>
                 </td>
               </tr>

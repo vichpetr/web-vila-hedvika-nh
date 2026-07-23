@@ -98,6 +98,20 @@ export function getPaymentDeadline(dateFrom: string, dueDaysBeforeArrival: numbe
   return addDays(dateFrom, -dueDaysBeforeArrival);
 }
 
+/**
+ * Earliest moment the post-stay thank-you email may be sent: 24 hours after the
+ * end of the stay. Check-out is 10:00 Prague time on date_to; 09:00 UTC covers it
+ * in both CET (exactly 10:00) and CEST (11:00, an hour of extra margin).
+ */
+export function thankYouEligibleFrom(dateTo: string): Date {
+  const checkout = new Date(`${dateTo.split('T')[0]}T09:00:00Z`);
+  return new Date(checkout.getTime() + 24 * 60 * 60 * 1000);
+}
+
+export function canSendThankYou(dateTo: string, now: Date = new Date()): boolean {
+  return now.getTime() >= thankYouEligibleFrom(dateTo).getTime();
+}
+
 export function parseDaysSetting(raw: string | undefined | null, fallback: number): number {
   const parsed = raw ? parseInt(raw, 10) : NaN;
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;

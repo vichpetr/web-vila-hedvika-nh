@@ -1,6 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { getThankYouEmailHtml } from "@vila-hedvika/shared";
+import { getThankYouEmailHtml, canSendThankYou, thankYouEligibleFrom } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
 
@@ -15,6 +15,15 @@ export async function POST(request: Request) {
 
     const res = await db.prepare("SELECT * FROM reservations WHERE id = ?").bind(id).first() as any;
     if (!res) return new Response("Reservation not found", { status: 404 });
+
+    // The thank-you email may go out no earlier than 24 hours after the end of the
+    // stay — the manual button must not beat the guest to the checkout.
+    if (!canSendThankYou(res.date_to)) {
+      const eligibleFrom = thankYouEligibleFrom(res.date_to);
+      return Response.json({
+        message: `Poděkování lze odeslat nejdříve 24 hodin po ukončení pobytu (od ${eligibleFrom.toLocaleString('cs-CZ', { timeZone: 'Europe/Prague' })}).`,
+      }, { status: 400 });
+    }
 
     const { Resend } = await import('resend');
     if (!runtime.env.RESEND_API_KEY) return new Response('Resend key missing', { status: 500 });

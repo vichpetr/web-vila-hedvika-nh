@@ -6,7 +6,8 @@ import {
   fetchFioTransactionsByPeriod,
   logAudit,
   buildReviewsData,
-  handleMcpMessage
+  handleMcpMessage,
+  canSendThankYou
 } from '@vila-hedvika/shared';
 
 export interface Env {
@@ -286,21 +287,24 @@ export default {
   },
 
   /**
-   * Core logic to find yesterday's guests and send emails
+   * Send the post-stay thank-you emails. Never earlier than 24 hours after the end
+   * of the stay (canSendThankYou); a 14-day lookback catches runs that were missed.
    */
   async processThankYouEmails(env: Env): Promise<void> {
     const db = env.DB;
     if (!db) return;
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const lookbackStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-    const { results: pendingThankYous } = await db.prepare(
-      "SELECT * FROM reservations WHERE date_to = ? AND status = 'paid' AND thank_you_sent = 0"
-    ).bind(yesterdayStr).all() as { results: any[] };
+    const { results: candidates } = await db.prepare(
+      "SELECT * FROM reservations WHERE date_to <= ? AND date_to >= ? AND status = 'paid' AND thank_you_sent = 0"
+    ).bind(today, lookbackStart).all() as { results: any[] };
 
-    if (!pendingThankYous || pendingThankYous.length === 0) return;
+    const pendingThankYous = (candidates || []).filter(res => canSendThankYou(res.date_to, now));
+
+    if (pendingThankYous.length === 0) return;
     if (!env.RESEND_API_KEY) return;
 
     const resend = new Resend(env.RESEND_API_KEY);
