@@ -25,8 +25,20 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
+    // Sent at most once, ever — claim the flag atomically so neither a double-click
+    // nor a concurrently running cron can produce a duplicate.
+    const claim = await db.prepare(
+      "UPDATE reservations SET thank_you_sent = 1 WHERE id = ? AND thank_you_sent = 0"
+    ).bind(id).run();
+    if (!claim.meta || claim.meta.changes === 0) {
+      return Response.json({ message: 'Poděkování už bylo tomuto hostovi odesláno.' }, { status: 400 });
+    }
+
     const { Resend } = await import('resend');
-    if (!runtime.env.RESEND_API_KEY) return new Response('Resend key missing', { status: 500 });
+    if (!runtime.env.RESEND_API_KEY) {
+      await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(id).run();
+      return new Response('Resend key missing', { status: 500 });
+    }
     const resend = new Resend(runtime.env.RESEND_API_KEY);
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
@@ -42,18 +54,20 @@ export async function POST(request: Request) {
       baseUrl
     };
 
-    const emailResponse = await getThankYouEmailHtml(emailData);
-    
-    await resend.emails.send({
-      from: 'Vila Hedvika <info@vila-hedvika.net>',
-      to: [res.email],
-      subject: `Děkujeme za Vaši návštěvu: Vila Hedvika`,
-      html: emailResponse.html,
-    });
+    try {
+      const emailResponse = await getThankYouEmailHtml(emailData);
 
-    await db.prepare("UPDATE reservations SET thank_you_sent = 1 WHERE id = ?")
-      .bind(id)
-      .run();
+      await resend.emails.send({
+        from: 'Vila Hedvika <info@vila-hedvika.net>',
+        to: [res.email],
+        subject: `Děkujeme za Vaši návštěvu: Vila Hedvika`,
+        html: emailResponse.html,
+      });
+    } catch (sendError) {
+      // Release the claim so the email can be retried.
+      await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(id).run();
+      throw sendError;
+    }
 
     return Response.json({ success: true });
 

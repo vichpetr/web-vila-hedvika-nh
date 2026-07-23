@@ -18,6 +18,26 @@ import {
 
 export const runtime = "edge";
 
+const TURNSTILE_VERIFY_ENDPOINT = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+/** Verifies the Cloudflare Turnstile token server-side. Returns false on any failure. */
+async function verifyTurnstileToken(secret: string, token: string, ip?: string): Promise<boolean> {
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.append('remoteip', ip);
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    const data = (await response.json()) as { success?: boolean };
+    return data.success === true;
+  } catch (error) {
+    console.error('Turnstile verification failed:', error);
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const data = await request.json();
@@ -31,7 +51,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    const { firstName, lastName, email, phone, dateFrom, dateTo, bookingToken } = result.data;
+    const { firstName, lastName, email, phone, dateFrom, dateTo, bookingToken, turnstileToken } = result.data;
     const { user } = await validateRequest();
 
     const runtime = getRuntime();
@@ -59,6 +79,19 @@ export async function POST(request: Request) {
     const hasValidToken = !!(bookingToken && runtime.env.FIO_ENCRYPTION_KEY &&
       await verifyBookingToken(bookingToken, runtime.env.FIO_ENCRYPTION_KEY));
     const source = isAdmin ? 'admin' : (hasValidToken ? 'link' : 'web');
+
+    // Cloudflare Turnstile — verified only when the secret is configured, so the form
+    // keeps working before setup. Admin-created reservations have no widget to solve.
+    const turnstileSecret = runtime.env.TURNSTILE_SECRET_KEY;
+    if (turnstileSecret && !isAdmin) {
+      const ip = request.headers.get('CF-Connecting-IP') ?? undefined;
+      if (!turnstileToken || !(await verifyTurnstileToken(turnstileSecret, turnstileToken, ip))) {
+        return Response.json({
+          error: 'captcha_failed',
+          message: 'Ověření proti robotům selhalo. Obnovte prosím stránku a zkuste to znovu.',
+        }, { status: 400 });
+      }
+    }
 
     let paymentDueDays = DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL;
     let paymentDueDate = '';

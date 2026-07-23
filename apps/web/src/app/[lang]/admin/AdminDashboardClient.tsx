@@ -241,23 +241,24 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                     </select>
 
                     {res.status === 'paid' && (() => {
-                      // The thank-you goes out no earlier than 24h after the stay ends;
-                      // a premature click here is how a guest once got thanked before arriving.
-                      const thankYouAllowed = canSendThankYou(res.date_to);
+                      // The thank-you goes out no earlier than 24h after the stay ends
+                      // and at most once, ever — the filled heart is just an indicator.
+                      const alreadySent = !!res.thank_you_sent;
+                      const thankYouAllowed = !alreadySent && canSendThankYou(res.date_to);
                       return (
                         <button
                           onClick={() => handleSendThankYou(res.id)}
                           disabled={isSending === res.id || !thankYouAllowed}
-                          title={!thankYouAllowed ? t('admin.thankYouTooEarly') : (res.thank_you_sent ? t('admin.resendThankYou') : t('admin.sendThankYou'))}
+                          title={alreadySent ? t('admin.thankYouAlreadySent') : (!thankYouAllowed ? t('admin.thankYouTooEarly') : t('admin.sendThankYou'))}
                           className={`p-1.5 rounded transition-colors ${
-                            !thankYouAllowed
-                              ? 'bg-stone-100 text-stone-300 cursor-not-allowed'
-                              : res.thank_you_sent
-                                ? 'bg-purple-100 text-purple-600 hover:bg-purple-200'
+                            alreadySent
+                              ? 'bg-purple-100 text-purple-600 cursor-default'
+                              : !thankYouAllowed
+                                ? 'bg-stone-100 text-stone-300 cursor-not-allowed'
                                 : 'bg-stone-100 text-stone-400 hover:bg-purple-50 hover:text-purple-600'
                           } ${isSending === res.id ? 'animate-pulse opacity-50' : ''}`}
                         >
-                          <Heart className={`h-4 w-4 ${res.thank_you_sent ? 'fill-current' : ''}`} />
+                          <Heart className={`h-4 w-4 ${alreadySent ? 'fill-current' : ''}`} />
                         </button>
                       );
                     })()}

@@ -309,6 +309,14 @@ export default {
 
     const resend = new Resend(env.RESEND_API_KEY);
     for (const res of pendingThankYous) {
+      // Claim the flag atomically BEFORE sending: if another trigger (web endpoint,
+      // manual run, admin button) already sent or is sending, this is a no-op and
+      // the guest never gets the email twice.
+      const claim = await db.prepare(
+        "UPDATE reservations SET thank_you_sent = 1 WHERE id = ? AND thank_you_sent = 0"
+      ).bind(res.id).run();
+      if (!claim.meta || claim.meta.changes === 0) continue;
+
       try {
         const emailData = {
           firstName: res.first_name,
@@ -330,9 +338,10 @@ export default {
           html: emailResponse.html,
         });
 
-        await db.prepare("UPDATE reservations SET thank_you_sent = 1 WHERE id = ?").bind(res.id).run();
         await logAudit(db, 'email', `Sent: Thank you email to ${res.email}`, { reservationId: res.id });
       } catch (e: any) {
+        // Release the claim so the next run can retry.
+        await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
         await logAudit(db, 'email', `Failed: Thank you email to ${res.email}: ${e.message}`, { reservationId: res.id });
       }
     }

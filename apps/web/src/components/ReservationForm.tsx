@@ -2,7 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { getTranslations } from '@/i18n/utils';
+import Turnstile from './Turnstile';
 import { Loader2, CheckCircle2 } from 'lucide-react';
+
+// Public Turnstile site key, baked in at build time (the secret stays server-side).
+// When unset, the widget is not rendered and the server skips verification too.
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -34,6 +39,8 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
   // Null until the API answers — showing a hardcoded default would quote the guest a
   // price that may not be the real one.
   const [pricePerNight, setPricePerNight] = useState<number | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   useEffect(() => {
     fetch('/api/availability')
@@ -64,6 +71,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
     if (!formData.lastName) newErrors.lastName = t('booking.validation.lastName');
     if (!emailRegex.test(formData.email)) newErrors.email = t('booking.validation.email');
     if (!phoneRegex.test(formData.phone)) newErrors.phone = t('booking.validation.phone');
+    if (TURNSTILE_SITE_KEY && !turnstileToken) newErrors.turnstile = t('booking.validation.captcha');
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -83,6 +91,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
           dateFrom: startDate,
           dateTo: endDate,
           ...(bookingToken ? { bookingToken } : {}),
+          ...(turnstileToken ? { turnstileToken } : {}),
         }),
       });
 
@@ -96,6 +105,8 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
       } else {
         const res = await response.json() as { message?: string };
         alert(res.message || 'Chyba při rezervaci');
+        // Turnstile tokens are single-use — a failed submit needs a fresh one.
+        setTurnstileReset(prev => prev + 1);
       }
     } catch (err) {
       alert('Chyba spojení');
@@ -222,8 +233,23 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
             {errors.phone && <p className="text-red-500 text-[10px] mt-1">{errors.phone}</p>}
           </div>
           
-          <button 
-            type="submit" 
+          {TURNSTILE_SITE_KEY && (
+            <div className="pt-2">
+              <Turnstile
+                siteKey={TURNSTILE_SITE_KEY}
+                lang={lang}
+                resetSignal={turnstileReset}
+                onToken={(token) => {
+                  setTurnstileToken(token);
+                  if (token) setErrors(prev => ({ ...prev, turnstile: '' }));
+                }}
+              />
+              {errors.turnstile && <p className="text-red-500 text-[10px] mt-1 text-center">{errors.turnstile}</p>}
+            </div>
+          )}
+
+          <button
+            type="submit"
             disabled={isSubmitting || !endDate}
             className="w-full bg-stone-800 text-white py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors shadow-md mt-4 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >

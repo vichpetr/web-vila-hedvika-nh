@@ -9,6 +9,8 @@ export const bookingSchema = z.object({
   dateTo: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
   // One-time bypass link issued by an admin for short-notice bookings.
   bookingToken: z.string().optional(),
+  // Cloudflare Turnstile response; verified server-side when the secret is configured.
+  turnstileToken: z.string().optional(),
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;

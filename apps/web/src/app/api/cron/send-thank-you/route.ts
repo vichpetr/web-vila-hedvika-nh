@@ -49,6 +49,13 @@ export async function GET(request: Request) {
 
     // 3. Send emails
     for (const res of pendingThankYous) {
+      // Claim the flag atomically BEFORE sending — another trigger (cron worker,
+      // admin button) may be processing the same reservation at the same time.
+      const claim = await db.prepare(
+        "UPDATE reservations SET thank_you_sent = 1 WHERE id = ? AND thank_you_sent = 0"
+      ).bind(res.id).run();
+      if (!claim.meta || claim.meta.changes === 0) continue;
+
       try {
         const emailData = {
           firstName: res.first_name,
@@ -71,13 +78,10 @@ export async function GET(request: Request) {
           html: emailResponse.html,
         });
 
-        // 4. Mark as sent
-        await db.prepare("UPDATE reservations SET thank_you_sent = 1 WHERE id = ?")
-          .bind(res.id)
-          .run();
-        
         successCount++;
       } catch (e) {
+        // Release the claim so the next run can retry.
+        await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
         console.error(`Failed to send thank you to ${res.email}:`, e);
         errorCount++;
       }
