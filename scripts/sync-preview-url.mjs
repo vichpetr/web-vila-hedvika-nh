@@ -8,11 +8,16 @@ try {
   // 1. Get current branch name
   const branch = execSync('git rev-parse --abbrev-ref HEAD').toString().trim();
   
-  // 2. Format branch for Cloudflare URL (lowercase, alphanumeric/hyphens only)
+  // 2. Format branch for Cloudflare URL (lowercase, alphanumeric/hyphens only).
+  // Cloudflare Pages truncates the branch alias to 28 characters — without the same
+  // truncation here, GOOGLE_REDIRECT_URI points to a non-existent host and Google
+  // rejects the login with redirect_uri_mismatch.
   const cleanBranch = branch.toLowerCase()
     .replace(/[^a-z0-9]/g, '-')
     .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 28)
+    .replace(/-+$/, '');
 
   for (const configPath of CONFIG_PATHS) {
     if (!fs.existsSync(configPath)) continue;
