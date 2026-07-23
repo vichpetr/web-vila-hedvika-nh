@@ -1,7 +1,7 @@
 {
   "linkset": [
     {
-      "anchor": "https://web-vila-hedvika-nh-cron.petr-c3c.workers.dev/mcp",
+      "anchor": "https://mcp.vila-hedvika.net/mcp",
       "service-desc": [
         { "href": "https://www.vila-hedvika.net/.well-known/mcp/server-card.json", "type": "application/json" }
       ],
@@ -19,12 +19,12 @@
       ]
     },
     {
-      "anchor": "https://web-vila-hedvika-nh-cron.petr-c3c.workers.dev/reviews",
+      "anchor": "https://mcp.vila-hedvika.net/reviews",
       "service-doc": [
         { "href": "https://www.vila-hedvika.net/llms.txt", "type": "text/markdown" }
       ],
       "status": [
-        { "href": "https://web-vila-hedvika-nh-cron.petr-c3c.workers.dev/reviews", "type": "application/json" }
+        { "href": "https://mcp.vila-hedvika.net/reviews", "type": "application/json" }
       ]
     }
   ]

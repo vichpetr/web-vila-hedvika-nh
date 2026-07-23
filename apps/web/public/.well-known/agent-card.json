@@ -5,7 +5,7 @@
   "url": "https://www.vila-hedvika.net",
   "supportedInterfaces": [
     { "url": "https://www.vila-hedvika.net", "protocol": "https" },
-    { "url": "https://web-vila-hedvika-nh-cron.petr-c3c.workers.dev/mcp", "protocol": "mcp" }
+    { "url": "https://mcp.vila-hedvika.net/mcp", "protocol": "mcp" }
   ],
   "capabilities": [
     "information-retrieval",

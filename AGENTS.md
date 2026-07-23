@@ -67,7 +67,7 @@ Zone-file podoba:
 
 ```
 _index._agents.vila-hedvika.net. 3600 IN SVCB 1 www.vila-hedvika.net. alpn="h2" port="443"
-_mcp._agents.vila-hedvika.net.   3600 IN SVCB 1 web-vila-hedvika-nh-cron.petr-c3c.workers.dev. alpn="mcp" port="443"
+_mcp._agents.vila-hedvika.net.   3600 IN SVCB 1 mcp.vila-hedvika.net. alpn="mcp" port="443"
 ```
 
 V Cloudflare dashboardu (DNS → Records → Add record, typ **SVCB**):
@@ -77,10 +77,12 @@ V Cloudflare dashboardu (DNS → Records → Add record, typ **SVCB**):
 | Name | `_index._agents` | `_mcp._agents` |
 | TTL | 1 h | 1 h |
 | Priority | 1 | 1 |
-| Target | `www.vila-hedvika.net.` | `web-vila-hedvika-nh-cron.petr-c3c.workers.dev.` |
+| Target | `www.vila-hedvika.net.` | `mcp.vila-hedvika.net.` |
 | Value | `alpn="h2" port="443"` | `alpn="mcp" port="443"` |
 
-Pozn.: `alpn="mcp"` je hodnota navržená draftem (zatím neregistrovaná u IANA) — pro
+Pozn.: `mcp.vila-hedvika.net` je Workers Custom Domain navěšená na cron worker
+(obyčejný CNAME na workers.dev by nefungoval — worker musí mít hostname binding).
+`alpn="mcp"` je hodnota navržená draftem (zatím neregistrovaná u IANA) — pro
 DNS-AID je to zamýšlený zápis. Cesta `/mcp` se v SVCB nepřenáší; klient ji zjistí
 z `/.well-known/mcp/server-card.json`.
 
