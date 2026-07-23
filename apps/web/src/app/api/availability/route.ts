@@ -14,6 +14,7 @@ export async function GET(request: Request) {
     const db = runtime.env.DB;
     let settings: any = {};
     let dbReservations: any[] = [];
+    const cancelledEventIds = new Set<string>();
 
     if (db) {
       // 1. Fetch settings
@@ -25,6 +26,15 @@ export async function GET(request: Request) {
         "SELECT date_from, date_to, status FROM reservations WHERE status != 'cancelled'"
       ).all();
       dbReservations = resData || [];
+
+      // Google events of cancelled reservations must not block the calendar even
+      // when their deletion in Google Calendar failed and the event is still there.
+      const { results: cancelledRows } = await db.prepare(
+        "SELECT google_event_id FROM reservations WHERE status = 'cancelled' AND google_event_id IS NOT NULL AND google_event_id != ''"
+      ).all();
+      for (const row of (cancelledRows || []) as { google_event_id: string }[]) {
+        cancelledEventIds.add(row.google_event_id);
+      }
     }
 
     const season = {
@@ -74,6 +84,8 @@ export async function GET(request: Request) {
     const finalOccupied = [
       ...dbReservations.map(r => ({ start: r.date_from, end: r.date_to, status: r.status })),
       ...googleOccupied
+        .filter((e: any) => !e.id || !cancelledEventIds.has(e.id))
+        .map((e: any) => ({ start: e.start, end: e.end, status: e.status }))
     ];
 
     return Response.json({

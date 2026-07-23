@@ -88,6 +88,7 @@ export async function getOccupiedDates(env: any) {
 
     const data: any = await response.json();
     return (data.items || []).map((event: any) => ({
+      id: event.id,
       start: event.start?.date || event.start?.dateTime,
       end: event.end?.date || event.end?.dateTime,
       status: event.summary?.includes('[PENDING]') ? 'pending' : 'confirmed'
@@ -170,7 +171,8 @@ export async function deleteCalendarEvent(env: any, eventId: string) {
       headers: { Authorization: `Bearer ${token}` }
     });
 
-    return response.ok;
+    // 404/410 = the event is already gone, which is exactly the state we want.
+    return response.ok || response.status === 404 || response.status === 410;
   } catch (error) {
     console.error('Error deleting Google Calendar event:', error);
     throw error;

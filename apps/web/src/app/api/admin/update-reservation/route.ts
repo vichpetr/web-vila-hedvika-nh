@@ -19,7 +19,14 @@ export async function POST(request: Request) {
       try {
         const { updateCalendarEvent, deleteCalendarEvent } = await import('@/lib/calendar');
         if (status === 'cancelled') {
-          await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+          // Clear the event id only on confirmed deletion — a kept id lets the daily
+          // repair pass retry, and the availability API ignores it either way.
+          const deleted = await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+          if (deleted) {
+            await db.prepare("UPDATE reservations SET google_event_id = '' WHERE id = ?").bind(id).run();
+          } else {
+            console.error(`Calendar event ${reservation.google_event_id} could not be deleted for reservation ${id}`);
+          }
         } else {
           await updateCalendarEvent(runtime.env, reservation.google_event_id, {
             firstName: reservation.first_name,

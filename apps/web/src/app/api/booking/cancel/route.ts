@@ -23,7 +23,10 @@ export async function POST(request: Request) {
     if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID && reservation.google_event_id) {
       try {
         const { deleteCalendarEvent } = await import('@/lib/calendar');
-        await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+        const deleted = await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+        if (deleted) {
+          await db.prepare("UPDATE reservations SET google_event_id = '' WHERE id = ?").bind(id).run();
+        }
       } catch (e) {
         console.error('Calendar error during cancel:', e);
       }

@@ -90,7 +90,10 @@ export async function GET(request: Request) {
         if (hasGoogleCreds && res.google_event_id) {
           try {
             const { deleteCalendarEvent } = await import('@/lib/calendar');
-            await deleteCalendarEvent(runtime.env, res.google_event_id);
+            const deleted = await deleteCalendarEvent(runtime.env, res.google_event_id);
+            if (deleted) {
+              await db.prepare("UPDATE reservations SET google_event_id = '' WHERE id = ?").bind(res.id).run();
+            }
           } catch (e) {
             console.error('Calendar delete error during auto-cancel:', e);
           }
@@ -152,6 +155,29 @@ export async function GET(request: Request) {
       }
     }
 
+    // Repair pass: cancelled reservations whose Google event survived a failed
+    // deletion still block the public calendar — retry the delete daily and clear
+    // the event id once it is confirmed gone.
+    let calendarDeleted = 0;
+    if (hasGoogleCreds) {
+      const { results: staleCancelled } = await db.prepare(
+        "SELECT id, google_event_id FROM reservations WHERE status = 'cancelled' AND google_event_id IS NOT NULL AND google_event_id != ''"
+      ).all() as { results: { id: number; google_event_id: string }[] };
+
+      for (const res of staleCancelled || []) {
+        try {
+          const { deleteCalendarEvent } = await import('@/lib/calendar');
+          const deleted = await deleteCalendarEvent(runtime.env, res.google_event_id);
+          if (deleted) {
+            await db.prepare("UPDATE reservations SET google_event_id = '' WHERE id = ?").bind(res.id).run();
+            calendarDeleted++;
+          }
+        } catch (e) {
+          console.error(`Calendar cleanup error for cancelled reservation #${res.id}:`, e);
+        }
+      }
+    }
+
     // Repair pass: paid reservations whose Google event may still carry [PENDING]
     // (payments paired by the cron worker cannot touch the calendar).
     let calendarSynced = 0;
@@ -179,7 +205,7 @@ export async function GET(request: Request) {
       }
     }
 
-    return Response.json({ today, dueDays, remindersSent, cancelled, calendarSynced });
+    return Response.json({ today, dueDays, remindersSent, cancelled, calendarSynced, calendarDeleted });
   } catch (error) {
     console.error('Payment lifecycle cron error:', error);
     return new Response('Internal error', { status: 500 });
