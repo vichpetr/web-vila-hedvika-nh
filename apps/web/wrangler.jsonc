@@ -21,7 +21,8 @@
     {
       "binding": "DB",
       "database_name": "vila-hedvika-db-prod",
-      "database_id": "eaa442f5-a4a1-4e7b-891a-b5cfa2d939d3"
+      "database_id": "eaa442f5-a4a1-4e7b-891a-b5cfa2d939d3",
+      "migrations_dir": "migrations"
     }
   ],
   "r2_buckets": [
@@ -34,8 +35,8 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "GOOGLE_REDIRECT_URI": "https://feat-mcp-custom-domain.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
-        "APP_URL": "https://feat-mcp-custom-domain.web-vila-hedvika-nh.pages.dev",
+        "GOOGLE_REDIRECT_URI": "https://claude-d1-auto-migrations.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
+        "APP_URL": "https://claude-d1-auto-migrations.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
         "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
@@ -44,7 +45,8 @@
         {
           "binding": "DB",
           "database_name": "vila-hedvika-db-preview",
-          "database_id": "055802ec-d3d6-4b4c-a874-510a32564852"
+          "database_id": "055802ec-d3d6-4b4c-a874-510a32564852",
+          "migrations_dir": "migrations"
         }
       ],
       "r2_buckets": [

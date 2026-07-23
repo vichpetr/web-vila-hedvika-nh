@@ -11,10 +11,10 @@
     "build": "next build",
     "lint": "eslint .",
     "pages:build": "npx @cloudflare/next-on-pages",
-    "db:init:local": "npx wrangler d1 execute DB --local --file=./schema.sql --config wrangler.jsonc --persist-to ../../.wrangler && npx wrangler d1 execute DB --local --file=./migrations/0001_seed_new_settings.sql --config wrangler.jsonc --persist-to ../../.wrangler",
-    "db:init:remote:prod": "wrangler d1 execute vila-hedvika-db-prod --remote --file=./schema.sql --config wrangler.jsonc",
-    "db:init:remote:preview": "wrangler d1 execute vila-hedvika-db-preview --remote --file=./schema.sql --config wrangler.jsonc",
-    "db:init:remote:all": "npm run db:init:remote:prod && npm run db:init:remote:preview"
+    "db:init:local": "npx wrangler d1 execute DB --local --file=./schema.sql --config wrangler.jsonc --persist-to ../../.wrangler && node ../../scripts/mark-local-migrations-applied.mjs",
+    "db:migrate:local": "npx wrangler d1 migrations apply DB --local --config wrangler.jsonc --persist-to ../../.wrangler",
+    "db:migrate:preview": "npx wrangler d1 migrations apply DB --remote --env preview --config wrangler.jsonc",
+    "db:migrate:prod": "npx wrangler d1 migrations apply DB --remote --config wrangler.jsonc"
   },
   "dependencies": {
     "@lucia-auth/adapter-sqlite": "^3.0.2",
