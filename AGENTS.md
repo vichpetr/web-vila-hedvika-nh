@@ -56,3 +56,41 @@ skenery hledající *response header* je neuznají.
 
 Kdyby v budoucnu měli agenti opravdu *rezervovat* jménem hosta, teprve pak dává smysl
 OAuth vrstva — a postavila by se doopravdy, ne jako placeholder.
+
+## DNS-AID záznamy (DNS for AI Discovery)
+
+Dva SVCB záznamy v Cloudflare DNS (zóna `vila-hedvika.net`) + DNSSEC. Pravdivé: index
+míří na web s agent-card, `_mcp` na reálný MCP server. **Žádný `_a2a`** — A2A server
+neexistuje, záznam by lhal.
+
+Zone-file podoba:
+
+```
+_index._agents.vila-hedvika.net. 3600 IN SVCB 1 www.vila-hedvika.net. alpn="h2" port="443"
+_mcp._agents.vila-hedvika.net.   3600 IN SVCB 1 web-vila-hedvika-nh-cron.petr-c3c.workers.dev. alpn="mcp" port="443"
+```
+
+V Cloudflare dashboardu (DNS → Records → Add record, typ **SVCB**):
+
+| pole | záznam 1 (index) | záznam 2 (MCP) |
+|---|---|---|
+| Name | `_index._agents` | `_mcp._agents` |
+| TTL | 1 h | 1 h |
+| Priority | 1 | 1 |
+| Target | `www.vila-hedvika.net.` | `web-vila-hedvika-nh-cron.petr-c3c.workers.dev.` |
+| Value | `alpn="h2" port="443"` | `alpn="mcp" port="443"` |
+
+Pozn.: `alpn="mcp"` je hodnota navržená draftem (zatím neregistrovaná u IANA) — pro
+DNS-AID je to zamýšlený zápis. Cesta `/mcp` se v SVCB nepřenáší; klient ji zjistí
+z `/.well-known/mcp/server-card.json`.
+
+**DNSSEC** (skener ho vyžaduje): Cloudflare → doména → DNS → Settings → **Enable
+DNSSEC** → zobrazený DS záznam vlož u registrátora domény (u Cloudflare Registrar se
+propíše sám). Ověření: `dig +short DS vila-hedvika.net` musí vrátit DS záznam.
+
+Ověření záznamů:
+
+```
+dig +short SVCB _index._agents.vila-hedvika.net
+dig +short SVCB _mcp._agents.vila-hedvika.net
+```
