@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, memo } from 'react';
 import { getTranslations } from '@/i18n/utils';
+import { NAP } from '@/lib/business';
 import { ChevronLeft, ChevronRight, AlertCircle, Loader2 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -13,13 +14,16 @@ function cn(...inputs: ClassValue[]) {
 interface Props {
   lang: string;
   onRangeSelect: (start: string | null, end: string | null) => void;
+  /** Admin-issued bypass token — lifts the short-notice booking restriction. */
+  bookingToken?: string | null;
 }
 
 // Use memo to prevent unnecessary re-renders
-const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
+const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props) => {
   const t = getTranslations(lang as any);
   const [occupiedDates, setOccupiedDates] = useState<any[]>([]);
   const [season, setSeason] = useState({ start: '04-01', end: '09-30' });
+  const [minDaysBeforeArrival, setMinDaysBeforeArrival] = useState(0);
   const [loading, setLoading] = useState(true);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -43,16 +47,18 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
 
   useEffect(() => {
     setLoading(true);
-    fetch('/api/availability')
+    const url = bookingToken ? `/api/availability?rt=${encodeURIComponent(bookingToken)}` : '/api/availability';
+    fetch(url)
       .then(res => res.json())
       .then(json => {
-        const data = json as { occupied?: any[], season?: any, pricePerNight?: number };
+        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number };
         setOccupiedDates(data.occupied || []);
         if (data.season) setSeason(data.season);
+        setMinDaysBeforeArrival(typeof data.minDaysBeforeArrival === 'number' ? data.minDaysBeforeArrival : 0);
         setLoading(false);
       })
       .catch(() => setLoading(false));
-  }, [refreshTrigger]);
+  }, [refreshTrigger, bookingToken]);
 
   // Use a temporary variable to track selection to avoid excessive calls to onRangeSelect
   const handleDateClick = (date: string, disabled: boolean) => {
@@ -135,26 +141,31 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
             
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
             const status = getStatus(dateStr);
-            const isPast = new Date(dateStr) < new Date(new Date().setHours(0,0,0,0));
+            const todayStart = new Date(new Date().setHours(0,0,0,0));
+            const isPast = new Date(dateStr) < todayStart;
+            // Short-notice dates cannot be booked online — the guest has to call.
+            const minBookable = new Date(todayStart);
+            minBookable.setDate(minBookable.getDate() + minDaysBeforeArrival);
+            const tooSoon = !isPast && new Date(dateStr) < minBookable;
             const outOfSeason = isOutOfSeason(dateStr);
             const selected = isSelected(dateStr);
             const inRange = isInRange(dateStr);
-            const disabled = !!status || isPast || outOfSeason;
+            const disabled = !!status || isPast || tooSoon || outOfSeason;
 
             return (
-              <div 
+              <div
                 key={dateStr}
                 onClick={() => handleDateClick(dateStr, disabled)}
                 className={cn(
                   "h-9 flex items-center justify-center rounded border text-[11px] font-medium transition-all select-none cursor-pointer",
                   status === 'paid' || status === 'confirmed' || status === 'reserved' ? "bg-red-50 text-red-600 border-red-100 cursor-not-allowed" :
                   status === 'pending' ? "bg-amber-50 text-amber-700 border-amber-100 cursor-not-allowed" :
-                  isPast || outOfSeason ? "bg-stone-50 text-stone-500 border-transparent cursor-not-allowed" :
+                  isPast || tooSoon || outOfSeason ? "bg-stone-50 text-stone-500 border-transparent cursor-not-allowed" :
                   selected ? "bg-stone-800 text-white border-stone-800 scale-105 z-10 shadow-sm" :
                   inRange ? "bg-stone-200 text-stone-800 border-stone-300" :
                   "bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200"
                 )}
-                title={status === 'pending' ? t('calendar.pending') : (status ? t('calendar.occupied') : (outOfSeason ? t('calendar.outOfSeason') : ''))}
+                title={status === 'pending' ? t('calendar.pending') : (status ? t('calendar.occupied') : (tooSoon ? t('calendar.tooSoon') : (outOfSeason ? t('calendar.outOfSeason') : '')))}
               >
                 {day}
               </div>
@@ -181,7 +192,15 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect }: Props) => {
       </div>
       
       <p className="text-stone-500 text-sm text-center mb-6">{t('booking.calendarHelp')}</p>
-      
+
+      {!loading && minDaysBeforeArrival > 0 && (
+        <p className="text-stone-500 text-xs text-center -mt-4 mb-6">
+          {t('booking.phoneNotice').split('{phone}')[0].replace('{days}', String(minDaysBeforeArrival))}
+          <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="font-semibold text-stone-700 hover:underline whitespace-nowrap">{NAP.phone}</a>
+          {t('booking.phoneNotice').split('{phone}')[1] || ''}
+        </p>
+      )}
+
       {loading ? (
         <div className="flex justify-center items-center h-48">
           <Loader2 className="animate-spin h-8 w-8 text-stone-800" />

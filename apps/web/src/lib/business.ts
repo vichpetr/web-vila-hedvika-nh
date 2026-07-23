@@ -10,6 +10,9 @@ export const NAP = {
   name: "Vila Hedvika",
   email: "info@vila-hedvika.net",
 
+  /** Owner's phone — short-notice bookings are arranged on this number. */
+  phone: "+420 733 571 927",
+
   /** A village: no street name, the číslo popisné alone is the whole address line. */
   streetAddress: "Nové Hrady 118",
   postalCode: "539 45",
@@ -97,6 +100,7 @@ export function buildLodgingSchema(opts: {
     url: `${siteUrl}/${lang}`,
     image: `${siteUrl}${imageUrl}`,
     email: NAP.email,
+    telephone: NAP.phone,
     address,
     geo: {
       "@type": "GeoCoordinates",

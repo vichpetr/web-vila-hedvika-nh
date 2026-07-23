@@ -1,11 +1,19 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { 
-  bookingSchema, 
-  calculatePrice, 
+import {
+  bookingSchema,
+  calculatePrice,
   generateVariableSymbol,
   getClientEmailHtml,
-  getAdminEmailHtml
+  getAdminEmailHtml,
+  verifyBookingToken,
+  toDateOnly,
+  daysBetween,
+  getPaymentDeadline,
+  parseDaysSetting,
+  DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL,
+  DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
+  CONTACT_PHONE
 } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
@@ -23,7 +31,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    const { firstName, lastName, email, phone, dateFrom, dateTo } = result.data;
+    const { firstName, lastName, email, phone, dateFrom, dateTo, bookingToken } = result.data;
     const { user } = await validateRequest();
 
     const runtime = getRuntime();
@@ -35,6 +43,54 @@ export async function POST(request: Request) {
     let qrCodeUrl = '';
     let bankAccount = '';
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+
+    // Date sanity: date-only strings, arrival before departure and not in the past.
+    const arrival = dateFrom.split('T')[0];
+    const departure = dateTo.split('T')[0];
+    const today = toDateOnly(new Date());
+    if (daysBetween(arrival, departure) <= 0) {
+      return Response.json({ message: 'Datum odjezdu musí být po datu příjezdu.' }, { status: 400 });
+    }
+    if (daysBetween(today, arrival) < 0) {
+      return Response.json({ message: 'Termín rezervace nemůže být v minulosti.' }, { status: 400 });
+    }
+
+    const isAdmin = user?.role === 'admin';
+    const hasValidToken = !!(bookingToken && runtime.env.FIO_ENCRYPTION_KEY &&
+      await verifyBookingToken(bookingToken, runtime.env.FIO_ENCRYPTION_KEY));
+    const source = isAdmin ? 'admin' : (hasValidToken ? 'link' : 'web');
+
+    let paymentDueDays = DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL;
+    let paymentDueDate = '';
+    let exemptFromAutoCancel = false;
+
+    if (db) {
+      // Web bookings must be made at least N days ahead; later than that the guest
+      // has to call. Admins and admin-issued links bypass the cutoff.
+      const { results: lifecycleSettings } = await db.prepare(
+        "SELECT key, value FROM settings WHERE key IN ('booking_min_days_before_arrival', 'payment_due_days_before_arrival')"
+      ).all();
+      const lifecycleMap = Object.fromEntries((lifecycleSettings || []).map((s: any) => [s.key, s.value]));
+      const minDays = parseDaysSetting(lifecycleMap['booking_min_days_before_arrival'], DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL);
+      paymentDueDays = parseDaysSetting(lifecycleMap['payment_due_days_before_arrival'], DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL);
+
+      const daysUntilArrival = daysBetween(today, arrival);
+      if (!isAdmin && !hasValidToken && daysUntilArrival < minDays) {
+        return Response.json({
+          error: 'too_late_for_web_booking',
+          message: `Rezervaci přes web lze vytvořit nejpozději ${minDays} dní před příjezdem. Zavolejte nám prosím na ${CONTACT_PHONE} a termín domluvíme telefonicky.`,
+        }, { status: 400 });
+      }
+
+      // If the payment deadline already passed when the reservation is created
+      // (short-notice booking via admin or link), the auto-cancel rules do not apply
+      // and the payment is due by arrival instead.
+      paymentDueDate = getPaymentDeadline(arrival, paymentDueDays);
+      exemptFromAutoCancel = daysBetween(today, paymentDueDate) <= 0;
+      if (exemptFromAutoCancel) {
+        paymentDueDate = arrival;
+      }
+    }
 
     if (db) {
       // Link to user if not logged in but email matches
@@ -95,8 +151,8 @@ export async function POST(request: Request) {
       }
 
       await db.prepare(
-        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(userId, firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, new Date().toISOString()).run();
+        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, source, exempt_from_auto_cancel, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(userId, firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, source, exemptFromAutoCancel ? 1 : 0, new Date().toISOString()).run();
     }
 
     // Email
@@ -128,7 +184,8 @@ export async function POST(request: Request) {
           bankAccount,
           templateCs,
           templateEn,
-          qrCodeUrl
+          qrCodeUrl,
+          paymentDueDate
         };
 
         // Send to client

@@ -30,6 +30,12 @@ export const reservations = sqliteTable('reservations', {
   variableSymbol: text('variable_symbol'),
   googleEventId: text('google_event_id'),
   thankYouSent: integer('thank_you_sent', { mode: 'boolean' }).default(false).notNull(),
+  // 'web' | 'admin' | 'link' — how the reservation entered the system
+  source: text('source').default('web').notNull(),
+  // Reservations created after the payment deadline had already passed (short-notice
+  // bookings via admin or a bypass link) are exempt from automatic cancellation.
+  exemptFromAutoCancel: integer('exempt_from_auto_cancel', { mode: 'boolean' }).default(false).notNull(),
+  paymentReminderSent: integer('payment_reminder_sent', { mode: 'boolean' }).default(false).notNull(),
   createdAt: text('created_at').notNull(),
 });
 

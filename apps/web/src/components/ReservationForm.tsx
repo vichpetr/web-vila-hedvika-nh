@@ -14,9 +14,11 @@ interface Props {
   lang: string;
   startDate: string | null;
   endDate: string | null;
+  /** Admin-issued bypass token — allows short-notice bookings. */
+  bookingToken?: string | null;
 }
 
-export default function ReservationForm({ lang, startDate, endDate }: Props) {
+export default function ReservationForm({ lang, startDate, endDate, bookingToken }: Props) {
   const t = getTranslations(lang as any);
   const containerRef = useRef<HTMLDivElement>(null);
   
@@ -80,6 +82,7 @@ export default function ReservationForm({ lang, startDate, endDate }: Props) {
           ...formData,
           dateFrom: startDate,
           dateTo: endDate,
+          ...(bookingToken ? { bookingToken } : {}),
         }),
       });
 

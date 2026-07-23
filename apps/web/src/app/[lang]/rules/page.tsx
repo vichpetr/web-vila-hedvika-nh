@@ -1,9 +1,11 @@
 import { getDB } from "@/lib/cloudflare";
 import { getTranslations } from "@/i18n/utils";
 import Link from "next/link";
-import { Check, AlertTriangle } from "lucide-react";
+import { Check, AlertTriangle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { buildAlternates, buildOpenGraph, isLang } from "@/lib/site";
+import { NAP } from "@/lib/business";
+import { DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL, parseDaysSetting } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
 
@@ -52,6 +54,8 @@ export default async function RulesPage({
   }
 
   const houseRules = settingsMap[`house_rules_${lang}`] || t('rules.houseRulesItems');
+  const bookingMinDays = parseDaysSetting(settingsMap['booking_min_days_before_arrival'], DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL);
+  const shortNoticeParts = t('rules.shortNoticeNote').replace('{days}', String(bookingMinDays)).split('{phone}');
   // No hardcoded fallback: a stale default here silently quoted guests a price that
   // was never real. If settings are unreachable, say so instead of inventing one.
   const pricePerNight = settingsMap['price_per_night'] || null;
@@ -86,6 +90,14 @@ export default async function RulesPage({
               <div className="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap text-base">
                 {houseRules}
               </div>
+              <div className="mt-6 flex items-start bg-stone-50 border border-stone-200 rounded-xl p-4">
+                <AlertTriangle className="h-5 w-5 text-amber-500 mr-3 shrink-0 mt-0.5" />
+                <p className="text-stone-600 text-sm">
+                  {shortNoticeParts[0]}
+                  <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="font-semibold text-stone-800 hover:underline whitespace-nowrap">{NAP.phone}</a>
+                  {shortNoticeParts[1] || ''}
+                </p>
+              </div>
             </section>
           </div>
 
@@ -113,8 +125,14 @@ export default async function RulesPage({
 
             <section className="bg-stone-800 text-white p-5 sm:p-8 rounded-2xl shadow-lg">
               <h2 className="text-xl font-bold mb-4">{t('rules.questionTitle')}</h2>
-              <p className="text-stone-300 text-sm mb-6">
+              <p className="text-stone-300 text-sm mb-4">
                 {t('rules.questionText')}
+              </p>
+              <p className="text-stone-300 text-sm mb-6 flex items-center">
+                <Phone className="h-4 w-4 mr-2 shrink-0" />
+                <span>{t('rules.callUs')}:{' '}
+                  <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="font-semibold text-white hover:underline whitespace-nowrap">{NAP.phone}</a>
+                </span>
               </p>
               <Link href={`/${lang}#booking`} className="block w-full text-center bg-white text-stone-900 py-3 rounded-md font-bold hover:bg-stone-100 transition-colors">
                 {t('rules.goToBooking')}

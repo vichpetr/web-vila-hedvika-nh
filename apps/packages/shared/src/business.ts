@@ -7,6 +7,8 @@ export const bookingSchema = z.object({
   phone: z.string().regex(/^(\+420|\+421)?\s?[1-9][0-9]{2}\s?[0-9]{3}\s?[0-9]{3}$/, 'Neplatný telefon.'),
   dateFrom: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
   dateTo: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
+  // One-time bypass link issued by an admin for short-notice bookings.
+  bookingToken: z.string().optional(),
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
@@ -64,6 +66,41 @@ export function calculatePrice(dateFrom: string, dateTo: string, pricePerNight: 
   const to = new Date(dateTo);
   const diffNights = Math.ceil(Math.abs(to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
   return diffNights * pricePerNight;
+}
+
+/** Defaults for the reservation-lifecycle settings; the live values are admin-managed
+ *  in the settings table (booking_min_days_before_arrival, payment_due_days_before_arrival). */
+export const DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL = 5;
+export const DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL = 10;
+/** The payment reminder goes out this many days before the auto-cancel date. */
+export const PAYMENT_REMINDER_DAYS_BEFORE_CANCEL = 2;
+
+/** YYYY-MM-DD in UTC. All reservation dates are stored date-only, so comparisons stay in UTC. */
+export function toDateOnly(d: Date): string {
+  return d.toISOString().split('T')[0];
+}
+
+export function addDays(dateStr: string, days: number): string {
+  const d = new Date(`${dateStr.split('T')[0]}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return toDateOnly(d);
+}
+
+/** Whole days from `fromStr` to `toStr` (negative when `toStr` is in the past). */
+export function daysBetween(fromStr: string, toStr: string): number {
+  const from = new Date(`${fromStr.split('T')[0]}T00:00:00Z`).getTime();
+  const to = new Date(`${toStr.split('T')[0]}T00:00:00Z`).getTime();
+  return Math.round((to - from) / 86400000);
+}
+
+/** The date by which the reservation must be paid, else it is auto-cancelled. */
+export function getPaymentDeadline(dateFrom: string, dueDaysBeforeArrival: number): string {
+  return addDays(dateFrom, -dueDaysBeforeArrival);
+}
+
+export function parseDaysSetting(raw: string | undefined | null, fallback: number): number {
+  const parsed = raw ? parseInt(raw, 10) : NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
 }
 
 export function generateVariableSymbol(): string {

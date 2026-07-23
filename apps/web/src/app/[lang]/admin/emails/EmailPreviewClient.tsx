@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Mail, User, ShieldCheck, XCircle, CheckCircle, Smartphone, Monitor } from 'lucide-react';
+import { Mail, User, ShieldCheck, XCircle, CheckCircle, Smartphone, Monitor, BellRing, Ban } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
 
 export default function EmailPreviewClient({ lang }: { lang: string }) {
@@ -13,6 +13,8 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
     { id: 'client', label: t('admin.emails.client'), icon: Mail, color: 'text-blue-600' },
     { id: 'thank-you', label: t('admin.emails.thank-you'), icon: CheckCircle, color: 'text-purple-600' },
     { id: 'paid', label: t('admin.emails.paid'), icon: CheckCircle, color: 'text-green-600' },
+    { id: 'payment-reminder', label: t('admin.emails.payment-reminder'), icon: BellRing, color: 'text-amber-600' },
+    { id: 'auto-cancel', label: t('admin.emails.auto-cancel'), icon: Ban, color: 'text-red-700' },
     { id: 'admin', label: t('admin.emails.admin'), icon: ShieldCheck, color: 'text-stone-700' },
     { id: 'cancel', label: t('admin.emails.cancel'), icon: XCircle, color: 'text-red-600' },
     { id: 'cancel-admin', label: t('admin.emails.cancel-admin'), icon: User, color: 'text-orange-600' },

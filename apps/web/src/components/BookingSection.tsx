@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import AvailabilityCalendar from './AvailabilityCalendar';
 import ReservationForm from './ReservationForm';
 import { getTranslations } from '@/i18n/utils';
@@ -8,6 +8,13 @@ import { getTranslations } from '@/i18n/utils';
 export default function BookingSection({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
+  // Admin-issued bypass link (?rt=...) lifts the short-notice booking restriction.
+  const [bookingToken, setBookingToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    const rt = new URLSearchParams(window.location.search).get('rt');
+    if (rt) setBookingToken(rt);
+  }, []);
 
   const handleRangeSelect = useCallback((start: string | null, end: string | null) => {
     setSelection(prev => {
@@ -26,14 +33,15 @@ export default function BookingSection({ lang }: { lang: string }) {
         </div>
 
         <div className="space-y-12">
-          <AvailabilityCalendar lang={lang} onRangeSelect={handleRangeSelect} />
-          
+          <AvailabilityCalendar lang={lang} onRangeSelect={handleRangeSelect} bookingToken={bookingToken} />
+
           {selection.start && (
             <div id="reservation-form-anchor" className="scroll-mt-24">
-              <ReservationForm 
-                lang={lang} 
-                startDate={selection.start} 
-                endDate={selection.end} 
+              <ReservationForm
+                lang={lang}
+                startDate={selection.start}
+                endDate={selection.end}
+                bookingToken={bookingToken}
               />
             </div>
           )}

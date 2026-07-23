@@ -1,6 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { getClientEmailHtml, getAdminEmailHtml, getPaidEmailHtml, getCancelEmailHtml, getThankYouEmailHtml, EmailData } from "@vila-hedvika/shared";
+import { getClientEmailHtml, getAdminEmailHtml, getPaidEmailHtml, getCancelEmailHtml, getThankYouEmailHtml, getPaymentReminderEmailHtml, getAutoCancelEmailHtml, EmailData } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
 
@@ -19,12 +19,17 @@ export async function GET(request: Request) {
     let templateCs = '';
     let templateEn = '';
 
+    let paidInfoCs = '';
+    let paidInfoEn = '';
+
     if (db) {
-      const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en')").all();
+      const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('bank_account', 'email_template', 'email_template_en', 'paid_email_info_cs', 'paid_email_info_en')").all();
       const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
       if (sMap['bank_account']) bankAccount = sMap['bank_account'];
       templateCs = sMap['email_template'] || '';
       templateEn = sMap['email_template_en'] || '';
+      paidInfoCs = sMap['paid_email_info_cs'] || '';
+      paidInfoEn = sMap['paid_email_info_en'] || '';
     }
 
     const sampleData: EmailData = {
@@ -39,7 +44,10 @@ export async function GET(request: Request) {
       baseUrl: baseUrl,
       bankAccount: bankAccount,
       templateCs: templateCs,
-      templateEn: templateEn
+      templateEn: templateEn,
+      paymentDueDate: '2026-05-10',
+      paidInfoCs: paidInfoCs,
+      paidInfoEn: paidInfoEn
     };
 
     // For client/default type, we can generate a mock QR code data URL
@@ -58,6 +66,12 @@ export async function GET(request: Request) {
         break;
       case 'paid':
         result = await getPaidEmailHtml(sampleData);
+        break;
+      case 'payment-reminder':
+        result = await getPaymentReminderEmailHtml(sampleData);
+        break;
+      case 'auto-cancel':
+        result = await getAutoCancelEmailHtml(sampleData);
         break;
       case 'cancel':
         result = await getCancelEmailHtml(sampleData);

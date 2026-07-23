@@ -11,7 +11,7 @@ Kapacita: 2 ložnice, až 6 osob. Pronajímá se celý objekt pouze pro vás.
 Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Minimální délka pobytu jsou 2 noci.
 Check-in: od 14:00. Check-out: do 10:00. Zákaz kouření, domácí mazlíčci nejsou povoleni.
 Hodnocení hostů: 4,2 z 5 (Google 4,7 / Mapy.cz 2,5).
-Kontakt: info@vila-hedvika.net
+Kontakt: info@vila-hedvika.net, telefon +420 733 571 927
 
 ## Vybavení
 - Malebná zahrada a terasa
@@ -22,8 +22,9 @@ Kontakt: info@vila-hedvika.net
 
 ## Rezervace a dostupnost
 - Dostupnost, sezóna a cena (JSON): GET https://www.vila-hedvika.net/api/availability
-  → { occupied: [{start,end,status}], season: {start,end}, pricePerNight }
+  → { occupied: [{start,end,status}], season: {start,end}, pricePerNight, minDaysBeforeArrival }
 - Rezervace: vyberte termín v kalendáři na https://www.vila-hedvika.net/cs#booking a vyplňte formulář. Rezervaci potvrdíme e-mailem.
+- Rezervaci přes web lze vytvořit nejpozději několik dní před příjezdem (pole minDaysBeforeArrival v /api/availability). Pozdější rezervace pouze telefonicky na +420 733 571 927.
 
 ## Recenze
 - Živé recenze (JSON, Google + Mapy.cz): https://mcp.vila-hedvika.net/reviews

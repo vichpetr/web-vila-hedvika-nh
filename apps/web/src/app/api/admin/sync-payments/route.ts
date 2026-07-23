@@ -60,20 +60,44 @@ export async function POST(request: Request) {
 
       if (t.variableSymbol) {
         const res = await db.prepare(
-          "SELECT id, price, email, first_name, last_name, date_from, date_to FROM reservations WHERE variable_symbol = ? AND status = 'reserved'"
+          "SELECT id, price, email, phone, first_name, last_name, date_from, date_to, variable_symbol, google_event_id FROM reservations WHERE variable_symbol = ? AND status = 'reserved'"
         ).bind(t.variableSymbol).first() as any;
 
         if (res && Math.abs(res.price - t.amount) < 0.01) {
           reservationId = res.id;
           pairedCount++;
-          
+
           await db.prepare("UPDATE reservations SET status = 'paid' WHERE id = ?").bind(res.id).run();
 
-          // Send email
+          // Sync the Google Calendar event (drops the [PENDING] prefix)
+          if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID && res.google_event_id) {
+            try {
+              const { updateCalendarEvent } = await import('@/lib/calendar');
+              await updateCalendarEvent(runtime.env, res.google_event_id, {
+                firstName: res.first_name,
+                lastName: res.last_name,
+                email: res.email,
+                phone: res.phone || '',
+                dateFrom: res.date_from,
+                dateTo: res.date_to,
+                status: 'paid'
+              });
+            } catch (e) {
+              console.error('Calendar sync error after payment pairing:', e);
+            }
+          }
+
+          // Send email to the guest (with post-payment info) and a copy to admins
           if (runtime.env.RESEND_API_KEY) {
             try {
               const { Resend } = await import('resend');
               const resend = new Resend(runtime.env.RESEND_API_KEY);
+
+              const { results: infoRows } = await db.prepare(
+                "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en')"
+              ).all();
+              const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
+
               const emailData = {
                 firstName: res.first_name,
                 lastName: res.last_name,
@@ -83,7 +107,9 @@ export async function POST(request: Request) {
                 dateTo: res.date_to,
                 totalPrice: res.price || 0,
                 variableSymbol: res.variable_symbol || t.variableSymbol,
-                baseUrl: runtime.env.APP_URL || 'https://www.vila-hedvika.net'
+                baseUrl: runtime.env.APP_URL || 'https://www.vila-hedvika.net',
+                paidInfoCs: infoMap['paid_email_info_cs'] || '',
+                paidInfoEn: infoMap['paid_email_info_en'] || ''
               };
               const emailResponse = await getPaidEmailHtml(emailData);
               await resend.emails.send({
@@ -93,6 +119,17 @@ export async function POST(request: Request) {
                 html: emailResponse.html,
               });
               await logAudit(db, 'email', `Sent: Payment confirmation to ${res.email}`, { reservationId: res.id, vs: res.variable_symbol });
+
+              const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+              const adminEmails = (admins || []).map(a => a.email);
+              if (adminEmails.length > 0) {
+                await resend.emails.send({
+                  from: 'Vila Hedvika <info@vila-hedvika.net>',
+                  to: adminEmails,
+                  subject: `PLATBA PŘIJATA: ${res.first_name} ${res.last_name}`,
+                  html: emailResponse.html,
+                });
+              }
             } catch (e: any) {
               await logAudit(db, 'email', `Failed: Payment confirmation to ${res.email}: ${e.message}`, { reservationId: res.id });
             }

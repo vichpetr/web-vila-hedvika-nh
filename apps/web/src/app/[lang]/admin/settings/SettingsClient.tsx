@@ -24,6 +24,10 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const equipmentIncludedCs = settingsMap['equipment_included_cs'] || "";
   const equipmentIncludedEn = settingsMap['equipment_included_en'] || "";
   const cancellationFeeDays = settingsMap['cancellation_fee_days'] || "14";
+  const bookingMinDays = settingsMap['booking_min_days_before_arrival'] || "5";
+  const paymentDueDays = settingsMap['payment_due_days_before_arrival'] || "10";
+  const paidEmailInfoCs = settingsMap['paid_email_info_cs'] || "";
+  const paidEmailInfoEn = settingsMap['paid_email_info_en'] || "";
 
   const handleBankChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -50,6 +54,10 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'season_start', value: formData.get('season_start') },
       { key: 'season_end', value: formData.get('season_end') },
       { key: 'cancellation_fee_days', value: formData.get('cancellation_fee_days') },
+      { key: 'booking_min_days_before_arrival', value: formData.get('booking_min_days_before_arrival') },
+      { key: 'payment_due_days_before_arrival', value: formData.get('payment_due_days_before_arrival') },
+      { key: 'paid_email_info_cs', value: formData.get('paid_email_info_cs') },
+      { key: 'paid_email_info_en', value: formData.get('paid_email_info_en') },
       { key: 'house_rules_cs', value: formData.get('house_rules_cs') },
       { key: 'house_rules_en', value: formData.get('house_rules_en') },
       { key: 'equipment_included_cs', value: formData.get('equipment_included_cs') },
@@ -147,6 +155,34 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
                 <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.cancellationDays')}</label>
                 <input type="number" name="cancellation_fee_days" defaultValue={cancellationFeeDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.bookingMinDays')}</label>
+                <input type="number" min="0" name="booking_min_days_before_arrival" defaultValue={bookingMinDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+                <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bookingMinDaysHint')}</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.paymentDueDays')}</label>
+                <input type="number" min="0" name="payment_due_days_before_arrival" defaultValue={paymentDueDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+                <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.paymentDueDaysHint')}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.paidInfo')}</h2>
+          <p className="text-xs text-stone-500 mb-4">{t('admin.settings.paidInfoNote')}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langCs')}</label>
+              <textarea name="paid_email_info_cs" rows={5} defaultValue={paidEmailInfoCs} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langEn')}</label>
+              <textarea name="paid_email_info_en" rows={5} defaultValue={paidEmailInfoEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
             </div>
           </div>
         </div>

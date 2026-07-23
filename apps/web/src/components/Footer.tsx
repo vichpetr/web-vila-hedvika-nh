@@ -19,6 +19,11 @@ export default function Footer({ lang }: { lang: string }) {
               {NAP.email}
             </a>
           </p>
+          <p>
+            <a href={`tel:${NAP.phone.replace(/\s/g, '')}`} className="text-stone-300 hover:text-white transition-colors">
+              {NAP.phone}
+            </a>
+          </p>
         </address>
         <p className="text-sm">
           &copy; {new Date().getFullYear()} {NAP.name}, {NAP.addressLocality}. {t('hero.subtitle')}
