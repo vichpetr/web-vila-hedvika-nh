@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
+import { toast } from '@/components/Toaster';
 import { canSendThankYou } from '@vila-hedvika/shared';
 import { Heart, Plus, Link2, Loader2, X } from 'lucide-react';
 
@@ -48,11 +49,11 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
       } else {
         const data = await response.json() as { error?: string };
         setReservations(previousReservations); // Rollback
-        alert(data.error || t('admin.settings.saveError'));
+        toast(data.error || t('admin.settings.saveError'), 'error');
       }
     } catch (err) {
       setReservations(previousReservations); // Rollback
-      alert('Chyba spojení.');
+      toast('Chyba spojení.', 'error');
     }
   };
 
@@ -65,14 +66,14 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
         body: JSON.stringify({ id })
       });
       if (response.ok) {
-        alert(t('admin.emailSent'));
+        toast(t('admin.emailSent'), 'success');
         router.refresh();
       } else {
         const data = await response.json().catch(() => ({})) as { message?: string };
-        alert(data.message || t('admin.emailError'));
+        toast(data.message || t('admin.emailError'), 'error');
       }
     } catch (err) {
-      alert('Chyba spojení.');
+      toast('Chyba spojení.', 'error');
     } finally {
       setIsSending(null);
     }
@@ -88,16 +89,16 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
         body: JSON.stringify(newReservation)
       });
       if (response.ok) {
-        alert(t('admin.newReservation.success'));
+        toast(t('admin.newReservation.success'), 'success');
         setShowNewModal(false);
         setNewReservation(EMPTY_NEW_RESERVATION);
         router.refresh();
       } else {
         const data = await response.json() as { message?: string };
-        alert(data.message || t('admin.settings.saveError'));
+        toast(data.message || t('admin.settings.saveError'), 'error');
       }
     } catch (err) {
-      alert('Chyba spojení.');
+      toast('Chyba spojení.', 'error');
     } finally {
       setIsCreating(false);
     }

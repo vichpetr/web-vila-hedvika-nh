@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Trash2 } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
+import { toast } from '@/components/Toaster';
 
 export default function AccountClient({ 
   initialReservations, 
@@ -49,10 +50,10 @@ export default function AccountClient({
         router.refresh();
       } else {
         const data = await response.json() as { error?: string };
-        alert(data.error || t('booking.error'));
+        toast(data.error || t('booking.error'), 'error');
       }
     } catch (err) {
-      alert('Chyba spojení.');
+      toast('Chyba spojení.', 'error');
     } finally {
       setIsProcessing(false);
     }

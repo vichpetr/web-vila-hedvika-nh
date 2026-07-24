@@ -8,6 +8,7 @@ import { getTranslations } from "@/i18n/utils";
 import { buildAlternates, buildOpenGraph, getSiteUrl, isLang, isProductionHost } from "@/lib/site";
 import { buildLodgingSchema, serializeJsonLd } from "@/lib/business";
 import { getContactPhone } from "@/lib/settings";
+import Toaster from "@/components/Toaster";
 import { OG_IMAGE } from "@/lib/images";
 
 export async function generateMetadata({
@@ -89,6 +90,7 @@ export default async function LocaleLayout({
           {children}
         </main>
         <Footer lang={lang} phone={contactPhone} />
+        <Toaster />
         <WebMCP />
       </body>
     </html>

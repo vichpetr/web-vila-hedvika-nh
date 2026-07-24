@@ -3,13 +3,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getTranslations } from '@/i18n/utils';
 import Turnstile from './Turnstile';
+import { toast } from './Toaster';
 import { Loader2, CheckCircle2 } from 'lucide-react';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 // Public Turnstile site key, baked in at build time (the secret stays server-side).
 // When unset, the widget is not rendered and the server skips verification too.
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -104,12 +105,12 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
         }, 5000);
       } else {
         const res = await response.json() as { message?: string };
-        alert(res.message || 'Chyba při rezervaci');
+        toast(res.message || 'Chyba při rezervaci', 'error');
         // Turnstile tokens are single-use — a failed submit needs a fresh one.
         setTurnstileReset(prev => prev + 1);
       }
     } catch (err) {
-      alert('Chyba spojení');
+      toast('Chyba spojení', 'error');
     } finally {
       setIsLoading(false);
     }

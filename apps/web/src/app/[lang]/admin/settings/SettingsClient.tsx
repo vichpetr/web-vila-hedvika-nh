@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { getTranslations } from '@/i18n/utils';
+import { toast } from '@/components/Toaster';
 import { isValidCzechBankAccount } from '@vila-hedvika/shared';
 
 /** Short label; the full explanation lives in a native tooltip on hover. */
@@ -111,7 +112,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         });
       }
     } catch (err) {
-      alert('Chyba spojení.');
+      toast('Chyba spojení.', 'error');
     } finally {
       setIsSaving(false);
     }
