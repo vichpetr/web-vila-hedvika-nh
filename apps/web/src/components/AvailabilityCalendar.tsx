@@ -106,6 +106,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
     return monthDay < season.start || monthDay > season.end;
   };
 
+  // Status of the night starting on this day (day in [start, end) = occupied that night).
   const getStatus = (dateStr: string) => {
     const checkDate = new Date(dateStr);
     const found = occupiedDates.find(range => {
@@ -115,6 +116,23 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
     });
     return found ? found.status : null;
   };
+
+  // Shift a YYYY-MM-DD string by whole days in UTC (no timezone drift).
+  const shiftDay = (dateStr: string, delta: number) => {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    dt.setUTCDate(dt.getUTCDate() + delta);
+    return dt.toISOString().split('T')[0];
+  };
+
+  // Status of the night that ENDS on this morning (i.e. the previous day's night).
+  // Used to paint the departure/check-out day's first half.
+  const getNightBeforeStatus = (dateStr: string) => getStatus(shiftDay(dateStr, -1));
+
+  // Fill colour per night status; nights render as diagonal halves so a stay
+  // 17–19 shows the 17th's second half, the 18th full and the 19th's first half.
+  const fillColor = (status: string | null) =>
+    status === 'pending' ? '#fef3c7' : status ? '#fee2e2' : null;
 
   const isSelected = (dateStr: string) => dateStr === selection.start || dateStr === selection.end;
   const isInRange = (dateStr: string) => {
@@ -142,7 +160,8 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
             if (day === null) return <div key={`empty-${idx}`} className="h-9"></div>;
             
             const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-            const status = getStatus(dateStr);
+            const statusHere = getStatus(dateStr);       // night starting today (afternoon → this day's right half)
+            const statusBefore = getNightBeforeStatus(dateStr); // night ending this morning (→ this day's left half)
             const todayStart = new Date(new Date().setHours(0,0,0,0));
             const isPast = new Date(dateStr) < todayStart;
             // Short-notice dates cannot be booked online — the guest has to call.
@@ -152,22 +171,51 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
             const outOfSeason = isOutOfSeason(dateStr);
             const selected = isSelected(dateStr);
             const inRange = isInRange(dateStr);
-            const disabled = !!status || isPast || tooSoon || outOfSeason;
+            // Only the night starting today blocks selection; a check-out morning
+            // (statusBefore only) stays selectable as a new arrival day.
+            const disabled = !!statusHere || isPast || tooSoon || outOfSeason;
+
+            const cHere = fillColor(statusHere);
+            const cBefore = fillColor(statusBefore);
+
+            let cellClass: string;
+            let cellStyle: React.CSSProperties | undefined;
+
+            if (selected) {
+              cellClass = "bg-stone-800 text-white border-stone-800 scale-105 z-10 shadow-sm";
+            } else if (inRange) {
+              cellClass = "bg-stone-200 text-stone-800 border-stone-300";
+            } else if (cHere && cBefore) {
+              // Both nights occupied → full fill (split diagonally if the two differ).
+              cellStyle = { background: cHere === cBefore ? cHere : `linear-gradient(135deg, ${cBefore} 50%, ${cHere} 50%)` };
+              cellClass = "text-stone-500 border-transparent cursor-not-allowed";
+            } else if (cHere) {
+              // Arrival day → occupied from the afternoon (lower-right diagonal half).
+              cellStyle = { background: `linear-gradient(135deg, transparent 50%, ${cHere} 50%)` };
+              cellClass = "text-stone-500 border-transparent cursor-not-allowed";
+            } else if (cBefore) {
+              // Check-out morning → occupied left half, but the day stays bookable.
+              cellStyle = { background: `linear-gradient(135deg, ${cBefore} 50%, transparent 50%)` };
+              cellClass = "text-stone-700 border-stone-200 hover:border-stone-400";
+            } else if (isPast || tooSoon || outOfSeason) {
+              cellClass = "bg-stone-50 text-stone-500 border-transparent cursor-not-allowed";
+            } else {
+              cellClass = "bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200";
+            }
+
+            const occupied = !!statusHere || !!statusBefore;
+            const isPending = statusHere === 'pending' || statusBefore === 'pending';
 
             return (
               <div
                 key={dateStr}
                 onClick={() => handleDateClick(dateStr, disabled)}
+                style={cellStyle}
                 className={cn(
                   "h-9 flex items-center justify-center rounded border text-[11px] font-medium transition-all select-none cursor-pointer",
-                  status === 'paid' || status === 'confirmed' || status === 'reserved' ? "bg-red-50 text-red-600 border-red-100 cursor-not-allowed" :
-                  status === 'pending' ? "bg-amber-50 text-amber-700 border-amber-100 cursor-not-allowed" :
-                  isPast || tooSoon || outOfSeason ? "bg-stone-50 text-stone-500 border-transparent cursor-not-allowed" :
-                  selected ? "bg-stone-800 text-white border-stone-800 scale-105 z-10 shadow-sm" :
-                  inRange ? "bg-stone-200 text-stone-800 border-stone-300" :
-                  "bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200"
+                  cellClass
                 )}
-                title={status === 'pending' ? t('calendar.pending') : (status ? t('calendar.occupied') : (tooSoon ? t('calendar.tooSoon') : (outOfSeason ? t('calendar.outOfSeason') : '')))}
+                title={occupied ? (isPending ? t('calendar.pending') : t('calendar.occupied')) : (tooSoon ? t('calendar.tooSoon') : (outOfSeason ? t('calendar.outOfSeason') : ''))}
               >
                 {day}
               </div>
