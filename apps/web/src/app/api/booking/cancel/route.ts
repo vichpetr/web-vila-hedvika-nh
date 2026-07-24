@@ -1,5 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
+import { getContactPhone } from "@/lib/settings";
 
 export const runtime = "edge";
 
@@ -22,7 +23,10 @@ export async function POST(request: Request) {
     if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID && reservation.google_event_id) {
       try {
         const { deleteCalendarEvent } = await import('@/lib/calendar');
-        await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+        const deleted = await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+        if (deleted) {
+          await db.prepare("UPDATE reservations SET google_event_id = '' WHERE id = ?").bind(id).run();
+        }
       } catch (e) {
         console.error('Calendar error during cancel:', e);
       }
@@ -47,7 +51,8 @@ export async function POST(request: Request) {
           dateTo: reservation.date_to,
           totalPrice: reservation.price || 0,
           variableSymbol: reservation.variable_symbol || '',
-          baseUrl
+          baseUrl,
+          contactPhone: await getContactPhone()
         };
 
         const clientEmail = await getCancelEmailHtml(emailData);

@@ -26,6 +26,9 @@ CREATE TABLE IF NOT EXISTS reservations (
   variable_symbol TEXT,
   google_event_id TEXT,
   thank_you_sent INTEGER NOT NULL DEFAULT 0,
+  source TEXT NOT NULL DEFAULT 'web',
+  exempt_from_auto_cancel INTEGER NOT NULL DEFAULT 0,
+  payment_reminder_sent INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 

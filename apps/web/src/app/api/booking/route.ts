@@ -1,14 +1,42 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { 
-  bookingSchema, 
-  calculatePrice, 
+import {
+  bookingSchema,
+  calculatePrice,
   generateVariableSymbol,
   getClientEmailHtml,
-  getAdminEmailHtml
+  getAdminEmailHtml,
+  verifyBookingToken,
+  toDateOnly,
+  daysBetween,
+  getPaymentDeadline,
+  parseDaysSetting,
+  DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL,
+  DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
+  CONTACT_PHONE
 } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
+
+const TURNSTILE_VERIFY_ENDPOINT = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+
+/** Verifies the Cloudflare Turnstile token server-side. Returns false on any failure. */
+async function verifyTurnstileToken(secret: string, token: string, ip?: string): Promise<boolean> {
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.append('remoteip', ip);
+  try {
+    const response = await fetch(TURNSTILE_VERIFY_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    const data = (await response.json()) as { success?: boolean };
+    return data.success === true;
+  } catch (error) {
+    console.error('Turnstile verification failed:', error);
+    return false;
+  }
+}
 
 export async function POST(request: Request) {
   try {
@@ -23,7 +51,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    const { firstName, lastName, email, phone, dateFrom, dateTo } = result.data;
+    const { firstName, lastName, email, phone, dateFrom, dateTo, bookingToken, turnstileToken } = result.data;
     const { user } = await validateRequest();
 
     const runtime = getRuntime();
@@ -35,6 +63,69 @@ export async function POST(request: Request) {
     let qrCodeUrl = '';
     let bankAccount = '';
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+
+    // Date sanity: date-only strings, arrival before departure and not in the past.
+    const arrival = dateFrom.split('T')[0];
+    const departure = dateTo.split('T')[0];
+    const today = toDateOnly(new Date());
+    if (daysBetween(arrival, departure) <= 0) {
+      return Response.json({ message: 'Datum odjezdu musí být po datu příjezdu.' }, { status: 400 });
+    }
+    if (daysBetween(today, arrival) < 0) {
+      return Response.json({ message: 'Termín rezervace nemůže být v minulosti.' }, { status: 400 });
+    }
+
+    const isAdmin = user?.role === 'admin';
+    const hasValidToken = !!(bookingToken && runtime.env.FIO_ENCRYPTION_KEY &&
+      await verifyBookingToken(bookingToken, runtime.env.FIO_ENCRYPTION_KEY));
+    const source = isAdmin ? 'admin' : (hasValidToken ? 'link' : 'web');
+
+    // Cloudflare Turnstile — verified only when the secret is configured, so the form
+    // keeps working before setup. Admin-created reservations have no widget to solve.
+    const turnstileSecret = runtime.env.TURNSTILE_SECRET_KEY;
+    if (turnstileSecret && !isAdmin) {
+      const ip = request.headers.get('CF-Connecting-IP') ?? undefined;
+      if (!turnstileToken || !(await verifyTurnstileToken(turnstileSecret, turnstileToken, ip))) {
+        return Response.json({
+          error: 'captcha_failed',
+          message: 'Ověření proti robotům selhalo. Obnovte prosím stránku a zkuste to znovu.',
+        }, { status: 400 });
+      }
+    }
+
+    let paymentDueDays = DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL;
+    let paymentDueDate = '';
+    let exemptFromAutoCancel = false;
+    let contactPhone = CONTACT_PHONE;
+
+    if (db) {
+      // Web bookings must be made at least N days ahead; later than that the guest
+      // has to call. Admins and admin-issued links bypass the cutoff.
+      const { results: lifecycleSettings } = await db.prepare(
+        "SELECT key, value FROM settings WHERE key IN ('booking_min_days_before_arrival', 'payment_due_days_before_arrival', 'contact_phone')"
+      ).all();
+      const lifecycleMap = Object.fromEntries((lifecycleSettings || []).map((s: any) => [s.key, s.value]));
+      const minDays = parseDaysSetting(lifecycleMap['booking_min_days_before_arrival'], DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL);
+      paymentDueDays = parseDaysSetting(lifecycleMap['payment_due_days_before_arrival'], DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL);
+      contactPhone = (lifecycleMap['contact_phone'] as string | undefined)?.trim() || CONTACT_PHONE;
+
+      const daysUntilArrival = daysBetween(today, arrival);
+      if (!isAdmin && !hasValidToken && daysUntilArrival < minDays) {
+        return Response.json({
+          error: 'too_late_for_web_booking',
+          message: `Rezervaci přes web lze vytvořit nejpozději ${minDays} dní před příjezdem. Zavolejte nám prosím na ${contactPhone} a termín domluvíme telefonicky.`,
+        }, { status: 400 });
+      }
+
+      // If the payment deadline already passed when the reservation is created
+      // (short-notice booking via admin or link), the auto-cancel rules do not apply
+      // and the payment is due by arrival instead.
+      paymentDueDate = getPaymentDeadline(arrival, paymentDueDays);
+      exemptFromAutoCancel = daysBetween(today, paymentDueDate) <= 0;
+      if (exemptFromAutoCancel) {
+        paymentDueDate = arrival;
+      }
+    }
 
     if (db) {
       // Link to user if not logged in but email matches
@@ -95,8 +186,8 @@ export async function POST(request: Request) {
       }
 
       await db.prepare(
-        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(userId, firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, new Date().toISOString()).run();
+        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, source, exempt_from_auto_cancel, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(userId, firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, source, exemptFromAutoCancel ? 1 : 0, new Date().toISOString()).run();
     }
 
     // Email
@@ -128,7 +219,9 @@ export async function POST(request: Request) {
           bankAccount,
           templateCs,
           templateEn,
-          qrCodeUrl
+          qrCodeUrl,
+          paymentDueDate,
+          contactPhone
         };
 
         // Send to client

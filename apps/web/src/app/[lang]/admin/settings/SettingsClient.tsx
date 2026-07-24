@@ -2,7 +2,30 @@
 
 import React, { useState } from 'react';
 import { getTranslations } from '@/i18n/utils';
+import { toast } from '@/components/Toaster';
 import { isValidCzechBankAccount } from '@vila-hedvika/shared';
+
+/** Short label; the full explanation lives in a native tooltip on hover. */
+function FieldLabel({ text, hint }: { text: string; hint?: string }) {
+  return (
+    <label className="block text-sm font-medium text-stone-700 mb-2">
+      <span
+        title={hint}
+        className={hint ? 'cursor-help underline decoration-dotted decoration-stone-400 underline-offset-4' : undefined}
+      >
+        {text}
+      </span>
+    </label>
+  );
+}
+
+/** Season is stored as MM-DD (the year is irrelevant); date inputs need a full date. */
+const SEASON_YEAR = new Date().getFullYear();
+const toSeasonDate = (monthDay: string) => `${SEASON_YEAR}-${monthDay}`;
+const toMonthDay = (value: FormDataEntryValue | null) => {
+  const s = typeof value === 'string' ? value : '';
+  return s.length === 10 ? s.slice(5) : s;
+};
 
 export default function SettingsClient({ settingsMap, lang }: { settingsMap: Record<string, string>, lang: string }) {
   const t = getTranslations(lang as any);
@@ -24,6 +47,11 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const equipmentIncludedCs = settingsMap['equipment_included_cs'] || "";
   const equipmentIncludedEn = settingsMap['equipment_included_en'] || "";
   const cancellationFeeDays = settingsMap['cancellation_fee_days'] || "14";
+  const contactPhone = settingsMap['contact_phone'] || "";
+  const bookingMinDays = settingsMap['booking_min_days_before_arrival'] || "5";
+  const paymentDueDays = settingsMap['payment_due_days_before_arrival'] || "10";
+  const paidEmailInfoCs = settingsMap['paid_email_info_cs'] || "";
+  const paidEmailInfoEn = settingsMap['paid_email_info_en'] || "";
 
   const handleBankChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
@@ -47,9 +75,14 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'price_per_night', value: formData.get('price_per_night') },
       { key: 'bank_account', value: bankAccountValue },
       { key: 'fio_api_token', value: fioTokenValue === "********" ? undefined : fioTokenValue },
-      { key: 'season_start', value: formData.get('season_start') },
-      { key: 'season_end', value: formData.get('season_end') },
+      { key: 'season_start', value: toMonthDay(formData.get('season_start')) },
+      { key: 'season_end', value: toMonthDay(formData.get('season_end')) },
       { key: 'cancellation_fee_days', value: formData.get('cancellation_fee_days') },
+      { key: 'contact_phone', value: formData.get('contact_phone') },
+      { key: 'booking_min_days_before_arrival', value: formData.get('booking_min_days_before_arrival') },
+      { key: 'payment_due_days_before_arrival', value: formData.get('payment_due_days_before_arrival') },
+      { key: 'paid_email_info_cs', value: formData.get('paid_email_info_cs') },
+      { key: 'paid_email_info_en', value: formData.get('paid_email_info_en') },
       { key: 'house_rules_cs', value: formData.get('house_rules_cs') },
       { key: 'house_rules_en', value: formData.get('house_rules_en') },
       { key: 'equipment_included_cs', value: formData.get('equipment_included_cs') },
@@ -79,7 +112,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         });
       }
     } catch (err) {
-      alert('Chyba spojení.');
+      toast('Chyba spojení.', 'error');
     } finally {
       setIsSaving(false);
     }
@@ -91,22 +124,23 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.general')}</h2>
           <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Row 1: price | bank account | phone */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.pricePerNight')}</label>
+                <FieldLabel text={t('admin.settings.pricePerNight')} hint={t('admin.settings.pricePerNightHint')} />
                 <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.bankAccount')}</label>
-                <input 
-                  type="text" 
-                  name="bank_account" 
+                <FieldLabel text={t('admin.settings.bankAccount')} hint={t('admin.settings.bankAccountHint')} />
+                <input
+                  type="text"
+                  name="bank_account"
                   value={bankAccountValue}
                   onChange={handleBankChange}
                   placeholder="12-34567890/0100"
                   className={`w-full px-4 py-2 border rounded-md focus:ring-2 outline-none transition-colors ${
-                    isBankValid 
-                      ? 'border-stone-300 focus:ring-stone-500' 
+                    isBankValid
+                      ? 'border-stone-300 focus:ring-stone-500'
                       : 'border-red-500 focus:ring-red-500 bg-red-50 text-red-900'
                   }`}
                 />
@@ -115,38 +149,65 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
                     {t('admin.settings.invalidAccount')}
                   </p>
                 )}
-                <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.bankAccountHint')}</p>
+              </div>
+              <div>
+                <FieldLabel text={t('admin.settings.contactPhone')} hint={t('admin.settings.contactPhoneHint')} />
+                <input type="tel" name="contact_phone" defaultValue={contactPhone} placeholder="+420 733 571 927" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
               </div>
             </div>
-            
-            <div className="grid grid-cols-1 gap-6">
+
+            {/* Row 2: Fio token | season start | season end */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.fioApiToken')}</label>
-                <input 
-                  type="password" 
+                <FieldLabel text={t('admin.settings.fioApiToken')} hint={t('admin.settings.fioApiTokenHint')} />
+                <input
+                  type="password"
                   autoComplete="new-password"
                   value={fioTokenValue}
                   onChange={(e) => setFioTokenValue(e.target.value)}
                   placeholder="Vložte API token z Fio banky"
-                  className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" 
+                  className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none"
                 />
-                <p className="text-[10px] text-stone-400 mt-1">{t('admin.settings.fioApiTokenHint')}</p>
+              </div>
+              <div>
+                <FieldLabel text={t('admin.settings.seasonStart')} hint={t('admin.settings.seasonStartHint')} />
+                <input type="date" name="season_start" defaultValue={toSeasonDate(seasonStart)} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <FieldLabel text={t('admin.settings.seasonEnd')} hint={t('admin.settings.seasonEndHint')} />
+                <input type="date" name="season_end" defaultValue={toSeasonDate(seasonEnd)} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
               </div>
             </div>
 
+            {/* Row 3: free cancellation | web booking cutoff | payment due */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonStart')}</label>
-                <input type="text" name="season_start" defaultValue={seasonStart} placeholder="04-01" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.seasonEnd')}</label>
-                <input type="text" name="season_end" defaultValue={seasonEnd} placeholder="09-30" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-2">{t('admin.settings.cancellationDays')}</label>
+                <FieldLabel text={t('admin.settings.cancellationDays')} hint={t('admin.settings.cancellationDaysHint')} />
                 <input type="number" name="cancellation_fee_days" defaultValue={cancellationFeeDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
               </div>
+              <div>
+                <FieldLabel text={t('admin.settings.bookingMinDays')} hint={t('admin.settings.bookingMinDaysHint')} />
+                <input type="number" min="0" name="booking_min_days_before_arrival" defaultValue={bookingMinDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <FieldLabel text={t('admin.settings.paymentDueDays')} hint={t('admin.settings.paymentDueDaysHint')} />
+                <input type="number" min="0" name="payment_due_days_before_arrival" defaultValue={paymentDueDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.paidInfo')}</h2>
+          <p className="text-xs text-stone-500 mb-4">{t('admin.settings.paidInfoNote')}</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langCs')}</label>
+              <textarea name="paid_email_info_cs" rows={5} defaultValue={paidEmailInfoCs} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langEn')}</label>
+              <textarea name="paid_email_info_en" rows={5} defaultValue={paidEmailInfoEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
             </div>
           </div>
         </div>

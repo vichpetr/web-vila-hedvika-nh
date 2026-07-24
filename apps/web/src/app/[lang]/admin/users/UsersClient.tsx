@@ -3,6 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
+import { toast } from '@/components/Toaster';
 
 export default function UsersClient({ users: initialUsers, currentUserId, lang }: { users: any[], currentUserId: string, lang: string }) {
   const t = getTranslations(lang as any);
@@ -30,11 +31,11 @@ export default function UsersClient({ users: initialUsers, currentUserId, lang }
       } else {
         const data = await response.json() as { error?: string };
         setUsers(previousUsers); // Rollback
-        alert(data.error || 'Chyba při aktualizaci role.');
+        toast(data.error || 'Chyba při aktualizaci role.', 'error');
       }
     } catch (err) {
       setUsers(previousUsers); // Rollback
-      alert('Chyba spojení.');
+      toast('Chyba spojení.', 'error');
     }
   };
 

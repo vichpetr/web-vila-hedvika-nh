@@ -6,7 +6,8 @@ import {
   fetchFioTransactionsByPeriod,
   logAudit,
   buildReviewsData,
-  handleMcpMessage
+  handleMcpMessage,
+  canSendThankYou
 } from '@vila-hedvika/shared';
 
 export interface Env {
@@ -38,9 +39,11 @@ export default {
     ctx.waitUntil(logAudit(env.DB, 'system', `Cron triggered: ${event.cron}`));
 
     if (event.cron === '0 9 * * *') {
-      // Daily morning routine: thank you emails + payment sync + R2 cleanup
+      // Daily morning routine: thank you emails + payment sync + payment lifecycle
+      // (reminders / auto-cancel) + R2 cleanup
       ctx.waitUntil(this.processThankYouEmails(env));
       ctx.waitUntil(this.processFioPayments(env));
+      ctx.waitUntil(this.processPaymentLifecycle(env));
       ctx.waitUntil(this.cleanupObsoleteQrCodes(env));
     } else {
       // All other triggers (e.g. every 5-10 minutes) only sync payments
@@ -127,6 +130,11 @@ export default {
       return new Response('Fio payments processed');
     }
 
+    if (url.pathname === '/payment-lifecycle') {
+      await this.processPaymentLifecycle(env);
+      return new Response('Payment lifecycle processed');
+    }
+
     await this.processThankYouEmails(env);
     return new Response('Thank you emails processed');
   },
@@ -205,13 +213,20 @@ export default {
   },
 
   /**
-   * Send bilingual payment confirmation email
+   * Send bilingual payment confirmation email to the guest (including the
+   * post-payment info, e.g. the key box code) and a copy to the admins.
    */
   async sendPaymentReceivedEmail(env: Env, res: any): Promise<void> {
     if (!env.RESEND_API_KEY) return;
 
     try {
       const resend = new Resend(env.RESEND_API_KEY);
+
+      const { results: infoRows } = await env.DB.prepare(
+        "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
+      ).all();
+      const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
+
       const emailData = {
         firstName: res.first_name,
         lastName: res.last_name,
@@ -221,44 +236,91 @@ export default {
         dateTo: res.date_to,
         totalPrice: res.price || 0,
         variableSymbol: res.variable_symbol || '',
-        baseUrl: env.APP_URL || 'https://www.vila-hedvika.net'
+        baseUrl: env.APP_URL || 'https://www.vila-hedvika.net',
+        paidInfoCs: infoMap['paid_email_info_cs'] || '',
+        paidInfoEn: infoMap['paid_email_info_en'] || '',
+        contactPhone: (infoMap['contact_phone'] || '').trim() || undefined,
       };
 
       const emailResponse = await getPaidEmailHtml(emailData);
-      
+
       await resend.emails.send({
         from: 'Vila Hedvika <info@vila-hedvika.net>',
         to: [res.email],
         subject: `Platba přijata / Payment received: Vila Hedvika`,
         html: emailResponse.html,
       });
-      
+
       await logAudit(env.DB, 'email', `Sent: Payment confirmation to ${res.email}`, { reservationId: res.id, vs: res.variable_symbol });
+
+      const { results: admins } = await env.DB.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+      const adminEmails = (admins || []).map(a => a.email);
+      if (adminEmails.length > 0) {
+        await resend.emails.send({
+          from: 'Vila Hedvika <info@vila-hedvika.net>',
+          to: adminEmails,
+          subject: `PLATBA PŘIJATA: ${res.first_name} ${res.last_name}`,
+          html: emailResponse.html,
+        });
+        await logAudit(env.DB, 'email', `Sent: Payment confirmation copy to admins`, { reservationId: res.id });
+      }
     } catch (e: any) {
       await logAudit(env.DB, 'email', `Failed: Payment confirmation to ${res.email}: ${e.message}`, { reservationId: res.id });
     }
   },
 
   /**
-   * Core logic to find yesterday's guests and send emails
+   * Payment reminders, automatic cancellation of unpaid reservations and Google
+   * Calendar repair run inside the web app (it holds the Google credentials);
+   * this worker only triggers the endpoint daily.
+   */
+  async processPaymentLifecycle(env: Env): Promise<void> {
+    try {
+      const baseUrl = (env.APP_URL || 'https://www.vila-hedvika.net').replace(/\/+$/, '');
+      const response = await fetch(`${baseUrl}/api/cron/payment-lifecycle`, {
+        headers: { Authorization: `Bearer ${env.CRON_SECRET}` },
+      });
+      const body = await response.text();
+      await logAudit(env.DB, 'system', `Payment lifecycle run: HTTP ${response.status}`, { body: body.slice(0, 500) });
+    } catch (e: any) {
+      await logAudit(env.DB, 'system', `Payment lifecycle trigger failed: ${e.message}`);
+    }
+  },
+
+  /**
+   * Send the post-stay thank-you emails. Never earlier than 24 hours after the end
+   * of the stay (canSendThankYou); a 14-day lookback catches runs that were missed.
    */
   async processThankYouEmails(env: Env): Promise<void> {
     const db = env.DB;
     if (!db) return;
 
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const lookbackStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-    const { results: pendingThankYous } = await db.prepare(
-      "SELECT * FROM reservations WHERE date_to = ? AND status = 'paid' AND thank_you_sent = 0"
-    ).bind(yesterdayStr).all() as { results: any[] };
+    const { results: candidates } = await db.prepare(
+      "SELECT * FROM reservations WHERE date_to <= ? AND date_to >= ? AND status = 'paid' AND thank_you_sent = 0"
+    ).bind(today, lookbackStart).all() as { results: any[] };
 
-    if (!pendingThankYous || pendingThankYous.length === 0) return;
+    const pendingThankYous = (candidates || []).filter(res => canSendThankYou(res.date_to, now));
+
+    if (pendingThankYous.length === 0) return;
+
+    const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
+    const contactPhone = phoneRow?.value?.trim() || undefined;
     if (!env.RESEND_API_KEY) return;
 
     const resend = new Resend(env.RESEND_API_KEY);
     for (const res of pendingThankYous) {
+      // Claim the flag atomically BEFORE sending: if another trigger (web endpoint,
+      // manual run, admin button) already sent or is sending, this is a no-op and
+      // the guest never gets the email twice.
+      const claim = await db.prepare(
+        "UPDATE reservations SET thank_you_sent = 1 WHERE id = ? AND thank_you_sent = 0"
+      ).bind(res.id).run();
+      if (!claim.meta || claim.meta.changes === 0) continue;
+
       try {
         const emailData = {
           firstName: res.first_name,
@@ -269,7 +331,8 @@ export default {
           dateTo: res.date_to,
           totalPrice: res.price || 0,
           variableSymbol: res.variable_symbol || '',
-          baseUrl: env.APP_URL || 'https://www.vila-hedvika.net'
+          baseUrl: env.APP_URL || 'https://www.vila-hedvika.net',
+          contactPhone
         };
 
         const emailResponse = await getThankYouEmailHtml(emailData);
@@ -280,9 +343,10 @@ export default {
           html: emailResponse.html,
         });
 
-        await db.prepare("UPDATE reservations SET thank_you_sent = 1 WHERE id = ?").bind(res.id).run();
         await logAudit(db, 'email', `Sent: Thank you email to ${res.email}`, { reservationId: res.id });
       } catch (e: any) {
+        // Release the claim so the next run can retry.
+        await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
         await logAudit(db, 'email', `Failed: Thank you email to ${res.email}: ${e.message}`, { reservationId: res.id });
       }
     }

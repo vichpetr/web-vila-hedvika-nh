@@ -7,6 +7,8 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/utils";
 import { buildAlternates, buildOpenGraph, getSiteUrl, isLang, isProductionHost } from "@/lib/site";
 import { buildLodgingSchema, serializeJsonLd } from "@/lib/business";
+import { getContactPhone } from "@/lib/settings";
+import Toaster from "@/components/Toaster";
 import { OG_IMAGE } from "@/lib/images";
 
 export async function generateMetadata({
@@ -55,6 +57,7 @@ export default async function LocaleLayout({
   if (!isLang(lang)) notFound();
   const { user } = await validateRequest();
   const t = getTranslations(lang);
+  const contactPhone = await getContactPhone();
 
   const lodgingSchema = buildLodgingSchema({
     siteUrl: getSiteUrl(),
@@ -62,6 +65,7 @@ export default async function LocaleLayout({
     name: t('hero.title'),
     description: t('about.p1'),
     imageUrl: OG_IMAGE.url,
+    phone: contactPhone,
   });
 
   return (
@@ -85,7 +89,8 @@ export default async function LocaleLayout({
         <main className="flex-1">
           {children}
         </main>
-        <Footer lang={lang} />
+        <Footer lang={lang} phone={contactPhone} />
+        <Toaster />
         <WebMCP />
       </body>
     </html>

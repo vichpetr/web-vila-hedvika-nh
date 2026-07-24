@@ -1,5 +1,5 @@
 import { getRuntime } from "@/lib/cloudflare";
-import { getThankYouEmailHtml } from "@vila-hedvika/shared";
+import { getThankYouEmailHtml, canSendThankYou } from "@vila-hedvika/shared";
 
 export const runtime = "edge";
 
@@ -23,30 +23,41 @@ export async function GET(request: Request) {
     const db = runtime.env.DB;
     if (!db) return new Response('Database not available', { status: 500 });
 
-    // 1. Calculate yesterday's date string (YYYY-MM-DD)
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
+    // 1. Candidates: paid, ended within the last 14 days, thank-you not sent yet.
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    const lookbackStart = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 
-    // 2. Fetch paid reservations that ended yesterday and haven't received a thank you email
-    const { results: pendingThankYous } = await db.prepare(
-      "SELECT * FROM reservations WHERE date_to = ? AND status = 'paid' AND thank_you_sent = 0"
-    ).bind(yesterdayStr).all() as { results: any[] };
+    const { results: candidates } = await db.prepare(
+      "SELECT * FROM reservations WHERE date_to <= ? AND date_to >= ? AND status = 'paid' AND thank_you_sent = 0"
+    ).bind(today, lookbackStart).all() as { results: any[] };
 
-    if (!pendingThankYous || pendingThankYous.length === 0) {
-      return Response.json({ message: 'No pending thank you emails for ' + yesterdayStr });
+    // 2. Never send earlier than 24 hours after the end of the stay.
+    const pendingThankYous = (candidates || []).filter(res => canSendThankYou(res.date_to, now));
+
+    if (pendingThankYous.length === 0) {
+      return Response.json({ message: 'No pending thank you emails as of ' + today });
     }
 
     const { Resend } = await import('resend');
     if (!runtime.env.RESEND_API_KEY) return new Response('Resend key missing', { status: 500 });
     const resend = new Resend(runtime.env.RESEND_API_KEY);
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+    const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
+    const contactPhone = phoneRow?.value?.trim() || undefined;
 
     let successCount = 0;
     let errorCount = 0;
 
     // 3. Send emails
     for (const res of pendingThankYous) {
+      // Claim the flag atomically BEFORE sending — another trigger (cron worker,
+      // admin button) may be processing the same reservation at the same time.
+      const claim = await db.prepare(
+        "UPDATE reservations SET thank_you_sent = 1 WHERE id = ? AND thank_you_sent = 0"
+      ).bind(res.id).run();
+      if (!claim.meta || claim.meta.changes === 0) continue;
+
       try {
         const emailData = {
           firstName: res.first_name,
@@ -57,7 +68,8 @@ export async function GET(request: Request) {
           dateTo: res.date_to,
           totalPrice: res.price || 0,
           variableSymbol: res.variable_symbol || '',
-          baseUrl
+          baseUrl,
+          contactPhone
         };
 
         const emailResponse = await getThankYouEmailHtml(emailData);
@@ -69,20 +81,17 @@ export async function GET(request: Request) {
           html: emailResponse.html,
         });
 
-        // 4. Mark as sent
-        await db.prepare("UPDATE reservations SET thank_you_sent = 1 WHERE id = ?")
-          .bind(res.id)
-          .run();
-        
         successCount++;
       } catch (e) {
+        // Release the claim so the next run can retry.
+        await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
         console.error(`Failed to send thank you to ${res.email}:`, e);
         errorCount++;
       }
     }
 
     return Response.json({
-      message: `Processed thank you emails for ${yesterdayStr}`,
+      message: `Processed thank you emails as of ${today}`,
       successCount,
       errorCount
     });

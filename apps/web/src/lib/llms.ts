@@ -2,7 +2,11 @@
 // and the Accept: text/markdown negotiation in middleware.ts both serve this string.
 // Keep it truthful — only real facts, real endpoints.
 
-export const LLMS_MD = `# Vila Hedvika – stylové ubytování v Nových Hradech u Litomyšle
+import { NAP } from "./business";
+
+/** The contact phone is admin-managed (settings key contact_phone); the /llms.txt
+ *  route passes the live value, middleware falls back to the NAP default. */
+export const buildLlmsMd = (contactPhone: string = NAP.phone) => `# Vila Hedvika – stylové ubytování v Nových Hradech u Litomyšle
 
 Celý dům k pronájmu v podzámčí „českého Versailles". Citlivě zrekonstruovaný dům z počátku 20. století v srdci Nových Hradů, ideální pro rodinnou dovolenou, setkání s přáteli nebo klidný únik z velkoměsta.
 
@@ -11,7 +15,7 @@ Kapacita: 2 ložnice, až 6 osob. Pronajímá se celý objekt pouze pro vás.
 Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Minimální délka pobytu jsou 2 noci.
 Check-in: od 14:00. Check-out: do 10:00. Zákaz kouření, domácí mazlíčci nejsou povoleni.
 Hodnocení hostů: 4,2 z 5 (Google 4,7 / Mapy.cz 2,5).
-Kontakt: info@vila-hedvika.net
+Kontakt: info@vila-hedvika.net, telefon ${contactPhone}
 
 ## Vybavení
 - Malebná zahrada a terasa
@@ -22,8 +26,9 @@ Kontakt: info@vila-hedvika.net
 
 ## Rezervace a dostupnost
 - Dostupnost, sezóna a cena (JSON): GET https://www.vila-hedvika.net/api/availability
-  → { occupied: [{start,end,status}], season: {start,end}, pricePerNight }
+  → { occupied: [{start,end,status}], season: {start,end}, pricePerNight, minDaysBeforeArrival }
 - Rezervace: vyberte termín v kalendáři na https://www.vila-hedvika.net/cs#booking a vyplňte formulář. Rezervaci potvrdíme e-mailem.
+- Rezervaci přes web lze vytvořit nejpozději několik dní před příjezdem (pole minDaysBeforeArrival v /api/availability). Pozdější rezervace pouze telefonicky na ${contactPhone}.
 
 ## Recenze
 - Živé recenze (JSON, Google + Mapy.cz): https://mcp.vila-hedvika.net/reviews
@@ -39,3 +44,6 @@ Skalní město Toulovcovy maštale (pískovcový labyrint), zámek Nové Hrady (
 - Booking.com: https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html
 - Mikroregion Maštale: https://www.mastale.cz/cs/vila-hedvika
 `;
+
+/** Default rendering with the fallback phone — used where DB access is unavailable (middleware). */
+export const LLMS_MD = buildLlmsMd();

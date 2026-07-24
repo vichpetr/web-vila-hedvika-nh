@@ -19,7 +19,14 @@ export async function POST(request: Request) {
       try {
         const { updateCalendarEvent, deleteCalendarEvent } = await import('@/lib/calendar');
         if (status === 'cancelled') {
-          await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+          // Clear the event id only on confirmed deletion — a kept id lets the daily
+          // repair pass retry, and the availability API ignores it either way.
+          const deleted = await deleteCalendarEvent(runtime.env, reservation.google_event_id);
+          if (deleted) {
+            await db.prepare("UPDATE reservations SET google_event_id = '' WHERE id = ?").bind(id).run();
+          } else {
+            console.error(`Calendar event ${reservation.google_event_id} could not be deleted for reservation ${id}`);
+          }
         } else {
           await updateCalendarEvent(runtime.env, reservation.google_event_id, {
             firstName: reservation.first_name,
@@ -46,6 +53,11 @@ export async function POST(request: Request) {
         const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
+        const { results: infoRows } = await db.prepare(
+          "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
+        ).all();
+        const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
+
         const emailData = {
           firstName: reservation.first_name,
           lastName: reservation.last_name,
@@ -55,7 +67,10 @@ export async function POST(request: Request) {
           dateTo: reservation.date_to,
           totalPrice: reservation.price || 0,
           variableSymbol: reservation.variable_symbol || '',
-          baseUrl
+          baseUrl,
+          paidInfoCs: infoMap['paid_email_info_cs'] || '',
+          paidInfoEn: infoMap['paid_email_info_en'] || '',
+          contactPhone: (infoMap['contact_phone'] || '').trim() || undefined
         };
 
         const emailResponse = await getPaidEmailHtml(emailData);
