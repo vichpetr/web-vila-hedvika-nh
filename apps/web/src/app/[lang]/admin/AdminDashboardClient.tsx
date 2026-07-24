@@ -8,6 +8,15 @@ import { Heart, Plus, Link2, Loader2, X } from 'lucide-react';
 
 const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', dateFrom: '', dateTo: '' };
 
+/** YYYY-MM-DD in the admin's local timezone (en-CA formats exactly like that). */
+const localDateStr = (d: Date = new Date()) => d.toLocaleDateString('en-CA');
+
+const nextDayStr = (dateStr: string) => {
+  const d = new Date(`${dateStr}T00:00:00`);
+  d.setDate(d.getDate() + 1);
+  return localDateStr(d);
+};
+
 export default function AdminDashboardClient({ initialReservations, lang }: { initialReservations: any[], lang: string }) {
   const t = getTranslations(lang as any);
   const [reservations, setReservations] = useState(initialReservations);
@@ -165,11 +174,12 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateFrom')} *</label>
-                  <input type="date" required value={newReservation.dateFrom} onChange={e => setNewReservation(p => ({ ...p, dateFrom: e.target.value }))} className={inputClass} />
+                  {/* Arrival no earlier than today; departure at least the day after arrival. */}
+                  <input type="date" required min={localDateStr()} value={newReservation.dateFrom} onChange={e => setNewReservation(p => ({ ...p, dateFrom: e.target.value }))} className={inputClass} />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateTo')} *</label>
-                  <input type="date" required value={newReservation.dateTo} onChange={e => setNewReservation(p => ({ ...p, dateTo: e.target.value }))} className={inputClass} />
+                  <input type="date" required min={newReservation.dateFrom ? nextDayStr(newReservation.dateFrom) : nextDayStr(localDateStr())} value={newReservation.dateTo} onChange={e => setNewReservation(p => ({ ...p, dateTo: e.target.value }))} className={inputClass} />
                 </div>
               </div>
               <button
