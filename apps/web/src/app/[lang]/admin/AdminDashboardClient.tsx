@@ -5,9 +5,19 @@ import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
 import { toast } from '@/components/Toaster';
 import { canSendThankYou } from '@vila-hedvika/shared';
-import { Heart, Plus, Link2, Loader2, X } from 'lucide-react';
+import { Heart, Plus, Link2, Loader2, X, Pencil } from 'lucide-react';
 
 const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', dateFrom: '', dateTo: '' };
+
+interface EditState {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  dateFrom: string;
+  dateTo: string;
+}
 
 /** YYYY-MM-DD in the admin's local timezone (en-CA formats exactly like that). */
 const localDateStr = (d: Date = new Date()) => d.toLocaleDateString('en-CA');
@@ -26,6 +36,9 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
   const [newReservation, setNewReservation] = useState(EMPTY_NEW_RESERVATION);
   const [isCreating, setIsCreating] = useState(false);
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
+  const [editReservation, setEditReservation] = useState<EditState | null>(null);
+  const [notifyGuest, setNotifyGuest] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
   const router = useRouter();
 
   // Sync state when props change (after router.refresh())
@@ -101,6 +114,44 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
       toast('Chyba spojení.', 'error');
     } finally {
       setIsCreating(false);
+    }
+  };
+
+  const openEdit = (res: any) => {
+    setNotifyGuest(true);
+    setEditReservation({
+      id: res.id,
+      firstName: res.first_name,
+      lastName: res.last_name,
+      email: res.email,
+      phone: res.phone,
+      dateFrom: (res.date_from || '').split('T')[0],
+      dateTo: (res.date_to || '').split('T')[0],
+    });
+  };
+
+  const handleEditReservation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editReservation) return;
+    setIsEditing(true);
+    try {
+      const response = await fetch('/api/admin/edit-reservation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...editReservation, notify: notifyGuest })
+      });
+      if (response.ok) {
+        toast(t('admin.editReservation.success'), 'success');
+        setEditReservation(null);
+        router.refresh();
+      } else {
+        const data = await response.json().catch(() => ({})) as { message?: string };
+        toast(data.message || t('admin.settings.saveError'), 'error');
+      }
+    } catch (err) {
+      toast('Chyba spojení.', 'error');
+    } finally {
+      setIsEditing(false);
     }
   };
 
@@ -196,6 +247,63 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
         </div>
       )}
 
+      {editReservation && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" onClick={() => setEditReservation(null)}></div>
+          <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full relative z-10 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-start mb-2">
+              <h3 className="text-xl font-bold text-stone-900">{t('admin.editReservation.title')}</h3>
+              <button onClick={() => setEditReservation(null)} aria-label={t('admin.newReservation.cancel')} className="p-1 rounded hover:bg-stone-100 text-stone-500">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <p className="text-xs text-stone-500 mb-6">{t('admin.editReservation.note')}</p>
+            <form onSubmit={handleEditReservation} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.firstName')} *</label>
+                  <input type="text" required value={editReservation.firstName} onChange={e => setEditReservation(p => p && ({ ...p, firstName: e.target.value }))} className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.lastName')} *</label>
+                  <input type="text" required value={editReservation.lastName} onChange={e => setEditReservation(p => p && ({ ...p, lastName: e.target.value }))} className={inputClass} />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
+                <input type="email" required value={editReservation.email} onChange={e => setEditReservation(p => p && ({ ...p, email: e.target.value }))} className={inputClass} />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
+                <input type="tel" required placeholder="+420 123 456 789" value={editReservation.phone} onChange={e => setEditReservation(p => p && ({ ...p, phone: e.target.value }))} className={inputClass} />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateFrom')} *</label>
+                  <input type="date" required min={localDateStr()} value={editReservation.dateFrom} onChange={e => setEditReservation(p => p && ({ ...p, dateFrom: e.target.value }))} className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateTo')} *</label>
+                  <input type="date" required min={editReservation.dateFrom ? nextDayStr(editReservation.dateFrom) : nextDayStr(localDateStr())} value={editReservation.dateTo} onChange={e => setEditReservation(p => p && ({ ...p, dateTo: e.target.value }))} className={inputClass} />
+                </div>
+              </div>
+              <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
+                <input type="checkbox" checked={notifyGuest} onChange={e => setNotifyGuest(e.target.checked)} className="rounded border-stone-300 text-stone-800 focus:ring-stone-500" />
+                {t('admin.editReservation.notify')}
+              </label>
+              <button
+                type="submit"
+                disabled={isEditing}
+                className="w-full bg-stone-800 text-white py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {isEditing && <Loader2 className="animate-spin h-4 w-4" />}
+                {isEditing ? t('admin.editReservation.saving') : t('admin.editReservation.submit')}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
       <div className="overflow-x-auto no-scrollbar">
         <table className="min-w-[800px] md:w-full text-left border-collapse">
@@ -241,7 +349,7 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                 </td>
                 <td className="px-6 py-4 text-sm">
                   <div className="flex items-center gap-2">
-                    <select 
+                    <select
                       className="status-select bg-stone-50 border border-stone-200 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-stone-500 outline-none"
                       value={res.status}
                       onChange={(e) => handleStatusChange(res.id, e.target.value)}
@@ -250,6 +358,16 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                       <option value="paid">{t('status.paid')}</option>
                       <option value="cancelled">{t('status.cancelled')}</option>
                     </select>
+
+                    {res.status === 'reserved' && (
+                      <button
+                        onClick={() => openEdit(res)}
+                        title={t('admin.editReservation.title')}
+                        className="p-1.5 rounded bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-colors"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                    )}
 
                     {res.status === 'paid' && (() => {
                       // The thank-you goes out no earlier than 24h after the stay ends
