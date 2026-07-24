@@ -1,27 +1,19 @@
 import type { NextConfig } from "next";
 
 // Reviews API = the cron worker's public /reviews endpoint. NEXT_PUBLIC_* is baked
-// into the client bundle at build time (unlike APP_URL, which is a runtime var), so we
-// pick the URL by branch here — mirroring how APP_URL is split between prod and preview.
+// into the client bundle at build time (unlike APP_URL, which is a runtime var).
 //
-// Cloudflare Pages sets CF_PAGES_BRANCH during the build. The cron worker is exposed at:
-//   production  →  mcp.vila-hedvika.net (custom domain on the worker)
-//   preview     →  <branch>-web-vila-hedvika-nh-cron.petr-c3c.workers.dev
-// where <branch> is the branch name sanitised the way Cloudflare aliases it
-// (lowercase, non-alphanumerics → "-"). A dashboard/local NEXT_PUBLIC_REVIEWS_API_URL
-// still wins.
-const CRON_WORKER_HOST = "web-vila-hedvika-nh-cron.petr-c3c.workers.dev";
-
+// Cloudflare Pages sets CF_PAGES_BRANCH during the build. Production AND previews
+// both read the production worker at mcp.vila-hedvika.net: /reviews is public,
+// read-only and identical for every branch, while per-branch worker previews
+// (<branch>-...workers.dev) don't exist — the cron worker is deployed manually, so
+// deriving such a URL left every preview without reviews. A dashboard/local
+// NEXT_PUBLIC_REVIEWS_API_URL still wins.
 const branch = process.env.CF_PAGES_BRANCH || "";
-const branchAlias = branch.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "");
 
 let reviewsApiUrl = process.env.NEXT_PUBLIC_REVIEWS_API_URL || "";
-if (!reviewsApiUrl) {
-  if (branch === "main") {
-    reviewsApiUrl = "https://mcp.vila-hedvika.net/reviews";
-  } else if (branchAlias) {
-    reviewsApiUrl = `https://${branchAlias}-${CRON_WORKER_HOST}/reviews`;
-  }
+if (!reviewsApiUrl && branch) {
+  reviewsApiUrl = "https://mcp.vila-hedvika.net/reviews";
   // No branch (e.g. plain local build) → leave empty; reviews UI stays hidden.
 }
 

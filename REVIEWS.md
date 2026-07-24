@@ -33,10 +33,9 @@ Konfigurace — **tři proměnné na workeru** (`apps/cron`) plus **jedna na web
 > 1. **`GOOGLE_API_KEY`** dej jako *Secret* na **cron worker** (Workers & Pages →
 >    `web-vila-hedvika-nh-cron` → Settings → Variables). Pokud jsi ho dřív dal na web
 >    (Pages), přesuň ho sem — web už recenze neobsluhuje.
-> 2. **`NEXT_PUBLIC_REVIEWS_API_URL`** nastav v **Pages** build env na veřejnou URL
->    cron workeru + `/reviews`, např.
->    `https://web-vila-hedvika-nh-cron.<tvůj-účet>.workers.dev/reviews`. URL workeru
->    najdeš v Cloudflare dashboardu u workeru (Triggers → Routes / workers.dev). Je to
+> 2. **`NEXT_PUBLIC_REVIEWS_API_URL`** není potřeba nastavovat: build na Cloudflare
+>    Pages (produkce i preview) automaticky používá `https://mcp.vila-hedvika.net/reviews`
+>    (viz `next.config.ts`). Proměnnou nastav jen když chceš URL přebít — je to
 >    build-time proměnná, takže po změně web **rebuildni**.
 
 > ⚠️ `GOOGLE_API_KEY` je tajný klíč — **nikdy ho nedávej do `wrangler.jsonc`** (ten je
