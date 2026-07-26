@@ -107,12 +107,17 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   };
 
   // Status of the night starting on this day (day in [start, end) = occupied that night).
+  // Compare by DATE ONLY (YYYY-MM-DD string), never by full timestamp: a timed Google
+  // Calendar event like 2026-08-01T10:00+02:00 → 2026-08-08T11:00+02:00 must occupy the
+  // nights of Aug 1–7 (arrival Aug 1, checkout Aug 8). Parsing it as a Date shifted the
+  // whole range by a day (Aug 1 came out free, Aug 8 occupied) because midnight-UTC of
+  // the cell fell before the event's 08:00-UTC start. Lexicographic compare of the date
+  // parts is timezone-proof and works for all-day and timed events alike.
   const getStatus = (dateStr: string) => {
-    const checkDate = new Date(dateStr);
     const found = occupiedDates.find(range => {
-      const start = new Date(range.start);
-      const end = new Date(range.end);
-      return checkDate >= start && checkDate < end;
+      const start = String(range.start).split('T')[0];
+      const end = String(range.end).split('T')[0];
+      return dateStr >= start && dateStr < end;
     });
     return found ? found.status : null;
   };
