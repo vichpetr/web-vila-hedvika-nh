@@ -25,7 +25,10 @@ export default function AccountClient({
   const [modalType, setModalType] = useState<'free' | 'fee' | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const cancellationFeeDays = parseInt(settingsMap['cancellation_fee_days'] || '14');
+  // Free-cancellation cutoff = the payment deadline (single "point of no return"):
+  // before it the guest can still cancel freely, after it unpaid reservations are
+  // auto-cancelled anyway. Same setting drives the payment lifecycle.
+  const freeCancelDays = parseInt(settingsMap['payment_due_days_before_arrival'] || '10');
 
   const now = new Date();
 
@@ -79,7 +82,7 @@ export default function AccountClient({
           {initialReservations.map((res: any) => {
             const startDate = new Date(res.date_from);
             const daysUntilArrival = Math.ceil((startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-            const canCancelFree = daysUntilArrival >= cancellationFeeDays;
+            const canCancelFree = daysUntilArrival >= freeCancelDays;
             const isPast = startDate < now;
             const isCancelled = res.status === 'cancelled';
 
@@ -124,7 +127,7 @@ export default function AccountClient({
                     {!isCancelled && !isPast && (
                       <span className={`text-[10px] font-medium ${canCancelFree ? 'text-green-600' : 'text-amber-600'}`}>
                         {canCancelFree 
-                          ? `${t('account.freeCancelUntil')} ${new Date(startDate.getTime() - cancellationFeeDays * 24 * 60 * 60 * 1000).toLocaleDateString(t('common.locale'))}`
+                          ? `${t('account.freeCancelUntil')} ${new Date(startDate.getTime() - freeCancelDays * 24 * 60 * 60 * 1000).toLocaleDateString(t('common.locale'))}`
                           : t('account.feeWillApply')}
                       </span>
                     )}
