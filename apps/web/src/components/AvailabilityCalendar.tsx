@@ -62,41 +62,47 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
       .catch(() => setLoading(false));
   }, [refreshTrigger, bookingToken]);
 
-  // Use a temporary variable to track selection to avoid excessive calls to onRangeSelect
-  const handleDateClick = (date: string, disabled: boolean) => {
-    if (disabled) return;
+  // `blockedAsStart` = the night starting this day is occupied (or the day is past /
+  // too soon / out of season), so a stay cannot BEGIN here. It can still be a check-out
+  // day though: you leave on the morning someone else checks in that afternoon.
+  const handleDateClick = (date: string, blockedAsStart: boolean) => {
+    const { start, end } = selection;
+    const choosingCheckout = !!start && !end && new Date(date) > new Date(start);
+
+    // A blocked day may only be clicked as a check-out (departure), never as an arrival.
+    if (blockedAsStart && !choosingCheckout) return;
 
     let newSelection;
-    if (!selection.start || (selection.start && selection.end)) {
+    if (!start || (start && end)) {
       newSelection = { start: date, end: null };
+    } else if (new Date(date) < new Date(start)) {
+      newSelection = { start: date, end: null };
+    } else if (date === start) {
+      newSelection = { start: null, end: null };
     } else {
-      if (new Date(date) < new Date(selection.start)) {
-        newSelection = { start: date, end: null };
-      } else if (date === selection.start) {
-        newSelection = { start: null, end: null };
-      } else {
-        // Check if any occupied in range
-        const start = new Date(selection.start);
-        const end = new Date(date);
-        const current = new Date(start);
-        let blocked = false;
-        while (current <= end) {
-          if (getStatus(current.toISOString().split('T')[0])) {
-            blocked = true;
-            break;
-          }
-          current.setDate(current.getDate() + 1);
+      // Only the nights actually slept in must be free: [start, date). The check-out
+      // day's own night is NOT part of the stay, so it may be someone else's arrival.
+      const startD = new Date(start);
+      const endD = new Date(date);
+      const current = new Date(startD);
+      let blocked = false;
+      while (current < endD) {
+        if (getStatus(current.toISOString().split('T')[0])) {
+          blocked = true;
+          break;
         }
+        current.setDate(current.getDate() + 1);
+      }
 
-        if (blocked) {
-          setShowError(true);
-          newSelection = { start: date, end: null };
-        } else {
-          newSelection = { ...selection, end: date };
-        }
+      if (blocked) {
+        setShowError(true);
+        // Restart from the clicked day only if a stay could begin there.
+        newSelection = blockedAsStart ? { start: null, end: null } : { start: date, end: null };
+      } else {
+        newSelection = { start, end: date };
       }
     }
-    
+
     setSelection(newSelection);
     onRangeSelect(newSelection.start, newSelection.end);
   };
@@ -176,9 +182,13 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
             const outOfSeason = isOutOfSeason(dateStr);
             const selected = isSelected(dateStr);
             const inRange = isInRange(dateStr);
-            // Only the night starting today blocks selection; a check-out morning
-            // (statusBefore only) stays selectable as a new arrival day.
+            // Only the night starting today blocks starting a stay here; a check-out
+            // morning (statusBefore only) stays selectable as a new arrival day.
             const disabled = !!statusHere || isPast || tooSoon || outOfSeason;
+            // While picking the departure, an occupied ARRIVAL day (its morning free,
+            // statusBefore empty) is a valid check-out — the guest leaves that morning.
+            const pickingDeparture = !!selection.start && !selection.end;
+            const checkoutCandidate = pickingDeparture && dateStr > selection.start! && !isPast && !statusBefore;
 
             const cHere = fillColor(statusHere);
             const cBefore = fillColor(statusBefore);
@@ -196,8 +206,11 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
               cellClass = "text-stone-500 border-transparent cursor-not-allowed";
             } else if (cHere) {
               // Arrival day → occupied from the afternoon (lower-right diagonal half).
+              // Clickable as a check-out while a departure is being picked (free morning).
               cellStyle = { background: `linear-gradient(135deg, transparent 50%, ${cHere} 50%)` };
-              cellClass = "text-stone-500 border-transparent cursor-not-allowed";
+              cellClass = checkoutCandidate
+                ? "text-stone-500 border-transparent hover:border-stone-400"
+                : "text-stone-500 border-transparent cursor-not-allowed";
             } else if (cBefore) {
               // Check-out morning → occupied left half, but the day stays bookable.
               cellStyle = { background: `linear-gradient(135deg, ${cBefore} 50%, transparent 50%)` };

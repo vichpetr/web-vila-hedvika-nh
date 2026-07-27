@@ -40,3 +40,34 @@ test('timed google event occupies nights by date, not shifted', async ({ page })
   const aug8Cursor = await cell('8').evaluate(el => getComputedStyle(el).cursor);
   expect(aug8Cursor).not.toBe('not-allowed');
 });
+
+// Turnover: you may check out on the day another reservation arrives. Reservation
+// Aug 8–14 (arrival Aug 8) leaves the night Aug 7→8 free, so Aug 7 → Aug 8 is bookable.
+test('check-out is allowed on another reservation arrival day (turnover)', async ({ page }) => {
+  await page.route('**/api/availability', async route => {
+    await route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({
+        pricePerNight: 1700,
+        minDaysBeforeArrival: 0,
+        season: { start: '01-01', end: '12-31' },
+        occupied: [{ start: '2026-08-08', end: '2026-08-14', status: 'reserved' }],
+      }),
+    });
+  });
+  await page.goto('/cs');
+  await expect(page.locator('.calendar-month').first()).toBeVisible({ timeout: 10000 });
+  for (let i = 0; i < 24; i++) {
+    const hdr = await page.locator('.calendar-month h4').first().textContent();
+    if (hdr && /Srpen 2026/.test(hdr)) break;
+    await page.getByRole('button', { name: /Další měsíc/ }).click();
+    await page.waitForTimeout(80);
+  }
+  const cal = page.locator('.calendar-month').first();
+  const cell = (n: string) => cal.locator('div', { hasText: new RegExp(`^${n}$`) }).last();
+
+  await cell('7').click();  // arrival (free night)
+  await cell('8').click();  // check-out on the Aug 8–14 reservation's arrival day
+  // Selection completed → reservation form shows the 7.–8. 8. range (end was accepted).
+  await expect(page.getByText('8. 8. 2026').first()).toBeVisible({ timeout: 5000 });
+});
