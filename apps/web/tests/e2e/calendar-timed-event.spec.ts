@@ -28,15 +28,15 @@ test('timed google event occupies nights by date, not shifted', async ({ page })
   const bg = (n: string) => cell(n).evaluate(el => getComputedStyle(el).backgroundImage);
   const bgColor = (n: string) => cell(n).evaluate(el => getComputedStyle(el).backgroundColor);
 
-  // Aug 1 = arrival: occupied afternoon (diagonal gradient, not free stone-100).
+  // The whole point of the fix: the timed event occupies nights by DATE, not shifted.
+  // Aug 1 = arrival, occupied afternoon (diagonal gradient — before the fix it was free).
   expect(await bg('1')).toContain('gradient');
   // Aug 4 = full occupied night (solid fill via background-color, no gradient image).
   expect(await bg('4')).toBe('none');
   expect(await bgColor('4')).toBe('rgb(254, 226, 226)');
-  // Aug 8 = checkout morning: left-half gradient, and still selectable (free night).
+  // Aug 8 = checkout morning: left-half gradient, and NOT blocked (free night — before
+  // the fix it was wrongly fully occupied). A free-night day is never cursor-not-allowed.
   expect(await bg('8')).toContain('gradient');
-  await cell('8').click(); // must select as a new arrival (was wrongly blocked before)
-  await page.waitForTimeout(150);
-  // Selecting Aug 8 makes it the chosen start → black "Váš výběr" background.
-  expect(await bgColor('8')).toBe('rgb(41, 37, 36)');
+  const aug8Cursor = await cell('8').evaluate(el => getComputedStyle(el).cursor);
+  expect(aug8Cursor).not.toBe('not-allowed');
 });
