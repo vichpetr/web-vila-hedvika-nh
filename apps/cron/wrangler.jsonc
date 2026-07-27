@@ -53,11 +53,11 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "APP_URL": "https://claude-calendar-tz-fix.web-vila-hedvika-nh.pages.dev",
+        "APP_URL": "https://claude-calendar-unavailable.web-vila-hedvika-nh.pages.dev",
         "CRON_SECRET": "preview-secret",
         "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
-        "GOOGLE_REDIRECT_URI": "https://claude-calendar-tz-fix.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
+        "GOOGLE_REDIRECT_URI": "https://claude-calendar-unavailable.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
         "GOOGLE_PLACE_ID": "ChIJU7TWIxOVDUcRxoClJg7byT0",
         "FIRMY_PROFILE_URL": "https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html?widget&limit=150"
       },

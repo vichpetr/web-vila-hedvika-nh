@@ -71,3 +71,33 @@ test('check-out is allowed on another reservation arrival day (turnover)', async
   // Selection completed → reservation form shows the 7.–8. 8. range (end was accepted).
   await expect(page.getByText('8. 8. 2026').first()).toBeVisible({ timeout: 5000 });
 });
+
+// A check-out day that is in the past or inside the min-lead window must NOT look
+// bookable (no hover affordance, not-allowed cursor) even though its morning is free.
+test('past / too-soon check-out days are not bookable-looking', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-07-27T09:00:00') }); // fix "today" = 27. 7.
+  await page.route('**/api/availability', async route => {
+    await route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({
+        pricePerNight: 1700,
+        minDaysBeforeArrival: 5, // earliest bookable arrival = 1. 8.
+        season: { start: '01-01', end: '12-31' },
+        occupied: [
+          { start: '2026-07-23', end: '2026-07-24', status: 'paid' },      // check-out day 24 = past
+          { start: '2026-07-28', end: '2026-07-31', status: 'confirmed' },  // check-out day 31 = too soon
+        ],
+      }),
+    });
+  });
+  await page.goto('/cs');
+  await expect(page.locator('.calendar-month').first()).toBeVisible({ timeout: 10000 });
+  const cal = page.locator('.calendar-month').first(); // July 2026 (today = 27.7.)
+  const cell = (n: string) => cal.locator('div', { hasText: new RegExp(`^${n}$`) }).last();
+  const cursor = (n: string) => cell(n).evaluate(el => getComputedStyle(el).cursor);
+
+  // 31.7. = check-out of the 28–31 stay, but within the 5-day window → not bookable.
+  expect(await cursor('31')).toBe('not-allowed');
+  // 24.7. = check-out day, but in the past → not bookable.
+  expect(await cursor('24')).toBe('not-allowed');
+});

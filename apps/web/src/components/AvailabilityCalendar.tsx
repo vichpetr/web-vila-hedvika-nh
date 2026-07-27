@@ -200,6 +200,10 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
               cellClass = "bg-stone-800 text-white border-stone-800 scale-105 z-10 shadow-sm";
             } else if (inRange) {
               cellClass = "bg-stone-200 text-stone-800 border-stone-300";
+            } else if (isPast) {
+              // Past days are greyed out entirely (occupancy in the past is irrelevant),
+              // so a past check-out day never looks bookable.
+              cellClass = "bg-stone-50 text-stone-400 border-transparent cursor-not-allowed";
             } else if (cHere && cBefore) {
               // Both nights occupied → full fill (split diagonally if the two differ).
               cellStyle = { background: cHere === cBefore ? cHere : `linear-gradient(135deg, ${cBefore} 50%, ${cHere} 50%)` };
@@ -212,10 +216,14 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
                 ? "text-stone-500 border-transparent hover:border-stone-400"
                 : "text-stone-500 border-transparent cursor-not-allowed";
             } else if (cBefore) {
-              // Check-out morning → occupied left half, but the day stays bookable.
+              // Check-out morning → occupied left half. Bookable as a new arrival UNLESS
+              // it is too soon (within the min-lead window) or out of season — then keep
+              // the fill for info but make clear it is not selectable.
               cellStyle = { background: `linear-gradient(135deg, ${cBefore} 50%, transparent 50%)` };
-              cellClass = "text-stone-700 border-stone-200 hover:border-stone-400";
-            } else if (isPast || tooSoon || outOfSeason) {
+              cellClass = (tooSoon || outOfSeason)
+                ? "text-stone-400 border-transparent cursor-not-allowed"
+                : "text-stone-700 border-stone-200 hover:border-stone-400";
+            } else if (tooSoon || outOfSeason) {
               cellClass = "bg-stone-50 text-stone-500 border-transparent cursor-not-allowed";
             } else {
               cellClass = "bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200";
