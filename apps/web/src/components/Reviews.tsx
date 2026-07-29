@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Star, Quote, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { Star, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
 import ExpandableText from './ExpandableText';
 import staticReviews from '@/data/reviews.json';
@@ -17,6 +17,7 @@ interface Review {
   text: string;
   date: string;
   sourceUrl?: string;
+  alsoOn?: ReviewSource;
 }
 
 interface SourceSummary {
@@ -53,6 +54,7 @@ function normalizeReview(r: unknown): Review | null {
     date: o.date,
     rating: ratingNum,
     sourceUrl: typeof o.sourceUrl === 'string' ? o.sourceUrl : undefined,
+    alsoOn: o.alsoOn === 'google' || o.alsoOn === 'firmy' ? o.alsoOn : undefined,
   };
 }
 
@@ -206,28 +208,27 @@ export default function Reviews({ lang }: { lang: string }) {
                     key={review.id}
                     className="bg-white/5 backdrop-blur-sm p-8 rounded-2xl border border-white/10 flex flex-col relative hover:bg-white/[0.07] transition-colors"
                   >
-                    <Quote className="absolute top-6 right-8 w-8 h-8 text-white/10" aria-hidden="true" />
                     <div className="flex items-center justify-between mb-6">
                       <Stars rating={review.rating} />
-                      {review.sourceUrl ? (
-                        <a
-                          href={review.sourceUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400 hover:text-amber-400 transition-colors"
-                        >
-                          {SOURCE_LABEL[review.source]}
-                        </a>
-                      ) : (
-                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400">
-                          {SOURCE_LABEL[review.source]}
-                        </span>
-                      )}
+                      {(() => {
+                        // Cross-posted review → show both platforms on one card.
+                        const label = review.alsoOn
+                          ? `${SOURCE_LABEL[review.source]} · ${SOURCE_LABEL[review.alsoOn]}`
+                          : SOURCE_LABEL[review.source];
+                        const cls = "text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400";
+                        return review.sourceUrl ? (
+                          <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className={`${cls} hover:text-amber-400 transition-colors`}>
+                            {label}
+                          </a>
+                        ) : (
+                          <span className={cls}>{label}</span>
+                        );
+                      })()}
                     </div>
                     <div className="mb-8 flex-grow">
                       {review.text.trim().length > 0 ? (
                         <ExpandableText
-                          text={`„${review.text}“`}
+                          text={review.text}
                           clampLines={8}
                           className="text-stone-200 italic leading-relaxed"
                           buttonClassName="text-[11px] text-amber-400 hover:text-white"
