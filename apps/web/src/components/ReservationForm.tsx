@@ -160,9 +160,16 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                         {diffNights} {t(`common.night.${diffNights === 1 ? '1' : (diffNights > 1 && diffNights < 5 ? '2_4' : '5_plus')}` as any)} × {pricePerNight} {t('common.currency')}
                       </div>
                       {surchargeAmount > 0 && (
-                        <div className="text-[10px] text-amber-600 font-medium">
-                          {t('booking.singleNightSurcharge').replace('{pct}', String(surchargePct))} +{surchargeAmount.toLocaleString(t('common.locale'))} {t('common.currency')}
-                        </div>
+                        <>
+                          <div className="text-[10px] text-amber-600 font-medium">
+                            {t('booking.singleNightSurcharge').replace('{pct}', String(surchargePct))} +{surchargeAmount.toLocaleString(t('common.locale'))} {t('common.currency')}
+                          </div>
+                          {/* The guest hasn't committed to more nights yet — nudge that a
+                              longer stay drops the overhead surcharge. */}
+                          <div className="text-[10px] text-green-600 mt-0.5">
+                            {t('booking.singleNightHint')}
+                          </div>
+                        </>
                       )}
                     </>
                   ) : (
