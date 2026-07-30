@@ -13,6 +13,8 @@ export interface Review {
   sourceUrl?: string;
   authorUrl?: string;
   profilePhoto?: string;
+  /** The other platform where the same review was found (cross-posted, matched by text). */
+  alsoOn?: "google" | "firmy";
 }
 
 export interface SourceSummary {
@@ -182,15 +184,62 @@ async function fetchGoogle(placeId?: string, apiKey?: string): Promise<SourceRes
   }
 }
 
+/** Text reduced to comparable form: lowercase, no diacritics, only alphanumerics. */
+const normText = (t: string) =>
+  String(t || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "");
+
+// Cross-posted reviews are only matched on non-trivial texts to avoid false positives.
+const MIN_DEDUPE_LEN = 40;
+
+/** Same review posted on both platforms? Matched by text (identical, or one a long
+ *  prefix of the other in case a platform truncates it). Authors are unreliable —
+ *  Google and Firmy order first/last name differently. */
+function sameReviewText(a: string, b: string): boolean {
+  const na = normText(a);
+  const nb = normText(b);
+  if (na.length < MIN_DEDUPE_LEN || nb.length < MIN_DEDUPE_LEN) return false;
+  if (na === nb) return true;
+  const [short, long] = na.length <= nb.length ? [na, nb] : [nb, na];
+  return short.length >= 60 && long.startsWith(short);
+}
+
+/**
+ * Collapse a review that appears on both Google and Mapy.cz into a single card,
+ * flagged with `alsoOn`. Keeps the first occurrence (Google is sorted first, so it
+ * stays primary and keeps its author photo/link); the aggregate rating and per-source
+ * counts are untouched — both platforms genuinely hold the review.
+ */
+function dedupeCrossPosted(reviews: Review[]): Review[] {
+  const kept: Review[] = [];
+  for (const r of reviews) {
+    const dupe = kept.find((k) => k.source !== r.source && sameReviewText(k.text, r.text));
+    if (dupe) {
+      dupe.alsoOn = r.source;
+      if (r.text.length > dupe.text.length) dupe.text = r.text; // keep the fuller text
+      if (!dupe.authorUrl && r.authorUrl) dupe.authorUrl = r.authorUrl;
+      if (!dupe.profilePhoto && r.profilePhoto) dupe.profilePhoto = r.profilePhoto;
+      continue;
+    }
+    kept.push(r);
+  }
+  return kept;
+}
+
 export async function buildReviewsData(config: ReviewsConfig): Promise<ReviewsData> {
   const [google, firmy] = await Promise.all([
     fetchGoogle(config.googlePlaceId, config.googleApiKey),
     fetchFirmy(config.firmyProfileUrl),
   ]);
 
-  const allReviews = [...google.reviews, ...firmy.reviews].sort((a, b) =>
-    b.date.localeCompare(a.date),
+  // Sort by date; on ties keep Google first so it stays the primary card of a cross-post.
+  const merged = [...google.reviews, ...firmy.reviews].sort(
+    (a, b) => b.date.localeCompare(a.date) || (a.source === "google" ? -1 : b.source === "google" ? 1 : 0),
   );
+  const allReviews = dedupeCrossPosted(merged);
 
   // Weighted aggregate rating across whichever sources reported one.
   const weighted: Array<[number, number]> = [];
