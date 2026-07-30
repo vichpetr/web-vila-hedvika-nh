@@ -12,7 +12,7 @@ Celý dům k pronájmu v podzámčí „českého Versailles". Citlivě zrekonst
 
 Adresa: Nové Hrady 118, 539 45 Nové Hrady, Pardubický kraj, Česko.
 Kapacita: 2 ložnice, až 6 osob. Pronajímá se celý objekt pouze pro vás.
-Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Minimální délka pobytu jsou 2 noci.
+Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Rezervace na jednu noc je možná s příplatkem za režijní náklady (úklid, výměna prádla).
 Check-in: od 14:00. Check-out: do 10:00. Zákaz kouření, domácí mazlíčci nejsou povoleni.
 Hodnocení hostů: 4,2 z 5 (Google 4,7 / Mapy.cz 2,5).
 Kontakt: info@vila-hedvika.net, telefon ${contactPhone}

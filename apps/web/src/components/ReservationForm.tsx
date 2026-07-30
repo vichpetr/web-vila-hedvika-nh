@@ -40,6 +40,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
   // Null until the API answers — showing a hardcoded default would quote the guest a
   // price that may not be the real one.
   const [pricePerNight, setPricePerNight] = useState<number | null>(null);
+  const [surchargePct, setSurchargePct] = useState(0);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileReset, setTurnstileReset] = useState(0);
 
@@ -47,9 +48,12 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
     fetch('/api/availability')
       .then(res => res.json())
       .then(json => {
-        const data = json as { pricePerNight?: number | null };
+        const data = json as { pricePerNight?: number | null; singleNightSurchargePct?: number };
         if (typeof data.pricePerNight === 'number' && data.pricePerNight > 0) {
           setPricePerNight(data.pricePerNight);
+        }
+        if (typeof data.singleNightSurchargePct === 'number') {
+          setSurchargePct(data.singleNightSurchargePct);
         }
       })
       .catch(() => {
@@ -57,11 +61,16 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
       });
   }, []);
 
-  const diffNights = startDate && endDate 
+  const diffNights = startDate && endDate
     ? Math.ceil(Math.abs(new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24))
     : 0;
 
-  const totalPrice = pricePerNight != null ? diffNights * pricePerNight : null;
+  // A one-night stay carries a surcharge covering the fixed overhead (cleaning, handover).
+  const isSingleNight = diffNights === 1;
+  const surchargeAmount = isSingleNight && pricePerNight != null && surchargePct > 0
+    ? Math.round(pricePerNight * (surchargePct / 100))
+    : 0;
+  const totalPrice = pricePerNight != null ? diffNights * pricePerNight + surchargeAmount : null;
 
   const validate = () => {
     const newErrors: Record<string, string> = {};
@@ -150,6 +159,11 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                       <div className="text-[10px] text-stone-500">
                         {diffNights} {t(`common.night.${diffNights === 1 ? '1' : (diffNights > 1 && diffNights < 5 ? '2_4' : '5_plus')}` as any)} × {pricePerNight} {t('common.currency')}
                       </div>
+                      {surchargeAmount > 0 && (
+                        <div className="text-[10px] text-amber-600 font-medium">
+                          {t('booking.singleNightSurcharge').replace('{pct}', String(surchargePct))} +{surchargeAmount.toLocaleString(t('common.locale'))} {t('common.currency')}
+                        </div>
+                      )}
                     </>
                   ) : (
                     <span className="text-base font-semibold text-stone-700">{t('rules.priceOnRequest')}</span>

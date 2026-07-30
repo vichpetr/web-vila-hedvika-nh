@@ -63,11 +63,34 @@ export function isValidCzechBankAccount(account: string): boolean {
   return true;
 }
 
-export function calculatePrice(dateFrom: string, dateTo: string, pricePerNight: number): number {
+/** Default surcharge (%) added to a one-night stay to cover the fixed overhead
+ *  (cleaning, laundry, handover) that a longer stay amortises over more nights.
+ *  Admin-managed via the single_night_surcharge_pct setting. */
+export const DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT = 50;
+
+export function parsePercentSetting(raw: string | undefined | null, fallback: number): number {
+  const parsed = raw != null && raw !== '' ? parseInt(raw, 10) : NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+}
+
+/** Surcharge amount (Kč) for a one-night stay; 0 for longer stays. */
+export function singleNightSurcharge(nights: number, pricePerNight: number, surchargePct: number): number {
+  if (nights === 1 && surchargePct > 0) {
+    return Math.round(pricePerNight * (surchargePct / 100));
+  }
+  return 0;
+}
+
+export function calculatePrice(
+  dateFrom: string,
+  dateTo: string,
+  pricePerNight: number,
+  singleNightSurchargePct = 0,
+): number {
   const from = new Date(dateFrom);
   const to = new Date(dateTo);
-  const diffNights = Math.ceil(Math.abs(to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
-  return diffNights * pricePerNight;
+  const nights = Math.ceil(Math.abs(to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24));
+  return nights * pricePerNight + singleNightSurcharge(nights, pricePerNight, singleNightSurchargePct);
 }
 
 /** Defaults for the reservation-lifecycle settings; the live values are admin-managed

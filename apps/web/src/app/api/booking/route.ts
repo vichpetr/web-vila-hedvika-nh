@@ -3,6 +3,8 @@ import { validateRequest } from "@/lib/auth-next";
 import {
   bookingSchema,
   calculatePrice,
+  parsePercentSetting,
+  DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT,
   generateVariableSymbol,
   getClientEmailHtml,
   getAdminEmailHtml,
@@ -134,9 +136,11 @@ export async function POST(request: Request) {
         if (existing) userId = existing.id;
       }
 
-      const { results: priceSettings } = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").all();
-      const rawPrice = priceSettings?.[0]?.value as string | undefined;
+      const { results: priceSettings } = await db.prepare("SELECT key, value FROM settings WHERE key IN ('price_per_night', 'single_night_surcharge_pct')").all();
+      const priceMap = Object.fromEntries((priceSettings || []).map((s: any) => [s.key, s.value]));
+      const rawPrice = priceMap['price_per_night'] as string | undefined;
       const pricePerNight = rawPrice ? parseInt(rawPrice) : NaN;
+      const surchargePct = parsePercentSetting(priceMap['single_night_surcharge_pct'], DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT);
 
       // Never invent a price: this figure is written to the reservation and goes out in
       // the confirmation e-mail and the payment QR code. If the setting is missing,
@@ -149,7 +153,7 @@ export async function POST(request: Request) {
         );
       }
 
-      totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight);
+      totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight, surchargePct);
       variableSymbol = generateVariableSymbol();
 
       // Get bank account early for QR generation

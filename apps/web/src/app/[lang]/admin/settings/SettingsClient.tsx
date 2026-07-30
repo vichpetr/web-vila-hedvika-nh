@@ -42,6 +42,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   // Empty when unset, so it's visibly missing rather than pre-filled with a stale number
   // an admin might save by accident.
   const pricePerNight = settingsMap['price_per_night'] || "";
+  const singleNightSurchargePct = settingsMap['single_night_surcharge_pct'] || "50";
   const houseRulesCs = settingsMap['house_rules_cs'] || "";
   const houseRulesEn = settingsMap['house_rules_en'] || "";
   const equipmentIncludedCs = settingsMap['equipment_included_cs'] || "";
@@ -72,6 +73,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
     const formData = new FormData(e.currentTarget);
     const data = [
       { key: 'price_per_night', value: formData.get('price_per_night') },
+      { key: 'single_night_surcharge_pct', value: formData.get('single_night_surcharge_pct') },
       { key: 'bank_account', value: bankAccountValue },
       { key: 'fio_api_token', value: fioTokenValue === "********" ? undefined : fioTokenValue },
       { key: 'season_start', value: toMonthDay(formData.get('season_start')) },
@@ -122,11 +124,17 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         <div className="space-y-6">
           <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.general')}</h2>
           <div className="space-y-6">
-            {/* Row 1: price | bank account | phone */}
+            {/* Row 1: (price + single-night surcharge) | bank account | phone */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <FieldLabel text={t('admin.settings.pricePerNight')} hint={t('admin.settings.pricePerNightHint')} />
-                <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <FieldLabel text={t('admin.settings.pricePerNight')} hint={t('admin.settings.pricePerNightHint')} />
+                  <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+                </div>
+                <div>
+                  <FieldLabel text={t('admin.settings.singleNightSurcharge')} hint={t('admin.settings.singleNightSurchargeHint')} />
+                  <input type="number" min="0" name="single_night_surcharge_pct" defaultValue={singleNightSurchargePct} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+                </div>
               </div>
               <div>
                 <FieldLabel text={t('admin.settings.bankAccount')} hint={t('admin.settings.bankAccountHint')} />
