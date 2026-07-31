@@ -37,7 +37,7 @@ export const NAP = {
   numberOfBedrooms: 2,
   maxOccupancy: 6,
 
-  checkinTime: "14:00",
+  checkinTime: "16:00",
   checkoutTime: "10:00",
   petsAllowed: false,
   smokingAllowed: false,
@@ -81,8 +81,11 @@ export function buildLodgingSchema(opts: {
   imageUrl: string;
   /** Admin-managed contact phone; defaults to the NAP constant. */
   phone?: string;
+  /** Admin-managed check-in / check-out times (HH:MM); default to the NAP constants. */
+  checkinTime?: string;
+  checkoutTime?: string;
 }) {
-  const { siteUrl, lang, name, description, imageUrl, phone } = opts;
+  const { siteUrl, lang, name, description, imageUrl, phone, checkinTime, checkoutTime } = opts;
 
   const address: Record<string, string> = {
     "@type": "PostalAddress",
@@ -114,8 +117,8 @@ export function buildLodgingSchema(opts: {
     numberOfRooms: NAP.numberOfBedrooms,
     petsAllowed: NAP.petsAllowed,
     smokingAllowed: NAP.smokingAllowed,
-    checkinTime: NAP.checkinTime,
-    checkoutTime: NAP.checkoutTime,
+    checkinTime: checkinTime || NAP.checkinTime,
+    checkoutTime: checkoutTime || NAP.checkoutTime,
     currenciesAccepted: "CZK",
     containsPlace: {
       "@type": "Accommodation",

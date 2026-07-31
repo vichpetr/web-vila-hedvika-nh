@@ -54,6 +54,10 @@ export default async function RulesPage({
   }
 
   const houseRules = settingsMap[`house_rules_${lang}`] || t('rules.houseRulesItems');
+  // Check-in / check-out come from the single source of truth (settings), so every
+  // place that shows them stays consistent when the admin changes the parameter.
+  const checkinTime = settingsMap['checkin_time']?.trim() || '16:00';
+  const checkoutTime = settingsMap['checkout_time']?.trim() || '10:00';
   const bookingMinDays = parseDaysSetting(settingsMap['booking_min_days_before_arrival'], DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL);
   const contactPhone = settingsMap['contact_phone']?.trim() || NAP.phone;
   const shortNoticeParts = t('rules.shortNoticeNote').replace('{days}', String(bookingMinDays)).split('{phone}');
@@ -88,6 +92,16 @@ export default async function RulesPage({
 
             <section>
               <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.houseRulesTitle')}</h2>
+              <div className="mb-6 grid grid-cols-2 gap-4">
+                <div className="bg-stone-50 border border-stone-200 rounded-xl p-4">
+                  <p className="text-[11px] uppercase tracking-wider text-stone-400 mb-1">{t('calendar.arrival')}</p>
+                  <p className="text-lg font-bold text-stone-900">{t('calendar.after')} {checkinTime}</p>
+                </div>
+                <div className="bg-stone-50 border border-stone-200 rounded-xl p-4">
+                  <p className="text-[11px] uppercase tracking-wider text-stone-400 mb-1">{t('calendar.departure')}</p>
+                  <p className="text-lg font-bold text-stone-900">{t('calendar.until')} {checkoutTime}</p>
+                </div>
+              </div>
               <div className="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap text-base">
                 {houseRules}
               </div>

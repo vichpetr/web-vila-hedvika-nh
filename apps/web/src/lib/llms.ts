@@ -4,16 +4,21 @@
 
 import { NAP } from "./business";
 
-/** The contact phone is admin-managed (settings key contact_phone); the /llms.txt
- *  route passes the live value, middleware falls back to the NAP default. */
-export const buildLlmsMd = (contactPhone: string = NAP.phone) => `# Vila Hedvika – stylové ubytování v Nových Hradech u Litomyšle
+/** Contact phone and check-in/out times are admin-managed (settings contact_phone /
+ *  checkin_time / checkout_time); the /llms.txt route passes the live values, middleware
+ *  falls back to the defaults below. */
+export const buildLlmsMd = (
+  contactPhone: string = NAP.phone,
+  checkinTime: string = NAP.checkinTime,
+  checkoutTime: string = NAP.checkoutTime,
+) => `# Vila Hedvika – stylové ubytování v Nových Hradech u Litomyšle
 
 Celý dům k pronájmu v podzámčí „českého Versailles". Citlivě zrekonstruovaný dům z počátku 20. století v srdci Nových Hradů, ideální pro rodinnou dovolenou, setkání s přáteli nebo klidný únik z velkoměsta.
 
 Adresa: Nové Hrady 118, 539 45 Nové Hrady, Pardubický kraj, Česko.
 Kapacita: 2 ložnice, až 6 osob. Pronajímá se celý objekt pouze pro vás.
 Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Rezervace na jednu noc je možná s příplatkem za režijní náklady (úklid, výměna prádla).
-Check-in: od 14:00. Check-out: do 10:00. Zákaz kouření, domácí mazlíčci nejsou povoleni.
+Check-in: od ${checkinTime}. Check-out: do ${checkoutTime}. Zákaz kouření, domácí mazlíčci nejsou povoleni.
 Hodnocení hostů: 4,2 z 5 (Google 4,7 / Mapy.cz 2,5).
 Kontakt: info@vila-hedvika.net, telefon ${contactPhone}
 
