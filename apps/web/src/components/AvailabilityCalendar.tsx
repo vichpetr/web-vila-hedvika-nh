@@ -26,8 +26,6 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   const [minDaysBeforeArrival, setMinDaysBeforeArrival] = useState(0);
   const [singleNightSurchargePct, setSingleNightSurchargePct] = useState(0);
   const [contactPhone, setContactPhone] = useState<string>(NAP.phone);
-  const [checkinTime, setCheckinTime] = useState('16:00');
-  const [checkoutTime, setCheckoutTime] = useState('10:00');
   const [loading, setLoading] = useState(true);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -55,14 +53,12 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
     fetch(url)
       .then(res => res.json())
       .then(json => {
-        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string, singleNightSurchargePct?: number, checkinTime?: string, checkoutTime?: string };
+        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string, singleNightSurchargePct?: number };
         setOccupiedDates(data.occupied || []);
         if (data.season) setSeason(data.season);
         setMinDaysBeforeArrival(typeof data.minDaysBeforeArrival === 'number' ? data.minDaysBeforeArrival : 0);
         setSingleNightSurchargePct(typeof data.singleNightSurchargePct === 'number' ? data.singleNightSurchargePct : 0);
         if (data.contactPhone) setContactPhone(data.contactPhone);
-        if (data.checkinTime) setCheckinTime(data.checkinTime);
-        if (data.checkoutTime) setCheckoutTime(data.checkoutTime);
         setLoading(false);
       })
       .catch(() => setLoading(false));
@@ -267,26 +263,6 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
         <div className="flex items-center"><div className="w-3 h-3 bg-stone-800 rounded mr-1"></div><span>{t('calendar.selection')}</span></div>
       </div>
 
-      {/* Arrival / departure summary — selected days ARE the nights; departure is the
-          morning after the last selected night. */}
-      {selection.start && (() => {
-        const lastNight = selection.end || selection.start;
-        const departure = addDayStr(lastNight, 1);
-        const nights = Math.round(
-          (new Date(`${lastNight}T00:00:00Z`).getTime() - new Date(`${selection.start}T00:00:00Z`).getTime()) / 86400000
-        ) + 1;
-        const fmt = (d: string) => new Date(d).toLocaleDateString(t('common.locale'));
-        const nightWord = t(`common.night.${nights === 1 ? '1' : (nights > 1 && nights < 5 ? '2_4' : '5_plus')}` as any);
-        return (
-          <div className="mt-4 bg-stone-800 text-white rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-center gap-x-6 gap-y-1 text-center text-sm">
-            <span>{t('calendar.arrival')}: <strong>{fmt(selection.start)}</strong> {t('calendar.after')} {checkinTime}</span>
-            <span className="hidden sm:inline text-white/30">·</span>
-            <span>{t('calendar.departure')}: <strong>{fmt(departure)}</strong> {t('calendar.until')} {checkoutTime}</span>
-            <span className="hidden sm:inline text-white/30">·</span>
-            <span className="text-amber-300 font-semibold">{nights} {nightWord}</span>
-          </div>
-        );
-      })()}
 
       {/* Error Modal */}
       {showError && (
