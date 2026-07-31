@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   other: {
-    "seznam-wmt": "9SD1jb4jaHP1TPNSPpa2tg1L9nt4GGpu",
+    "seznam-wmt": "0cGJIqDtRmWj1SDg4Op2W46x2LenXEnu",
     // Bing Webmaster Tools: the simplest path is "Import from Google Search Console"
     // (no code needed). If you verify by meta tag instead, paste the code here:
     // "msvalidate.01": "<KÓD_Z_BING_WEBMASTER_TOOLS>",
