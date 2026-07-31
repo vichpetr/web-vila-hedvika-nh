@@ -33,8 +33,11 @@ export default function Navbar({ lang, user }: Props) {
       });
     }, observerOptions);
 
-    document.querySelectorAll('section[id], div[id]').forEach((section) => {
-      observer.observe(section);
+    // Only the sections that have a nav item, so scroll-spy maps cleanly to the menu
+    // (e.g. scrolling through Reviews keeps the previous item, no highlight gap).
+    ['home', 'about', 'gallery', 'booking'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
     });
 
     return () => observer.disconnect();
@@ -45,10 +48,16 @@ export default function Navbar({ lang, user }: Props) {
     setIsMobileMenuOpen(false);
   }, [pathname]);
 
+  const isHomePage = pathname === `/${lang}` || pathname === `/${lang}/`;
+
+  // On the homepage highlight strictly by the section currently in view (scroll spy),
+  // so exactly one item is active — "home" until the first section scrolls into view.
+  // On other routes highlight the matching page link.
   const isActive = (id: string, href: string) => {
-    if (href === pathname && !href.includes('#')) return true;
-    if (activeSection === id && href.includes(`#${id}`)) return true;
-    return false;
+    if (isHomePage) {
+      return (activeSection || 'home') === id;
+    }
+    return href === pathname;
   };
 
   const navLinkClass = (id: string, href: string) => {
