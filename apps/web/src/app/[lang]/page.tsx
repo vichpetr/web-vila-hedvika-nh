@@ -55,6 +55,36 @@ export default async function HomePage({
         <Gallery lang={lang} />
       </div>
 
+      {/* Location section — targets generic local search ("ubytování Litomyšl",
+          "Toulovcovy Maštale", "Nové Hrady České Versailles") that the branded
+          homepage copy never surfaced, and anchors the brand geographically so it
+          stops competing with the same-named villa in Rožnov. */}
+      <section id="location" className="py-16 md:py-24 bg-stone-50 border-t border-stone-100">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl md:text-4xl font-bold text-stone-900 mb-8 md:mb-12 tracking-tight text-center">{t('location.title')}</h2>
+          <div className="max-w-3xl mx-auto prose prose-stone md:prose-lg text-stone-600 leading-relaxed space-y-6 text-center">
+            <p className="text-base md:text-lg">{t('location.p1')}</p>
+            <p className="text-base md:text-lg">{t('location.p2')}</p>
+          </div>
+          <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+            {[t('location.poi1'), t('location.poi2'), t('location.poi3')].map((poi, i) => (
+              <li key={i} className="bg-white border border-stone-200 rounded-xl p-5 text-center text-stone-800 font-semibold shadow-sm">
+                {poi}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+            <Link href={`/${lang}/trips`} className="inline-flex items-center justify-center gap-2 bg-stone-900 text-white px-6 py-3 rounded-full font-semibold hover:bg-stone-800 transition-colors">
+              {t('location.ctaTrips')}
+              <span className="transition-transform group-hover:translate-x-1">→</span>
+            </Link>
+            <Link href={`/${lang}/rules`} className="inline-flex items-center justify-center gap-2 bg-white text-stone-900 border border-stone-300 px-6 py-3 rounded-full font-semibold hover:bg-stone-100 transition-colors">
+              {t('location.ctaRules')}
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <Reviews lang={lang} />
 
       <BookingSection lang={lang} />

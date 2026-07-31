@@ -1,5 +1,6 @@
 import { getDB } from "./cloudflare";
 import { NAP } from "./business";
+import { REVIEWS_API_URL } from "./images";
 
 /**
  * Admin-managed contact phone (settings key `contact_phone`). Falls back to the
@@ -40,4 +41,48 @@ export async function getCheckTimes(): Promise<{ checkin: string; checkout: stri
     }
   }
   return result;
+}
+
+/**
+ * Admin-managed nightly price as a schema.org `priceRange` hint (e.g. "1700 Kč").
+ * Returns null when the price is not configured — a missing price must never become
+ * a fabricated one in the structured data.
+ */
+export async function getPriceRange(): Promise<string | null> {
+  const db = getDB();
+  if (db) {
+    try {
+      const row = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").first() as { value: string } | null;
+      const value = row?.value?.trim();
+      if (value) return `${value} Kč`;
+    } catch (e) {
+      console.error("Failed to read price_per_night setting:", e);
+    }
+  }
+  return null;
+}
+
+/**
+ * Aggregate review score for JSON-LD, fetched from the same public reviews endpoint
+ * the homepage renders — so the star rating in structured data always matches what
+ * a visitor sees. Best-effort: any failure (endpoint down, no reviews configured)
+ * returns null and the schema simply omits the rating rather than inventing one.
+ */
+export async function getAggregateRating(): Promise<{ ratingValue: number; reviewCount: number } | null> {
+  if (!REVIEWS_API_URL) return null;
+  try {
+    const res = await fetch(REVIEWS_API_URL, {
+      // The endpoint is edge-cached for an hour; mirror that here so we don't refetch
+      // on every render.
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { rating?: number; count?: number };
+    if (typeof data.rating === "number" && typeof data.count === "number" && data.count > 0) {
+      return { ratingValue: data.rating, reviewCount: data.count };
+    }
+  } catch (e) {
+    console.error("Failed to fetch aggregate rating:", e);
+  }
+  return null;
 }
