@@ -3,6 +3,8 @@ import { validateRequest } from "@/lib/auth-next";
 import {
   bookingSchema,
   calculatePrice,
+  parsePercentSetting,
+  DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT,
   getClientEmailHtml,
   toDateOnly,
   daysBetween,
@@ -79,13 +81,15 @@ export async function POST(request: Request) {
     }
 
     // Recompute the price from the current per-night rate — never trust a client value.
-    const { results: priceSettings } = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").all();
-    const rawPrice = priceSettings?.[0]?.value as string | undefined;
+    const { results: priceSettings } = await db.prepare("SELECT key, value FROM settings WHERE key IN ('price_per_night', 'single_night_surcharge_pct')").all();
+    const priceMap = Object.fromEntries((priceSettings || []).map((s: any) => [s.key, s.value]));
+    const rawPrice = priceMap['price_per_night'] as string | undefined;
     const pricePerNight = rawPrice ? parseInt(rawPrice) : NaN;
     if (!Number.isFinite(pricePerNight) || pricePerNight <= 0) {
       return Response.json({ message: 'Cena za noc není nastavena v administraci.' }, { status: 503 });
     }
-    const totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight);
+    const surchargePct = parsePercentSetting(priceMap['single_night_surcharge_pct'], DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT);
+    const totalPrice = calculatePrice(dateFrom, dateTo, pricePerNight, surchargePct);
     const variableSymbol = reservation.variable_symbol || '';
 
     // Payment deadline / auto-cancel exemption for the (possibly new) arrival date.

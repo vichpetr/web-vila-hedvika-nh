@@ -24,6 +24,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   const [occupiedDates, setOccupiedDates] = useState<any[]>([]);
   const [season, setSeason] = useState({ start: '04-01', end: '09-30' });
   const [minDaysBeforeArrival, setMinDaysBeforeArrival] = useState(0);
+  const [singleNightSurchargePct, setSingleNightSurchargePct] = useState(0);
   const [contactPhone, setContactPhone] = useState<string>(NAP.phone);
   const [loading, setLoading] = useState(true);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
@@ -52,54 +53,75 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
     fetch(url)
       .then(res => res.json())
       .then(json => {
-        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string };
+        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string, singleNightSurchargePct?: number };
         setOccupiedDates(data.occupied || []);
         if (data.season) setSeason(data.season);
         setMinDaysBeforeArrival(typeof data.minDaysBeforeArrival === 'number' ? data.minDaysBeforeArrival : 0);
+        setSingleNightSurchargePct(typeof data.singleNightSurchargePct === 'number' ? data.singleNightSurchargePct : 0);
         if (data.contactPhone) setContactPhone(data.contactPhone);
         setLoading(false);
       })
       .catch(() => setLoading(false));
   }, [refreshTrigger, bookingToken]);
 
+  // Shift a YYYY-MM-DD string by whole days (UTC, no timezone drift).
+  const addDayStr = (dateStr: string, delta: number) => {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    dt.setUTCDate(dt.getUTCDate() + delta);
+    return dt.toISOString().split('T')[0];
+  };
+
+  // The calendar picks NIGHTS: each selected day is a night in the property. The parent
+  // (booking form / API) works with arrival + departure dates, so translate:
+  // arrival = first selected night, departure = day after the LAST selected night.
+  const emitSelection = (start: string | null, end: string | null) => {
+    if (!start) {
+      onRangeSelect(null, null);
+      return;
+    }
+    const lastNight = end || start;
+    onRangeSelect(start, addDayStr(lastNight, 1));
+  };
+
+  // Click model — selected days are the nights:
+  //   1 clicked day  = 1 night  (arrive that day, leave the next morning)
+  //   N clicked days = N nights (arrive first day, leave the morning after the last)
   const handleDateClick = (date: string, disabled: boolean) => {
     if (disabled) return;
 
-    let newSelection;
+    let newSelection: { start: string | null; end: string | null };
     if (!selection.start || (selection.start && selection.end)) {
+      // Start fresh: a single clicked day is already a valid one-night stay.
       newSelection = { start: date, end: null };
+    } else if (date === selection.start) {
+      newSelection = { start: null, end: null }; // click the only night again → clear
+    } else if (new Date(date) < new Date(selection.start)) {
+      newSelection = { start: date, end: null }; // clicked earlier → restart there
     } else {
-      if (new Date(date) < new Date(selection.start)) {
-        newSelection = { start: date, end: null };
-      } else if (date === selection.start) {
-        newSelection = { start: null, end: null };
-      } else {
-        // Block the range if any day in it (arrival day through the departure day) is
-        // occupied. Departure day inclusive: you cannot end a stay on an occupied day,
-        // so the next guest's arrival day stays reserved for them.
-        const start = new Date(selection.start);
-        const end = new Date(date);
-        const current = new Date(start);
-        let blocked = false;
-        while (current <= end) {
-          if (getStatus(current.toISOString().split('T')[0])) {
-            blocked = true;
-            break;
-          }
-          current.setDate(current.getDate() + 1);
+      // Extend: every day in [start, date] is a night, so all must be free.
+      const start = new Date(selection.start);
+      const end = new Date(date);
+      const current = new Date(start);
+      let blocked = false;
+      while (current <= end) {
+        if (getStatus(current.toISOString().split('T')[0])) {
+          blocked = true;
+          break;
         }
+        current.setDate(current.getDate() + 1);
+      }
 
-        if (blocked) {
-          setShowError(true);
-          newSelection = { start: date, end: null };
-        } else {
-          newSelection = { ...selection, end: date };
-        }
+      if (blocked) {
+        setShowError(true);
+        newSelection = { start: date, end: null };
+      } else {
+        newSelection = { start: selection.start, end: date };
       }
     }
 
     setSelection(newSelection);
-    onRangeSelect(newSelection.start, newSelection.end);
+    emitSelection(newSelection.start, newSelection.end);
   };
 
   const isOutOfSeason = (dateStr: string) => {
@@ -206,10 +228,16 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
       <p className="text-stone-500 text-sm text-center mb-6">{t('booking.calendarHelp')}</p>
 
       {!loading && minDaysBeforeArrival > 0 && (
-        <p className="text-stone-500 text-xs text-center -mt-4 mb-6">
+        <p className="text-stone-500 text-xs text-center -mt-4 mb-3">
           {t('booking.phoneNotice').split('{phone}')[0].replace('{days}', String(minDaysBeforeArrival))}
           <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-stone-700 hover:underline whitespace-nowrap">{contactPhone}</a>
           {t('booking.phoneNotice').split('{phone}')[1] || ''}
+        </p>
+      )}
+
+      {!loading && singleNightSurchargePct > 0 && (
+        <p className="text-amber-600 text-xs text-center -mt-1 mb-6">
+          {t('booking.singleNightNotice').replace('{pct}', String(singleNightSurchargePct))}
         </p>
       )}
 
@@ -234,6 +262,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
         <div className="flex items-center"><div className="w-3 h-3 bg-amber-100 border border-amber-200 rounded mr-1"></div><span>{t('calendar.pending')}</span></div>
         <div className="flex items-center"><div className="w-3 h-3 bg-stone-800 rounded mr-1"></div><span>{t('calendar.selection')}</span></div>
       </div>
+
 
       {/* Error Modal */}
       {showError && (

@@ -2,7 +2,9 @@ import { getRuntime } from "@/lib/cloudflare";
 import {
   CONTACT_PHONE,
   DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL,
+  DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT,
   parseDaysSetting,
+  parsePercentSetting,
   verifyBookingToken,
 } from "@vila-hedvika/shared";
 
@@ -18,7 +20,7 @@ export async function GET(request: Request) {
 
     if (db) {
       // 1. Fetch settings
-      const { results } = await db.prepare("SELECT * FROM settings WHERE key IN ('season_start', 'season_end', 'price_per_night', 'booking_min_days_before_arrival', 'contact_phone')").all();
+      const { results } = await db.prepare("SELECT * FROM settings WHERE key IN ('season_start', 'season_end', 'price_per_night', 'booking_min_days_before_arrival', 'contact_phone', 'single_night_surcharge_pct', 'checkin_time', 'checkout_time')").all();
       settings = Object.fromEntries(results.map((r: any) => [r.key, r.value]));
 
       // 2. Fetch reservations from DB (excluding cancelled)
@@ -93,7 +95,10 @@ export async function GET(request: Request) {
       season,
       pricePerNight,
       minDaysBeforeArrival,
-      contactPhone: (settings['contact_phone'] as string | undefined)?.trim() || CONTACT_PHONE
+      singleNightSurchargePct: parsePercentSetting(settings['single_night_surcharge_pct'], DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT),
+      contactPhone: (settings['contact_phone'] as string | undefined)?.trim() || CONTACT_PHONE,
+      checkinTime: (settings['checkin_time'] as string | undefined)?.trim() || '16:00',
+      checkoutTime: (settings['checkout_time'] as string | undefined)?.trim() || '10:00'
     });
   } catch (error) {
     console.error('Critical error in availability API:', error);

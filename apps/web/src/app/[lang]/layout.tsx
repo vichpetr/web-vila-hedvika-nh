@@ -7,7 +7,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/utils";
 import { buildAlternates, buildOpenGraph, getSiteUrl, isLang, isProductionHost } from "@/lib/site";
 import { buildLodgingSchema, serializeJsonLd } from "@/lib/business";
-import { getContactPhone } from "@/lib/settings";
+import { getContactPhone, getCheckTimes } from "@/lib/settings";
 import Toaster from "@/components/Toaster";
 import { OG_IMAGE } from "@/lib/images";
 
@@ -58,6 +58,7 @@ export default async function LocaleLayout({
   const { user } = await validateRequest();
   const t = getTranslations(lang);
   const contactPhone = await getContactPhone();
+  const { checkin: checkinTime, checkout: checkoutTime } = await getCheckTimes();
 
   const lodgingSchema = buildLodgingSchema({
     siteUrl: getSiteUrl(),
@@ -66,6 +67,8 @@ export default async function LocaleLayout({
     description: t('about.p1'),
     imageUrl: OG_IMAGE.url,
     phone: contactPhone,
+    checkinTime,
+    checkoutTime,
   });
 
   return (
