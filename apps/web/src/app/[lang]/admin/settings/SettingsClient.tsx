@@ -50,6 +50,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const contactPhone = settingsMap['contact_phone'] || "";
   const bookingMinDays = settingsMap['booking_min_days_before_arrival'] || "5";
   const paymentDueDays = settingsMap['payment_due_days_before_arrival'] || "10";
+  const checkinTime = settingsMap['checkin_time'] || "16:00";
+  const checkoutTime = settingsMap['checkout_time'] || "10:00";
   const paidEmailInfoCs = settingsMap['paid_email_info_cs'] || "";
   const paidEmailInfoEn = settingsMap['paid_email_info_en'] || "";
 
@@ -81,6 +83,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'contact_phone', value: formData.get('contact_phone') },
       { key: 'booking_min_days_before_arrival', value: formData.get('booking_min_days_before_arrival') },
       { key: 'payment_due_days_before_arrival', value: formData.get('payment_due_days_before_arrival') },
+      { key: 'checkin_time', value: formData.get('checkin_time') },
+      { key: 'checkout_time', value: formData.get('checkout_time') },
       { key: 'paid_email_info_cs', value: formData.get('paid_email_info_cs') },
       { key: 'paid_email_info_en', value: formData.get('paid_email_info_en') },
       { key: 'house_rules_cs', value: formData.get('house_rules_cs') },
@@ -185,8 +189,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
               </div>
             </div>
 
-            {/* Row 3: web booking cutoff | payment due (also the free-cancellation cutoff) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Row 3: web booking cutoff | payment due | check-in time | check-out time */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               <div>
                 <FieldLabel text={t('admin.settings.bookingMinDays')} hint={t('admin.settings.bookingMinDaysHint')} />
                 <input type="number" min="0" name="booking_min_days_before_arrival" defaultValue={bookingMinDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
@@ -194,6 +198,14 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
               <div>
                 <FieldLabel text={t('admin.settings.paymentDueDays')} hint={t('admin.settings.paymentDueDaysHint')} />
                 <input type="number" min="0" name="payment_due_days_before_arrival" defaultValue={paymentDueDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <FieldLabel text={t('admin.settings.checkinTime')} hint={t('admin.settings.checkinTimeHint')} />
+                <input type="time" name="checkin_time" defaultValue={checkinTime} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <FieldLabel text={t('admin.settings.checkoutTime')} hint={t('admin.settings.checkoutTimeHint')} />
+                <input type="time" name="checkout_time" defaultValue={checkoutTime} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
               </div>
             </div>
           </div>
