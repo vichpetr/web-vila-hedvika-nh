@@ -120,17 +120,17 @@ export default async function RulesPage({
             <section className="bg-stone-50 p-5 sm:p-8 rounded-2xl border border-stone-100 shadow-sm">
               <h2 className="text-xl font-bold text-stone-800 mb-6 text-center">{t('rules.pricingTitle')}</h2>
               <div className="space-y-4">
-                <div className="flex justify-between items-center border-b border-stone-200 pb-4">
-                  <span className="text-stone-600">{t('rules.pricingUnit')}</span>
+                <div className="border-b border-stone-200 pb-4">
+                  <span className="block text-sm text-stone-500">{t('rules.pricingUnit')}</span>
                   {pricePerNight ? (
-                    <span className="text-xl font-bold text-stone-900">{pricePerNight} {t('common.currency')}</span>
+                    <span className="block text-2xl font-bold text-stone-900 mt-1">{pricePerNight} {t('common.currency')}</span>
                   ) : (
-                    <span className="text-base font-semibold text-stone-700">{t('rules.priceOnRequest')}</span>
+                    <span className="block text-base font-semibold text-stone-700 mt-1">{t('rules.priceOnRequest')}</span>
                   )}
                 </div>
-                <div className="flex justify-between items-center border-b border-stone-200 pb-4">
-                  <span className="text-stone-600">{t('rules.pricingCapacity')}</span>
-                  <span className="text-base font-semibold text-stone-900">{t('rules.pricingCapacityValue')}</span>
+                <div className="border-b border-stone-200 pb-4">
+                  <span className="block text-sm text-stone-500">{t('rules.pricingCapacity')}</span>
+                  <span className="block text-lg font-semibold text-stone-900 mt-1">{t('rules.pricingCapacityValue')}</span>
                 </div>
                 <p className="text-xs text-stone-500 italic mt-4 text-center">
                   {t('rules.pricingNote')}
