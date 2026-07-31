@@ -31,6 +31,7 @@ export const NAP = {
   externalProfiles: [
     "https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html",
     "https://www.mastale.cz/cs/vila-hedvika",
+    "https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html",
   ],
 
   /** Whole-property rental: 2 bedrooms, sleeps 6. */
@@ -84,8 +85,13 @@ export function buildLodgingSchema(opts: {
   /** Admin-managed check-in / check-out times (HH:MM); default to the NAP constants. */
   checkinTime?: string;
   checkoutTime?: string;
+  /** Aggregate review score shown on the homepage. Omit when unavailable — never
+      fabricate a rating: a made-up score is a Google structured-data violation. */
+  aggregateRating?: { ratingValue: number; reviewCount: number } | null;
+  /** Nightly price hint (e.g. "1700 Kč"). Omit when the price setting is missing. */
+  priceRange?: string | null;
 }) {
-  const { siteUrl, lang, name, description, imageUrl, phone, checkinTime, checkoutTime } = opts;
+  const { siteUrl, lang, name, description, imageUrl, phone, checkinTime, checkoutTime, aggregateRating, priceRange } = opts;
 
   const address: Record<string, string> = {
     "@type": "PostalAddress",
@@ -96,7 +102,7 @@ export function buildLodgingSchema(opts: {
   if (NAP.streetAddress) address.streetAddress = NAP.streetAddress;
   if (NAP.postalCode) address.postalCode = NAP.postalCode;
 
-  return {
+  const schema: Record<string, unknown> = {
     "@context": "https://schema.org",
     "@type": "LodgingBusiness",
     "@id": `${siteUrl}/#lodging`,
@@ -135,4 +141,20 @@ export function buildLodgingSchema(opts: {
       value: true,
     })),
   };
+
+  // Star rating in search results — only when we actually have reviews to back it.
+  if (aggregateRating && aggregateRating.reviewCount > 0) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: aggregateRating.ratingValue,
+      reviewCount: aggregateRating.reviewCount,
+      bestRating: 5,
+      worstRating: 1,
+    };
+  }
+
+  // Price hint (LodgingBusiness.priceRange is a free-text field).
+  if (priceRange) schema.priceRange = priceRange;
+
+  return schema;
 }
