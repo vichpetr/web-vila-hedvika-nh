@@ -23,12 +23,15 @@ export default function Hero({ lang }: { lang: string }) {
         />
       </div>
       <div className="relative z-10 text-center text-white px-4 max-w-4xl">
-        <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight animate-fade-in">
+        {/* The subtitle lives inside the H1 so the heading itself carries the location
+            ("…Nových Hradech u Litomyšle") — geo-anchors the brand against the same-named
+            villa in Rožnov, without changing the visual hierarchy. */}
+        <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-tight animate-fade-in">
           {t('hero.title')}
+          <span className="block text-xl md:text-2xl mt-4 font-light italic text-stone-200">
+            {t('hero.subtitle')}
+          </span>
         </h1>
-        <p className="text-xl md:text-2xl mb-4 font-light italic text-stone-200">
-          {t('hero.subtitle')}
-        </p>
         <p className="text-lg md:text-xl mb-12 font-medium text-stone-300">
           {t('hero.hook')}
         </p>

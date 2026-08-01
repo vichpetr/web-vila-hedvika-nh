@@ -90,8 +90,10 @@ export function buildLodgingSchema(opts: {
   aggregateRating?: { ratingValue: number; reviewCount: number } | null;
   /** Nightly price hint (e.g. "1700 Kč"). Omit when the price setting is missing. */
   priceRange?: string | null;
+  /** Raw nightly price for a structured Offer. Omit when the price is missing. */
+  nightlyPrice?: number | null;
 }) {
-  const { siteUrl, lang, name, description, imageUrl, phone, checkinTime, checkoutTime, aggregateRating, priceRange } = opts;
+  const { siteUrl, lang, name, description, imageUrl, phone, checkinTime, checkoutTime, aggregateRating, priceRange, nightlyPrice } = opts;
 
   const address: Record<string, string> = {
     "@type": "PostalAddress",
@@ -155,6 +157,22 @@ export function buildLodgingSchema(opts: {
 
   // Price hint (LodgingBusiness.priceRange is a free-text field).
   if (priceRange) schema.priceRange = priceRange;
+
+  // Structured per-night price. UnitPriceSpecification with unitCode DAY expresses
+  // "price per night" precisely; only emit it when we have a real number.
+  if (nightlyPrice && nightlyPrice > 0) {
+    schema.makesOffer = {
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      url: `${siteUrl}/${lang}#booking`,
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: nightlyPrice,
+        priceCurrency: "CZK",
+        unitCode: "DAY",
+      },
+    };
+  }
 
   return schema;
 }

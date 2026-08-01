@@ -44,17 +44,20 @@ export async function getCheckTimes(): Promise<{ checkin: string; checkout: stri
 }
 
 /**
- * Admin-managed nightly price as a schema.org `priceRange` hint (e.g. "1700 Kč").
- * Returns null when the price is not configured — a missing price must never become
- * a fabricated one in the structured data.
+ * Admin-managed nightly price for the structured data: both the `priceRange` text
+ * hint (e.g. "1700 Kč") and the raw number for a proper `Offer`. Returns null when
+ * the price is not configured — a missing price must never become a fabricated one.
  */
-export async function getPriceRange(): Promise<string | null> {
+export async function getPricing(): Promise<{ priceRange: string; nightlyPrice: number } | null> {
   const db = getDB();
   if (db) {
     try {
       const row = await db.prepare("SELECT value FROM settings WHERE key = 'price_per_night'").first() as { value: string } | null;
       const value = row?.value?.trim();
-      if (value) return `${value} Kč`;
+      const nightlyPrice = value ? parseInt(value, 10) : NaN;
+      if (Number.isFinite(nightlyPrice) && nightlyPrice > 0) {
+        return { priceRange: `${nightlyPrice} Kč`, nightlyPrice };
+      }
     } catch (e) {
       console.error("Failed to read price_per_night setting:", e);
     }
