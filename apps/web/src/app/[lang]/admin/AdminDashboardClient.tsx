@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
 import { toast } from '@/components/Toaster';
-import { canSendThankYou } from '@vila-hedvika/shared';
-import { Heart, Plus, Link2, Loader2, X, Pencil } from 'lucide-react';
+import { canSendThankYou, getPaymentDeadline, addDays, PAYMENT_REMINDER_DAYS_BEFORE_CANCEL } from '@vila-hedvika/shared';
+import { Heart, Plus, Link2, Loader2, X, Pencil, Info } from 'lucide-react';
 
 const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', dateFrom: '', dateTo: '' };
 
@@ -28,7 +28,7 @@ const nextDayStr = (dateStr: string) => {
   return localDateStr(d);
 };
 
-export default function AdminDashboardClient({ initialReservations, lang }: { initialReservations: any[], lang: string }) {
+export default function AdminDashboardClient({ initialReservations, lang, paymentDueDays }: { initialReservations: any[], lang: string, paymentDueDays: number }) {
   const t = getTranslations(lang as any);
   const [reservations, setReservations] = useState(initialReservations);
   const [isSending, setIsSending] = useState<number | null>(null);
@@ -40,6 +40,23 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
   const [notifyGuest, setNotifyGuest] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const router = useRouter();
+
+  // Human-readable "when does this unpaid reservation get its reminder / auto-cancel"
+  // for the tooltip on a reserved badge. Mirrors the payment-lifecycle cron exactly:
+  // deadline = arrival − paymentDueDays, reminder = deadline − 2 days. Short-notice
+  // bookings are exempt from auto-cancel, so they get a different message.
+  const paymentTooltip = (res: any): string => {
+    const fmt = (s: string) => new Date(`${s}T00:00:00`).toLocaleDateString(t('common.locale'));
+    if (res.exempt_from_auto_cancel) return t('admin.paymentInfo.exempt');
+    const dateFrom = (res.date_from || '').split('T')[0];
+    const deadline = getPaymentDeadline(dateFrom, paymentDueDays);
+    const reminderDate = addDays(deadline, -PAYMENT_REMINDER_DAYS_BEFORE_CANCEL);
+    const reminderLine = res.payment_reminder_sent
+      ? t('admin.paymentInfo.reminderSent')
+      : t('admin.paymentInfo.reminder').replace('{date}', fmt(reminderDate));
+    const cancelLine = t('admin.paymentInfo.cancel').replace('{date}', fmt(deadline));
+    return `${reminderLine}\n${cancelLine}`;
+  };
 
   // Sync state when props change (after router.refresh())
   React.useEffect(() => {
@@ -339,13 +356,24 @@ export default function AdminDashboardClient({ initialReservations, lang }: { in
                   <div className="text-[10px] text-stone-500 uppercase tracking-tighter">VS: {res.variable_symbol}</div>
                 </td>
                 <td className="px-6 py-4">
-                  <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
-                    res.status === 'paid' ? 'bg-green-100 text-green-700' : 
-                    res.status === 'cancelled' ? 'bg-red-100 text-red-700' : 
-                    'bg-amber-100 text-amber-700'
-                  }`}>
-                    {t(`status.${res.status}` as any)}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
+                      res.status === 'paid' ? 'bg-green-100 text-green-700' :
+                      res.status === 'cancelled' ? 'bg-red-100 text-red-700' :
+                      'bg-amber-100 text-amber-700'
+                    }`}>
+                      {t(`status.${res.status}` as any)}
+                    </span>
+                    {res.status === 'reserved' && (
+                      <span
+                        title={paymentTooltip(res)}
+                        aria-label={paymentTooltip(res)}
+                        className="cursor-help text-stone-400 hover:text-stone-600 transition-colors"
+                      >
+                        <Info className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="px-6 py-4 text-sm">
                   <div className="flex items-center gap-2">
