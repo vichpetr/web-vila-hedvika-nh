@@ -18,6 +18,19 @@ Projekt využívá strukturu monorepa pro maximální sdílení kódu a snadnou 
 *   **Bezpečnost**: API tokeny jsou v databázi uloženy šifrovaně (AES-GCM).
 *   **Edge Native**: Celý stack běží na Cloudflare Pages a Workers s D1 databází.
 
+## Automatizované úlohy (cron worker)
+
+Triggery jsou definované v `apps/cron/wrangler.jsonc`, obsluha v `apps/cron/src/index.ts`:
+
+| Schedule (UTC) | Co dělá |
+|---|---|
+| `*/5 * * * *` | Synchronizace plateb z Fio |
+| `0 9 * * *` | Děkovné e-maily, sync plateb, payment lifecycle, úklid QR kódů v R2 |
+| `15 3 * * 1` | Retence auditního logu — maže záznamy starší 30 dní |
+
+Každou úlohu lze spustit i ručně přes HTTP s `CRON_SECRET`
+(`/fio`, `/payment-lifecycle`, `/audit-cleanup`).
+
 ## Instalace a vývoj
 
 1.  **Node.js**: Vyžadována verze **>= 24.12.0**.

@@ -5,6 +5,8 @@ import {
   decrypt,
   fetchFioTransactionsByPeriod,
   logAudit,
+  purgeAuditLogs,
+  AUDIT_LOG_RETENTION_DAYS,
   buildReviewsData,
   handleMcpMessage,
   canSendThankYou
@@ -35,8 +37,11 @@ export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     console.log(`Cron triggered at ${new Date().toISOString()} with schedule: ${event.cron}`);
     
-    // We always want to log that the system is alive
-    ctx.waitUntil(logAudit(env.DB, 'system', `Cron triggered: ${event.cron}`));
+    // Heartbeat into the audit log — but not for the 5-minute trigger, which would
+    // bury everything else under ~8.6k rows a month. That run logs its own Fio result.
+    if (event.cron !== '*/5 * * * *') {
+      ctx.waitUntil(logAudit(env.DB, 'system', `Cron triggered: ${event.cron}`));
+    }
 
     if (event.cron === '0 9 * * *') {
       // Daily morning routine: thank you emails + payment sync + payment lifecycle
@@ -45,6 +50,9 @@ export default {
       ctx.waitUntil(this.processFioPayments(env));
       ctx.waitUntil(this.processPaymentLifecycle(env));
       ctx.waitUntil(this.cleanupObsoleteQrCodes(env));
+    } else if (event.cron === '15 3 * * 1') {
+      // Weekly: drop audit log entries past the retention window
+      ctx.waitUntil(this.cleanupAuditLogs(env));
     } else {
       // All other triggers (e.g. every 5-10 minutes) only sync payments
       ctx.waitUntil(this.processFioPayments(env));
@@ -135,6 +143,11 @@ export default {
       return new Response('Payment lifecycle processed');
     }
 
+    if (url.pathname === '/audit-cleanup') {
+      await this.cleanupAuditLogs(env);
+      return new Response('Audit log cleanup processed');
+    }
+
     await this.processThankYouEmails(env);
     return new Response('Thank you emails processed');
   },
@@ -172,7 +185,9 @@ export default {
       const transactions = await fetchFioTransactionsByPeriod(env.FIO_BASE_URL, token, dateFrom, dateTo);
       
       if (transactions.length === 0) {
-        await logAudit(db, 'fio_api', `Sync finished: No new transactions from ${dateFrom} to ${dateTo}`);
+        // No audit entry — this is the normal outcome of the 5-minute run and would
+        // otherwise be the bulk of the log. Errors and aborts below still get logged.
+        console.log(`Fio sync: no new transactions from ${dateFrom} to ${dateTo}`);
         return;
       }
 
@@ -205,7 +220,13 @@ export default {
         ).bind(t.id, t.amount, t.currency, t.variableSymbol || null, t.date, t.senderAccount || null, t.senderBank || null, t.senderName || null, reservationId, new Date().toISOString()).run();
       }
 
-      await logAudit(db, 'fio_api', `Sync successful: ${processedCount} processed, ${pairedCount} paired`, { from: dateFrom, to: dateTo });
+      // Same reasoning: a run that changed nothing (all transactions already known)
+      // is the steady state, not an event worth an audit row.
+      if (processedCount > 0) {
+        await logAudit(db, 'fio_api', `Sync successful: ${processedCount} processed, ${pairedCount} paired`, { from: dateFrom, to: dateTo });
+      } else {
+        console.log(`Fio sync: ${transactions.length} transactions, none new (${dateFrom} – ${dateTo})`);
+      }
 
     } catch (e: any) {
       await logAudit(db, 'fio_api', `Sync critical error: ${e.message}`);
@@ -349,6 +370,28 @@ export default {
         await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
         await logAudit(db, 'email', `Failed: Thank you email to ${res.email}: ${e.message}`, { reservationId: res.id });
       }
+    }
+  },
+
+  /**
+   * Audit log retention: delete entries older than AUDIT_LOG_RETENTION_DAYS.
+   * Runs weekly — the 5-minute Fio trigger alone writes ~9k rows a month.
+   */
+  async cleanupAuditLogs(env: Env): Promise<void> {
+    const db = env.DB;
+    if (!db) return;
+
+    try {
+      const deletedCount = await purgeAuditLogs(db);
+      if (deletedCount > 0) {
+        await logAudit(
+          db,
+          'system',
+          `Audit cleanup: Deleted ${deletedCount} entries older than ${AUDIT_LOG_RETENTION_DAYS} days`
+        );
+      }
+    } catch (e: any) {
+      await logAudit(db, 'system', `Audit cleanup error: ${e.message}`);
     }
   },
 

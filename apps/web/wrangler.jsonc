@@ -33,8 +33,8 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "GOOGLE_REDIRECT_URI": "https://claude-sad-hofstadter-ab0643.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
-        "APP_URL": "https://claude-sad-hofstadter-ab0643.web-vila-hedvika-nh.pages.dev",
+        "GOOGLE_REDIRECT_URI": "https://claude-audit-log-retention-3.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
+        "APP_URL": "https://claude-audit-log-retention-3.web-vila-hedvika-nh.pages.dev",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
       },
       "d1_databases": [
