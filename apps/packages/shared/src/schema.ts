@@ -25,6 +25,8 @@ export const reservations = sqliteTable('reservations', {
   phone: text('phone').notNull(),
   dateFrom: text('date_from').notNull(),
   dateTo: text('date_to').notNull(),
+  // Number of people staying. Nullable — reservations created before this field existed.
+  guests: integer('guests'),
   status: text('status').default('reserved').notNull(), // 'reserved', 'paid', 'cancelled'
   price: integer('price'), // Store as cents or real
   variableSymbol: text('variable_symbol'),

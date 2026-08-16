@@ -39,6 +39,7 @@ export async function GET(request: Request) {
       lastName: 'Vích',
       email: 'petr@example.com',
       phone: '+420 777 666 555',
+      guests: 4,
       dateFrom: '2026-05-20',
       dateTo: '2026-05-23',
       totalPrice: 10500,

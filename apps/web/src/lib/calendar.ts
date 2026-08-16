@@ -108,7 +108,7 @@ export async function createCalendarEvent(env: any, reservation: any) {
     const statusPrefix = reservation.status === 'reserved' ? '[PENDING] ' : '';
     const event = {
       summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}`,
-      description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nVytvořeno přes web Vila Hedvika`,
+      description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nPočet osob: ${reservation.guests ?? '—'}\nVytvořeno přes web Vila Hedvika`,
       start: { date: reservation.dateFrom },
       end: { date: reservation.dateTo },
     };
@@ -139,7 +139,7 @@ export async function updateCalendarEvent(env: any, eventId: string, reservation
     const statusPrefix = reservation.status === 'reserved' ? '[PENDING] ' : '';
     const event = {
       summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}`,
-      description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nAktualizováno přes web Vila Hedvika`,
+      description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nPočet osob: ${reservation.guests ?? '—'}\nAktualizováno přes web Vila Hedvika`,
       start: { date: reservation.dateFrom },
       end: { date: reservation.dateTo },
     };

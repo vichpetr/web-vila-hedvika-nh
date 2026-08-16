@@ -43,6 +43,7 @@ test.describe('Booking Flow', () => {
     await expect(page.locator('text=Jméno je povinné.')).toBeVisible();
     await expect(page.locator('text=Příjmení je povinné.')).toBeVisible();
     await expect(page.locator('text=Zadejte platnou e-mailovou adresu.')).toBeVisible();
+    await expect(page.locator('text=Vyberte počet ubytovaných osob.')).toBeVisible();
   });
 
   test('should successfully submit booking with valid data', async ({ page }) => {
@@ -72,6 +73,7 @@ test.describe('Booking Flow', () => {
     await page.fill('#lastName', 'Novák');
     await page.fill('#email', 'jan.novak@example.com');
     await page.fill('#phone', '+420 777 666 555');
+    await page.selectOption('#guests', '4');
 
     // Wait for button to be enabled (it is disabled until endDate is selected)
     const submitBtn = form.getByRole('button', { name: 'Potvrdit rezervaci' });

@@ -1,10 +1,18 @@
 import { z } from 'zod';
 
+/** Beds in the house (2 bedrooms). The booking form offers 1..MAX_GUESTS. */
+export const MAX_GUESTS = 6;
+
 export const bookingSchema = z.object({
   firstName: z.string().min(1, 'Jméno je povinné.'),
   lastName: z.string().min(1, 'Příjmení je povinné.'),
   email: z.string().email('Neplatný email.'),
   phone: z.string().regex(/^(\+420|\+421)?\s?[1-9][0-9]{2}\s?[0-9]{3}\s?[0-9]{3}$/, 'Neplatný telefon.'),
+  // Number of people staying. The <select> submits a string, hence coerce.
+  guests: z.coerce.number({ invalid_type_error: 'Zadejte počet osob.' })
+    .int('Počet osob musí být celé číslo.')
+    .min(1, 'Zadejte počet osob.')
+    .max(MAX_GUESTS, `Kapacita objektu je ${MAX_GUESTS} osob.`),
   dateFrom: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
   dateTo: z.string().datetime({ offset: true }).or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)),
   // One-time bypass link issued by an admin for short-notice bookings.
