@@ -99,6 +99,12 @@ export async function getOccupiedDates(env: any) {
   }
 }
 
+/** " (4 os.)" — appended to the event title so the count is visible in the month view.
+ *  Empty for reservations made before the guest count was collected. */
+function guestsSuffix(guests: unknown): string {
+  return guests != null ? ` (${guests} os.)` : '';
+}
+
 export async function createCalendarEvent(env: any, reservation: any) {
   try {
     const token = await getAccessToken(env, false);
@@ -107,7 +113,7 @@ export async function createCalendarEvent(env: any, reservation: any) {
 
     const statusPrefix = reservation.status === 'reserved' ? '[PENDING] ' : '';
     const event = {
-      summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}`,
+      summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}${guestsSuffix(reservation.guests)}`,
       description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nPočet osob: ${reservation.guests ?? '—'}\nVytvořeno přes web Vila Hedvika`,
       start: { date: reservation.dateFrom },
       end: { date: reservation.dateTo },
@@ -138,7 +144,7 @@ export async function updateCalendarEvent(env: any, eventId: string, reservation
 
     const statusPrefix = reservation.status === 'reserved' ? '[PENDING] ' : '';
     const event = {
-      summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}`,
+      summary: `${statusPrefix}Rezervace: ${reservation.firstName} ${reservation.lastName}${guestsSuffix(reservation.guests)}`,
       description: `Email: ${reservation.email}\nTelefon: ${reservation.phone}\nPočet osob: ${reservation.guests ?? '—'}\nAktualizováno přes web Vila Hedvika`,
       start: { date: reservation.dateFrom },
       end: { date: reservation.dateTo },
