@@ -23,6 +23,9 @@ http-client.private.env.json
 # Cloudflare
 **/.wrangler/
 worker-configuration.d.ts
+# Lokální secrets pro `wrangler dev` — nikdy neverzovat
+**/.dev.vars
+**/.dev.vars.*
 
 # IDEs
 /.vscode/

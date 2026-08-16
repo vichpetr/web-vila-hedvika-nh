@@ -1,3 +1,13 @@
+// Sync preview URLs into wrangler.jsonc (run from the pre-commit hook).
+//
+// Two constraints on what this script may write:
+//   1. Only PUBLIC config. `vars` is committed and printed in build logs
+//      (`wrangler deploy --dry-run`), so secrets — CRON_SECRET,
+//      FIO_ENCRYPTION_KEY, API keys — must never be written here; they live in
+//      Wrangler secrets (see README, "Konfigurace vs. secrets").
+//   2. No comments in wrangler.jsonc. This script round-trips the files through
+//      JSON.parse/JSON.stringify, so `//` comments both break the parse and get
+//      dropped on write.
 import fs from 'fs';
 import { execSync } from 'child_process';
 
@@ -39,8 +49,7 @@ try {
       
       config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
       config.env.preview.vars.APP_URL = prodBase;
-      config.env.preview.vars.CRON_SECRET = config.vars.CRON_SECRET || 'replace-with-secure-token';
-      
+
       console.log(`✅ Updated ${configPath} with Production URLs for branch: ${cleanBranch}`);
     } else {
       const previewBase = `https://${cleanBranch}.${BASE_DOMAIN}`;
@@ -48,8 +57,7 @@ try {
       
       config.env.preview.vars.GOOGLE_REDIRECT_URI = redirectUrl;
       config.env.preview.vars.APP_URL = previewBase;
-      config.env.preview.vars.CRON_SECRET = 'preview-secret';
-      
+
       console.log(`✅ Updated ${configPath} with Preview URL: ${redirectUrl}`);
       console.log(`✅ Updated ${configPath} with APP_URL: ${previewBase}`);
     }

@@ -13,8 +13,6 @@
     "NODE_VERSION": "24.12.0",
     "GOOGLE_REDIRECT_URI": "https://vila-hedvika.net/api/auth/callback/google",
     "APP_URL": "https://www.vila-hedvika.net",
-    "CRON_SECRET": "2f93b35061ab47559d58b8bc4599db53",
-    "FIO_ENCRYPTION_KEY": "77e2665f75254d0598de43759a60382c",
     "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
   },
   "d1_databases": [
@@ -35,10 +33,8 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "GOOGLE_REDIRECT_URI": "https://claude-registration-form-gue.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
-        "APP_URL": "https://claude-registration-form-gue.web-vila-hedvika-nh.pages.dev",
-        "CRON_SECRET": "preview-secret",
-        "FIO_ENCRYPTION_KEY": "4a423da1ecdc9d9fa438173ecfb1907e",
+        "GOOGLE_REDIRECT_URI": "https://claude-sad-hofstadter-ab0643.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
+        "APP_URL": "https://claude-sad-hofstadter-ab0643.web-vila-hedvika-nh.pages.dev",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
       },
       "d1_databases": [
