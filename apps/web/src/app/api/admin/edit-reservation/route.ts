@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     if (!result.success) {
       return Response.json({ message: result.error.errors[0].message }, { status: 400 });
     }
-    const { firstName, lastName, email, phone, dateFrom, dateTo } = result.data;
+    const { firstName, lastName, email, phone, guests, dateFrom, dateTo } = result.data;
 
     const runtime = getRuntime();
     const db = runtime.env.DB;
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
     if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID) {
       try {
         const calendar = await import('@/lib/calendar');
-        const eventPayload = { firstName, lastName, email, phone, dateFrom, dateTo, status: 'reserved' };
+        const eventPayload = { firstName, lastName, email, phone, guests, dateFrom, dateTo, status: 'reserved' };
         if (googleEventId) {
           await calendar.updateCalendarEvent(runtime.env, googleEventId, eventPayload);
         } else {
@@ -141,11 +141,11 @@ export async function POST(request: Request) {
     // new deadline (the reminder only fires inside its 2-day window anyway).
     await db.prepare(
       `UPDATE reservations
-       SET first_name = ?, last_name = ?, email = ?, phone = ?, date_from = ?, date_to = ?,
+       SET first_name = ?, last_name = ?, email = ?, phone = ?, guests = ?, date_from = ?, date_to = ?,
            price = ?, google_event_id = ?, exempt_from_auto_cancel = ?, payment_reminder_sent = 0
        WHERE id = ?`
     ).bind(
-      firstName, lastName, email, phone, dateFrom, dateTo,
+      firstName, lastName, email, phone, guests, dateFrom, dateTo,
       totalPrice, googleEventId, exemptFromAutoCancel ? 1 : 0, id,
     ).run();
 
@@ -162,7 +162,7 @@ export async function POST(request: Request) {
         const sMap = Object.fromEntries((allSettings || []).map((s: any) => [s.key, s.value]));
 
         const emailResponse = await getClientEmailHtml({
-          firstName, lastName, email, phone, dateFrom, dateTo,
+          firstName, lastName, email, phone, guests, dateFrom, dateTo,
           totalPrice, variableSymbol, baseUrl, bankAccount,
           templateCs: sMap['email_template'] || '',
           templateEn: sMap['email_template_en'] || '',

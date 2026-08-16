@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    const { firstName, lastName, email, phone, dateFrom, dateTo, bookingToken, turnstileToken } = result.data;
+    const { firstName, lastName, email, phone, guests, dateFrom, dateTo, bookingToken, turnstileToken } = result.data;
     const { user } = await validateRequest();
 
     const runtime = getRuntime();
@@ -180,8 +180,8 @@ export async function POST(request: Request) {
       if (runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID) {
         try {
           const { createCalendarEvent } = await import('@/lib/calendar');
-          const calendarResult = await createCalendarEvent(runtime.env, { 
-            firstName, lastName, email, phone, dateFrom, dateTo, status: 'reserved' 
+          const calendarResult = await createCalendarEvent(runtime.env, {
+            firstName, lastName, email, phone, guests, dateFrom, dateTo, status: 'reserved'
           }) as { id: string };
           googleEventId = calendarResult.id;
         } catch (e) {
@@ -190,8 +190,8 @@ export async function POST(request: Request) {
       }
 
       await db.prepare(
-        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, date_from, date_to, status, price, variable_symbol, google_event_id, source, exempt_from_auto_cancel, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(userId, firstName, lastName, email, phone, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, source, exemptFromAutoCancel ? 1 : 0, new Date().toISOString()).run();
+        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, guests, date_from, date_to, status, price, variable_symbol, google_event_id, source, exempt_from_auto_cancel, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(userId, firstName, lastName, email, phone, guests, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, source, exemptFromAutoCancel ? 1 : 0, new Date().toISOString()).run();
     }
 
     // Email
@@ -215,6 +215,7 @@ export async function POST(request: Request) {
           lastName,
           email,
           phone,
+          guests,
           dateFrom,
           dateTo,
           totalPrice,

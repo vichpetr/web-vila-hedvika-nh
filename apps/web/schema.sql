@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS reservations (
   phone TEXT NOT NULL,
   date_from TEXT NOT NULL,
   date_to TEXT NOT NULL,
+  guests INTEGER,
   status TEXT NOT NULL DEFAULT 'reserved',
   price REAL,
   variable_symbol TEXT,

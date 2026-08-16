@@ -111,6 +111,10 @@ export default function AccountClient({
                     <div className="text-sm text-stone-500 flex flex-wrap gap-x-4 gap-y-1">
                       <span>{t('admin.price')}: <strong>{res.price?.toLocaleString(t('common.locale'))} {t('common.currency')}</strong></span>
                       <span>{t('admin.variableSymbol')}: <strong>{res.variable_symbol}</strong></span>
+                      {/* Reservations from before the guest-count field exists have none. */}
+                      {res.guests != null && (
+                        <span>{t('booking.guests')}: <strong>{res.guests}</strong></span>
+                      )}
                     </div>
                   </div>
 

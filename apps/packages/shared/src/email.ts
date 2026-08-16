@@ -5,6 +5,8 @@ export interface EmailData {
   lastName: string;
   email: string;
   phone: string;
+  /** Number of people staying; missing on reservations made before the field existed. */
+  guests?: number | null;
   dateFrom: string;
   dateTo: string;
   totalPrice: number;
@@ -157,6 +159,7 @@ function processTemplate(template: string, data: EmailData) {
     .replace(/{{dateFrom}}/g, new Date(data.dateFrom).toLocaleDateString('cs-CZ'))
     .replace(/{{dateTo}}/g, new Date(data.dateTo).toLocaleDateString('cs-CZ'))
     .replace(/{{price}}/g, data.totalPrice.toLocaleString('cs-CZ') + ' Kč')
+    .replace(/{{guests}}/g, data.guests != null ? String(data.guests) : '')
     .replace(/{{variableSymbol}}/g, data.variableSymbol)
     .replace(/{{bankAccount}}/g, data.bankAccount || '')
     .replace(/{{paymentDueDate}}/g, data.paymentDueDate ? new Date(data.paymentDueDate).toLocaleDateString('cs-CZ') : '')
@@ -234,7 +237,7 @@ Please pay no later than {{paymentDueDate}}. If the payment is not credited to o
 }
 
 export async function getAdminEmailHtml(data: EmailData): Promise<EmailResponse> {
-  const { firstName, lastName, email, phone, dateFrom, dateTo, totalPrice, variableSymbol, baseUrl } = data;
+  const { firstName, lastName, email, phone, guests, dateFrom, dateTo, totalPrice, variableSymbol, baseUrl } = data;
   
   const html = `
     <!DOCTYPE html>
@@ -257,6 +260,7 @@ export async function getAdminEmailHtml(data: EmailData): Promise<EmailResponse>
             
             <h3 style="margin-top: 24px; color: ${colors.primary}; font-size: 18px;">Detaily ubytování</h3>
             <p style="margin: 8px 0; font-size: 14px;"><strong>Termín:</strong> ${new Date(dateFrom).toLocaleDateString('cs-CZ')} - ${new Date(dateTo).toLocaleDateString('cs-CZ')}</p>
+            ${guests != null ? `<p style="margin: 8px 0; font-size: 14px;"><strong>Počet osob:</strong> ${guests}</p>` : ''}
             <p style="margin: 8px 0; font-size: 14px;"><strong>Cena:</strong> ${totalPrice.toLocaleString('cs-CZ')} Kč</p>
             <p style="margin: 8px 0; font-size: 14px;"><strong>Variabilní symbol:</strong> ${variableSymbol}</p>
           </div>

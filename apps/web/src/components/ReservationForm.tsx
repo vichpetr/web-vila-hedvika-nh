@@ -7,6 +7,7 @@ import { toast } from './Toaster';
 import { Loader2, CheckCircle2 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { MAX_GUESTS } from '@vila-hedvika/shared';
 
 // Public Turnstile site key, baked in at build time (the secret stays server-side).
 // When unset, the widget is not rendered and the server skips verification too.
@@ -33,6 +34,8 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
     lastName: '',
     email: '',
     phone: '',
+    // Kept as a string so the select starts empty — the guest has to pick a count.
+    guests: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsLoading] = useState(false);
@@ -85,6 +88,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
     if (!formData.lastName) newErrors.lastName = t('booking.validation.lastName');
     if (!emailRegex.test(formData.email)) newErrors.email = t('booking.validation.email');
     if (!phoneRegex.test(formData.phone)) newErrors.phone = t('booking.validation.phone');
+    if (!formData.guests) newErrors.guests = t('booking.validation.guests');
     if (TURNSTILE_SITE_KEY && !turnstileToken) newErrors.turnstile = t('booking.validation.captcha');
 
     setErrors(newErrors);
@@ -102,6 +106,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          guests: Number(formData.guests),
           dateFrom: startDate,
           dateTo: endDate,
           ...(bookingToken ? { bookingToken } : {}),
@@ -113,7 +118,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
         setSuccess(true);
         setTimeout(() => {
           setSuccess(false);
-          setFormData({ firstName: '', lastName: '', email: '', phone: '' });
+          setFormData({ firstName: '', lastName: '', email: '', phone: '', guests: '' });
           window.dispatchEvent(new CustomEvent('reservation-completed'));
         }, 5000);
       } else {
@@ -267,7 +272,32 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
             />
             {errors.phone && <p className="text-red-500 text-[10px] mt-1">{errors.phone}</p>}
           </div>
-          
+
+          <div>
+            <label htmlFor="guests" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.guests')} *</label>
+            <select
+              id="guests"
+              value={formData.guests}
+              onChange={e => {
+                setFormData(prev => ({ ...prev, guests: e.target.value }));
+                setErrors(prev => ({ ...prev, guests: '' }));
+              }}
+              className={cn(
+                "w-full px-4 py-2 border rounded-md bg-white focus:ring-2 focus:ring-stone-500 outline-none transition-all",
+                errors.guests ? "border-red-500" : "border-stone-300",
+                formData.guests ? "text-stone-900" : "text-stone-500"
+              )}
+            >
+              <option value="">{t('booking.guestsPlaceholder')}</option>
+              {Array.from({ length: MAX_GUESTS }, (_, i) => i + 1).map(n => (
+                <option key={n} value={n} className="text-stone-900">
+                  {n} {t(`common.person.${n === 1 ? '1' : (n < 5 ? '2_4' : '5_plus')}` as any)}
+                </option>
+              ))}
+            </select>
+            {errors.guests && <p className="text-red-500 text-[10px] mt-1">{errors.guests}</p>}
+          </div>
+
           {TURNSTILE_SITE_KEY && (
             <div className="pt-2">
               <Turnstile

@@ -33,6 +33,7 @@ export async function POST(request: Request) {
             lastName: reservation.last_name,
             email: reservation.email,
             phone: reservation.phone,
+            guests: reservation.guests,
             dateFrom: reservation.date_from,
             dateTo: reservation.date_to,
             status: status
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
           lastName: reservation.last_name,
           email: reservation.email,
           phone: reservation.phone,
+          guests: reservation.guests,
           dateFrom: reservation.date_from,
           dateTo: reservation.date_to,
           totalPrice: reservation.price || 0,

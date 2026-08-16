@@ -4,10 +4,10 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
 import { toast } from '@/components/Toaster';
-import { canSendThankYou, getPaymentDeadline, addDays, PAYMENT_REMINDER_DAYS_BEFORE_CANCEL } from '@vila-hedvika/shared';
+import { canSendThankYou, getPaymentDeadline, addDays, PAYMENT_REMINDER_DAYS_BEFORE_CANCEL, MAX_GUESTS } from '@vila-hedvika/shared';
 import { Heart, Plus, Link2, Loader2, X, Pencil, Info } from 'lucide-react';
 
-const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', dateFrom: '', dateTo: '' };
+const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', guests: '', dateFrom: '', dateTo: '' };
 
 interface EditState {
   id: number;
@@ -15,9 +15,13 @@ interface EditState {
   lastName: string;
   email: string;
   phone: string;
+  /** Held as a string so the select can start empty on older reservations (guests = NULL). */
+  guests: string;
   dateFrom: string;
   dateTo: string;
 }
+
+const GUEST_OPTIONS = Array.from({ length: MAX_GUESTS }, (_, i) => String(i + 1));
 
 /** YYYY-MM-DD in the admin's local timezone (en-CA formats exactly like that). */
 const localDateStr = (d: Date = new Date()) => d.toLocaleDateString('en-CA');
@@ -142,6 +146,7 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
       lastName: res.last_name,
       email: res.email,
       phone: res.phone,
+      guests: res.guests != null ? String(res.guests) : '',
       dateFrom: (res.date_from || '').split('T')[0],
       dateTo: (res.date_to || '').split('T')[0],
     });
@@ -236,9 +241,18 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
                 <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
                 <input type="email" required value={newReservation.email} onChange={e => setNewReservation(p => ({ ...p, email: e.target.value }))} className={inputClass} />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
-                <input type="tel" required placeholder="+420 123 456 789" value={newReservation.phone} onChange={e => setNewReservation(p => ({ ...p, phone: e.target.value }))} className={inputClass} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
+                  <input type="tel" required placeholder="+420 123 456 789" value={newReservation.phone} onChange={e => setNewReservation(p => ({ ...p, phone: e.target.value }))} className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.guests')} *</label>
+                  <select required value={newReservation.guests} onChange={e => setNewReservation(p => ({ ...p, guests: e.target.value }))} className={inputClass}>
+                    <option value="">{t('booking.guestsPlaceholder')}</option>
+                    {GUEST_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -290,9 +304,18 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
                 <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
                 <input type="email" required value={editReservation.email} onChange={e => setEditReservation(p => p && ({ ...p, email: e.target.value }))} className={inputClass} />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
-                <input type="tel" required placeholder="+420 123 456 789" value={editReservation.phone} onChange={e => setEditReservation(p => p && ({ ...p, phone: e.target.value }))} className={inputClass} />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
+                  <input type="tel" required placeholder="+420 123 456 789" value={editReservation.phone} onChange={e => setEditReservation(p => p && ({ ...p, phone: e.target.value }))} className={inputClass} />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.guests')} *</label>
+                  <select required value={editReservation.guests} onChange={e => setEditReservation(p => p && ({ ...p, guests: e.target.value }))} className={inputClass}>
+                    <option value="">{t('booking.guestsPlaceholder')}</option>
+                    {GUEST_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -350,6 +373,12 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
                 </td>
                 <td className="px-6 py-4 text-sm text-stone-700 font-medium">
                   {new Date(res.date_from).toLocaleDateString(t('common.locale'))} - {new Date(res.date_to).toLocaleDateString(t('common.locale'))}
+                  {/* Reservations from before the guest-count field exists have none. */}
+                  {res.guests != null && (
+                    <div className="text-xs font-normal text-stone-500">
+                      {res.guests} {t(`common.person.${res.guests === 1 ? '1' : (res.guests < 5 ? '2_4' : '5_plus')}` as any)}
+                    </div>
+                  )}
                 </td>
                 <td className="px-6 py-4">
                   <div className="text-sm font-bold text-stone-900">{res.price?.toLocaleString(t('common.locale'))} {t('common.currency')}</div>
