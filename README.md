@@ -52,18 +52,39 @@ Všechno ostatní jsou **secrets** a do `vars` nikdy nesmí:
 | `TURNSTILE_SECRET_KEY` | ✅ | — | Ověření rezervačního formuláře |
 | `GOOGLE_API_KEY` | — | ✅ | Google Places (stahování recenzí) |
 
-**Nastavení — `apps/cron` (Worker)** přes CLI, zvlášť pro produkci a preview:
+**Nastavení — `apps/web` (Pages projekt `web-vila-hedvika-nh`).** Pozor: název
+Pages projektu **není** `name` ve `wrangler.jsonc` (tam je `vila-hedvika-nh`) —
+je potřeba ho uvést explicitně. Prostředí `production` a `preview` mají secrets
+oddělené, takže každou hodnotu je nutné nastavit dvakrát:
+
+```bash
+npx wrangler pages secret put CRON_SECRET --project-name web-vila-hedvika-nh
+npx wrangler pages secret put CRON_SECRET --project-name web-vila-hedvika-nh --env preview
+```
+
+Alternativně dashboard → Workers & Pages → `web-vila-hedvika-nh` → Settings →
+**Variables and Secrets** → typ **Secret**. Po uložení je nutný nový deploy —
+běžící produkce novou hodnotu sama nenačte.
+
+Přehled aktuálně nastavených secretů:
+
+```bash
+npx wrangler pages secret list --project-name web-vila-hedvika-nh
+npx wrangler pages secret list --project-name web-vila-hedvika-nh --env preview
+```
+
+**Nastavení — `apps/cron` (Worker)** přes CLI:
 
 ```bash
 cd apps/cron
 npx wrangler secret put CRON_SECRET
-npx wrangler secret put CRON_SECRET --env preview
+npx wrangler secret list
 ```
 
-**Nastavení — `apps/web` (Pages)** přes dashboard (Pages nemá `wrangler secret put`):
-Cloudflare dashboard → Workers & Pages → `vila-hedvika-nh` → Settings →
-**Variables and Secrets** → Add → typ **Secret**. Nastavit zvlášť pro
-**Production** i **Preview**; po uložení je potřeba nový deploy.
+Pozn.: preview varianta workeru (`web-vila-hedvika-nh-cron-preview`) zatím
+neexistuje — `wrangler secret put --env preview` na ni skončí chybou
+„Worker not found". Secrets pro preview jde nastavit až po prvním
+`wrangler deploy --env preview`.
 
 Ověření, že v konfiguraci nezůstala tajná hodnota:
 
