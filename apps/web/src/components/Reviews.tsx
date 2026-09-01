@@ -5,7 +5,7 @@ import { Star, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
 import ExpandableText from './ExpandableText';
 import staticReviews from '@/data/reviews.json';
-import { REVIEWS_API_URL } from '@/lib/images';
+import { fetchReviews } from '@/lib/reviews';
 
 type ReviewSource = 'google' | 'firmy';
 
@@ -103,10 +103,7 @@ export default function Reviews({ lang }: { lang: string }) {
 
     (async () => {
       try {
-        if (!REVIEWS_API_URL) throw new Error('reviews API not configured');
-        const res = await fetch(REVIEWS_API_URL);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = (await res.json()) as ReviewsApiResponse;
+        const data = await fetchReviews<ReviewsApiResponse>();
         const list = Array.isArray(data.reviews) ? data.reviews : [];
         const mapped = list.map(normalizeReview).filter((r): r is Review => r !== null);
         const nextSources = {

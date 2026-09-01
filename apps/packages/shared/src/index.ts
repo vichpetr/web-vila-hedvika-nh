@@ -5,4 +5,5 @@ export * from './fio';
 export * from './crypto';
 export * from './audit';
 export * from './reviews';
+export * from './reviews-cache';
 export * from './mcp';

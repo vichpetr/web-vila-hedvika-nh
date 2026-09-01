@@ -7,7 +7,8 @@ import {
   logAudit,
   purgeAuditLogs,
   AUDIT_LOG_RETENTION_DAYS,
-  buildReviewsData,
+  getCachedReviewsData,
+  refreshReviewsCache,
   handleMcpMessage,
   canSendThankYou
 } from '@vila-hedvika/shared';
@@ -30,6 +31,15 @@ const REVIEWS_CORS = {
   'Access-Control-Allow-Methods': 'GET, OPTIONS',
 };
 
+/** Edge cache lifetime for /reviews. The payload is refreshed once a day by cron. */
+const REVIEWS_EDGE_TTL_SECONDS = 6 * 60 * 60;
+
+const reviewsConfig = (env: Env) => ({
+  googlePlaceId: env.GOOGLE_PLACE_ID,
+  googleApiKey: env.GOOGLE_API_KEY,
+  firmyProfileUrl: env.FIRMY_PROFILE_URL,
+});
+
 export default {
   /**
    * Automatic cron trigger
@@ -50,6 +60,7 @@ export default {
       ctx.waitUntil(this.processFioPayments(env));
       ctx.waitUntil(this.processPaymentLifecycle(env));
       ctx.waitUntil(this.cleanupObsoleteQrCodes(env));
+      ctx.waitUntil(this.refreshReviews(env));
     } else if (event.cron === '15 3 * * 1') {
       // Weekly: drop audit log entries past the retention window
       ctx.waitUntil(this.cleanupAuditLogs(env));
@@ -66,23 +77,29 @@ export default {
     const url = new URL(request.url);
 
     // Public reviews endpoint (Google + Mapy.cz), served from this worker so the
-    // frontend has a single reviews API. No secret — reviews are public. CORS + 1h cache.
+    // frontend has a single reviews API. No secret — reviews are public.
     if (url.pathname === '/reviews') {
       if (request.method === 'OPTIONS') {
         return new Response(null, { headers: REVIEWS_CORS });
       }
-      const data = await buildReviewsData({
-        googlePlaceId: env.GOOGLE_PLACE_ID,
-        googleApiKey: env.GOOGLE_API_KEY,
-        firmyProfileUrl: env.FIRMY_PROFILE_URL,
-      });
-      return new Response(JSON.stringify(data), {
+      // Two layers, because a Worker response is NOT edge-cached just by carrying
+      // Cache-Control — that header only ever reached the browser. The Cache API keeps
+      // most requests out of the Worker body; the D1 payload underneath means even a
+      // cache miss costs no Google Places call.
+      const cache = caches.default;
+      const hit = await cache.match(request);
+      if (hit) return hit;
+
+      const data = await getCachedReviewsData(env.DB, reviewsConfig(env));
+      const response = new Response(JSON.stringify(data), {
         headers: {
           'Content-Type': 'application/json',
-          'Cache-Control': 'public, max-age=3600, s-maxage=3600',
+          'Cache-Control': `public, max-age=3600, s-maxage=${REVIEWS_EDGE_TTL_SECONDS}`,
           ...REVIEWS_CORS,
         },
       });
+      ctx.waitUntil(cache.put(request, response.clone()));
+      return response;
     }
 
     // Public MCP endpoint (JSON-RPC 2.0, Streamable HTTP). Read-only public data,
@@ -99,9 +116,10 @@ export default {
       }
       const mcpConfig = {
         siteUrl: (env.APP_URL || 'https://www.vila-hedvika.net').replace(/\/+$/, ''),
-        googlePlaceId: env.GOOGLE_PLACE_ID,
-        googleApiKey: env.GOOGLE_API_KEY,
-        firmyProfileUrl: env.FIRMY_PROFILE_URL,
+        ...reviewsConfig(env),
+        // Same cached payload the /reviews endpoint serves — this endpoint is public
+        // and unauthenticated, so it must never be a way to spend Places calls.
+        getReviews: () => getCachedReviewsData(env.DB, reviewsConfig(env)),
       };
       let payload: unknown;
       try {
@@ -370,6 +388,23 @@ export default {
         await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
         await logAudit(db, 'email', `Failed: Thank you email to ${res.email}: ${e.message}`, { reservationId: res.id });
       }
+    }
+  },
+
+  /**
+   * Daily refresh of the cached reviews payload. This is the only scheduled place that
+   * spends a Google Places call — roughly 30 a month, well inside the free allowance.
+   */
+  async refreshReviews(env: Env): Promise<void> {
+    if (!env.DB) return;
+    try {
+      const data = await refreshReviewsCache(env.DB, reviewsConfig(env));
+      const googleError = data.sources.google.error;
+      if (googleError) {
+        await logAudit(env.DB, 'system', `Reviews refresh: Google source failed (${googleError})`);
+      }
+    } catch (e: any) {
+      await logAudit(env.DB, 'system', `Reviews refresh error: ${e.message}`);
     }
   },
 

@@ -7,7 +7,7 @@
 // Public and unauthenticated by design: everything it exposes is already public on the
 // website, so there is nothing to protect and no OAuth layer to bolt on.
 
-import { buildReviewsData, type ReviewsConfig } from "./reviews";
+import { buildReviewsData, type ReviewsConfig, type ReviewsData } from "./reviews";
 
 export const MCP_PROTOCOL_VERSION = "2024-11-05";
 export const MCP_SERVER_INFO = { name: "vila-hedvika", version: "1.0.0" };
@@ -22,6 +22,12 @@ interface JsonRpcRequest {
 export interface McpConfig extends ReviewsConfig {
   /** Public site base URL, e.g. https://www.vila-hedvika.net */
   siteUrl: string;
+  /**
+   * Source for get_reviews. The cron worker passes its cached getter so that this
+   * public, unauthenticated endpoint cannot be used to run up Google Places charges.
+   * Without it we fall back to a live fetch — fine for local runs and tests.
+   */
+  getReviews?: () => Promise<ReviewsData>;
 }
 
 const TOOLS = [
@@ -61,7 +67,7 @@ async function callTool(name: string, config: McpConfig): Promise<unknown> {
       return textResult(await res.text());
     }
     case "get_reviews": {
-      const data = await buildReviewsData(config);
+      const data = await (config.getReviews ? config.getReviews() : buildReviewsData(config));
       return textResult(JSON.stringify(data));
     }
     case "get_property_info": {
