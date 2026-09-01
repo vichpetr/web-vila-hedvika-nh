@@ -153,8 +153,6 @@ Co to drží dole:
 4. Klíč drž jen jako Wrangler *secret* na cron workeru — nikdy v `wrangler.jsonc`,
    nikdy v `NEXT_PUBLIC_*` (to by ho poslalo do prohlížeče).
 
-Po nasazení je potřeba **spustit migraci** `0013_reviews_cache.sql`:
-
-```
-npm run db:migrate:prod --workspace=apps/web
-```
+Migrace `0013_reviews_cache.sql` se aplikuje **automaticky** — workflow
+`.github/workflows/d1-migrate.yml` pouští `wrangler d1 migrations apply` na preview DB
+už z PR a na produkční po merge do `main`. Ručně nic spouštět netřeba.
