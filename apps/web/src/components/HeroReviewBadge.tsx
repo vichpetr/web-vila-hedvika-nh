@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Star } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
-import { REVIEWS_API_URL } from '@/lib/images';
+import { fetchReviews } from '@/lib/reviews';
 
 /**
  * Compact rating badge for the hero. Shows the aggregate score and links to the
@@ -25,15 +25,12 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
     let cancelled = false;
     (async () => {
       try {
-        if (!REVIEWS_API_URL) return;
-        const res = await fetch(REVIEWS_API_URL);
-        if (!res.ok) return;
-        const d = (await res.json()) as {
+        const d = await fetchReviews<{
           rating?: number;
           count?: number;
           writeReviewUrl?: string | null;
           mapyReviewUrl?: string | null;
-        };
+        }>();
         if (cancelled) return;
         if (typeof d.rating === 'number' && (d.count ?? 0) > 0) {
           setData({

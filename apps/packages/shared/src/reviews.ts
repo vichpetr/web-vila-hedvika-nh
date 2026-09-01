@@ -132,7 +132,9 @@ async function fetchGoogle(placeId?: string, apiKey?: string): Promise<SourceRes
   }
   try {
     // Place Details returns up to 5 most relevant reviews; ask for Czech translations.
-    const fields = "rating,user_ratings_total,reviews,url";
+    // Only Atmosphere fields are requested — `url` would add the separate Basic Data
+    // SKU for a link we can build from the Place ID ourselves (see sourceUrl below).
+    const fields = "rating,user_ratings_total,reviews";
     const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(
       placeId,
     )}&fields=${fields}&language=cs&reviews_no_translations=false&key=${apiKey}`;
@@ -140,7 +142,6 @@ async function fetchGoogle(placeId?: string, apiKey?: string): Promise<SourceRes
     const data = (await res.json()) as {
       status?: string;
       result?: {
-        url?: string;
         rating?: number;
         user_ratings_total?: number;
         reviews?: Array<{
@@ -157,7 +158,7 @@ async function fetchGoogle(placeId?: string, apiKey?: string): Promise<SourceRes
       return { reviews: [], rating: null, count: 0, error: `google: ${data.status}` };
     }
     const place = data.result || {};
-    const sourceUrl = place.url || `https://www.google.com/maps/place/?q=place_id:${placeId}`;
+    const sourceUrl = `https://www.google.com/maps/place/?q=place_id:${placeId}`;
     const reviews: Review[] = (place.reviews || []).map((r) => {
       const d = new Date((r.time || 0) * 1000);
       const date = isNaN(d.getTime()) ? "2024-01-01" : d.toISOString().slice(0, 10);

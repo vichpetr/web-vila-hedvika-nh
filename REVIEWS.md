@@ -13,8 +13,12 @@ e-maily) obsluhuje i veřejný endpoint **`/reviews`**:
 - Logika je v `apps/packages/shared/src/reviews.ts` (`buildReviewsData`) — volá Google
   Places API a stahuje HTML widget z Firmy.cz/Mapy.cz, sjednotí je do jednoho tvaru s
   polem `source` (`google` / `firmy`) a přidá odkaz na napsání recenze.
-- Cron worker (`apps/cron/src/index.ts`) to vystaví na `GET /reviews` s CORS a
-  hodinovou cache.
+- Cron worker (`apps/cron/src/index.ts`) to vystaví na `GET /reviews` s CORS.
+- **Data se necachují až na vyžádání, ale dopředu:** jednou denně (cron `0 9 * * *`)
+  se recenze stáhnou a uloží do D1 (tabulka `reviews_cache`). Endpoint `/reviews`
+  i MCP nástroj `get_reviews` pak čtou jen z D1 — Google se volá ~30× měsíčně, ne
+  jednou za návštěvu. Před D1 je ještě edge cache (Cache API, 6 h). Viz sekce
+  „Náklady na Places API" níže.
 - Komponenty `Reviews.tsx` a `HeroReviewBadge.tsx` si data načtou z URL v
   **`NEXT_PUBLIC_REVIEWS_API_URL`** a vykreslí je.
 - Když některý zdroj není nastavený nebo selže, přeskočí se. Když nejsou žádné recenze,
@@ -116,3 +120,41 @@ Pro celý web lokálně spusť web s `NEXT_PUBLIC_REVIEWS_API_URL=http://localho
   zatím není** — schema.org zakazuje uvádět vymyšlené nebo prázdné hodnocení a Google
   za to penalizuje. Dej vědět, až budou data, a doplním to z ověřeného průměru.
 - V `sameAs` (tamtéž) už jsou odkazy na Google Maps, Booking.com a mastale.cz.
+
+
+---
+
+## 5) Náklady na Places API (proč tam je cache)
+
+Google účtuje pole `rating`, `user_ratings_total` a `reviews` jako **Atmosphere Data**
+— nejdražší SKU (řádově $40 / 1000 volání) s volným limitem jen ~1000 volání měsíčně.
+Dokud se recenze stahovaly při každém načtení stránky, náklady rostly s návštěvností.
+
+Co to drží dole:
+
+- **Denní refresh + D1 cache** (`refreshReviewsCache`) — jediné plánované místo, které
+  volání utratí. ~30 volání měsíčně, bezpečně ve volném limitu.
+- **Edge cache** (Cache API, 6 h) před D1 — většina requestů se do workeru ani nedostane.
+  Pozor: samotná hlavička `Cache-Control` odpověď workeru **necachuje**, platí jen pro
+  prohlížeč; edge cache musí být explicitně přes Cache API.
+- **Jeden fetch na stránku** — `apps/web/src/lib/reviews.ts` sdílí promise mezi
+  `HeroReviewBadge` a `Reviews`, jinak se stahovalo dvakrát.
+- **Jen Atmosphere pole** — `url` se nežádá, šlo o zvlášť účtované Basic Data SKU;
+  odkaz na Maps se skládá z Place ID.
+- **MCP endpoint `/mcp`** je veřejný a bez autentizace, takže `get_reviews` čte ze
+  stejné cache — nejde přes něj utratit Places volání.
+
+**Doporučené pojistky v Google Cloud** (klíč je serverový, referrer restrikce nejdou):
+
+1. **APIs & Services → Places API → Quotas** — nastav denní strop požadavků
+   (např. 100/den). Tvrdý limit nákladů, nezávislý na kódu.
+2. **API restrictions** na klíči → jen **Places API**.
+3. **Billing → Budgets & alerts** — rozpočet s upozorněním na e-mail.
+4. Klíč drž jen jako Wrangler *secret* na cron workeru — nikdy v `wrangler.jsonc`,
+   nikdy v `NEXT_PUBLIC_*` (to by ho poslalo do prohlížeče).
+
+Po nasazení je potřeba **spustit migraci** `0013_reviews_cache.sql`:
+
+```
+npm run db:migrate:prod --workspace=apps/web
+```
