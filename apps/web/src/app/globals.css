@@ -45,3 +45,14 @@
     scrollbar-width: none;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-fade-in,
+  .animate-bounce {
+    animation: none;
+  }
+}

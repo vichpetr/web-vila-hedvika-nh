@@ -45,7 +45,7 @@ export default async function HomePage({
               </p>
             </div>
             <div className="md:w-[30%] flex justify-center">
-              <img src="/logo.svg" alt="Vila Hedvika" className="w-full max-w-[280px] h-auto" />
+              <img src="/logo.svg" alt="Vila Hedvika" width={718} height={272} className="w-full max-w-[280px] h-auto" />
             </div>
           </div>
         </div>

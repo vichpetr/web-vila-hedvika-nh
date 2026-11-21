@@ -19,7 +19,7 @@ const mockAvailability = (page: import('@playwright/test').Page) =>
   });
 
 const cell = (cal: import('@playwright/test').Locator, n: string) =>
-  cal.locator('div', { hasText: new RegExp(`^${n}$`) }).last();
+  cal.locator('button', { hasText: new RegExp(`^${n}$`) }).last();
 
 test.describe('Booking Flow', () => {
   test.beforeEach(async ({ page }) => {

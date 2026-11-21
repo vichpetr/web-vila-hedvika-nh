@@ -1,0 +1,149 @@
+import { test, expect, type Page, type Locator } from '@playwright/test';
+
+async function tabTo(page: Page, target: Locator) {
+  for (let i = 0; i < 200; i++) {
+    if (await target.evaluate(el => el === document.activeElement)) return;
+    await page.keyboard.press('Tab');
+  }
+  await expect(target).toBeFocused();
+}
+
+async function mockAvailability(page: Page, occupied: object[] = []) {
+  await page.route('**/api/availability', route => route.fulfill({
+    json: {
+      pricePerNight: 1700,
+      singleNightSurchargePct: 50,
+      minDaysBeforeArrival: 0,
+      season: { start: '07-01', end: '08-31' },
+      occupied,
+    },
+  }));
+}
+
+const day = (page: Page, n: number) =>
+  page.locator('.calendar-month').first().getByRole('button', { name: new RegExp(`^${n}\\. července,`) });
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-07-01T09:00:00') });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockAvailability(page);
+});
+
+test('completes a reservation using only the keyboard and keeps its summary', async ({ page, browserName, isMobile }) => {
+  test.skip(browserName === 'webkit' || isMobile, 'Tab order needs a desktop Chromium/Firefox: WebKit and touch devices do not tab to buttons by default');
+  await page.route('**/api/booking', route => route.fulfill({ json: { success: true } }));
+  await page.goto('/cs');
+  await expect(day(page, 10)).toBeVisible();
+  await tabTo(page, day(page, 10));
+  await page.keyboard.press('Enter');
+  await expect(day(page, 10)).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(day(page, 12)).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(day(page, 11)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#reservation-form-anchor')).toBeInViewport();
+
+  await tabTo(page, page.getByLabel('Jméno', { exact: false }));
+  await page.keyboard.type('Jan');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Novak');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('jan@example.com');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('+420 777 666 555');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#guests')).toBeFocused();
+  // The native <select> popup is not drivable from Playwright, so only its value is set.
+  await page.selectOption('#guests', '2');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Potvrdit rezervaci' })).toBeFocused();
+  const request = page.waitForRequest('**/api/booking');
+  await page.keyboard.press('Enter');
+  expect((await request).postDataJSON()).toMatchObject({
+    firstName: 'Jan', lastName: 'Novak', email: 'jan@example.com',
+    phone: '+420 777 666 555', guests: 2, dateFrom: '2026-07-10', dateTo: '2026-07-13',
+  });
+
+  const confirmation = page.getByRole('region', { name: /Rezervace byla úspěšně odeslána/ });
+  await expect(confirmation).toBeFocused();
+  await page.clock.fastForward(6000);
+  await expect(confirmation).toBeVisible();
+  await expect(confirmation).toContainText('Příjezd: 10. 7. 2026');
+  await expect(confirmation).toContainText('Odjezd: 13. 7. 2026');
+  await expect(confirmation).toContainText('3 noci');
+  await expect(confirmation).toContainText(/Celková cena: 5\s100 Kč/);
+  await expect(page.locator('form')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Nová rezervace' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(confirmation).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Předchozí měsíc' })).toBeFocused();
+  await day(page, 10).click();
+  await expect(page.locator('#firstName')).toHaveValue('');
+  await expect(page.locator('#guests')).toHaveValue('');
+});
+
+test('announces field errors and focuses the first invalid field', async ({ page }) => {
+  await page.goto('/cs');
+  await day(page, 10).click();
+  await page.getByRole('button', { name: 'Potvrdit rezervaci' }).click();
+  await expect(page.locator('#firstName')).toBeFocused();
+  for (const field of ['firstName', 'lastName', 'email', 'phone', 'guests']) {
+    await expect(page.locator(`#${field}`)).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator(`#${field}`)).toHaveAttribute('aria-describedby', `${field}-error`);
+    await expect(page.locator(`#${field}-error`)).toHaveAttribute('role', 'alert');
+    expect(await page.locator(`#${field}-error`).evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
+  }
+  for (const [field, value] of Object.entries({ firstName: 'given-name', lastName: 'family-name', email: 'email', phone: 'tel' })) {
+    await expect(page.locator(`#${field}`)).toHaveAttribute('autocomplete', value);
+  }
+  await expect(page.locator('#phone')).toHaveAttribute('inputmode', 'tel');
+});
+
+test('traps modal focus, closes with Escape and restores focus to the selected day', async ({ page, browserName, isMobile }) => {
+  test.skip(browserName === 'webkit' || isMobile, 'Tab order needs a desktop Chromium/Firefox: WebKit and touch devices do not tab to buttons by default');
+  await mockAvailability(page, [
+    { start: '2026-07-11', end: '2026-07-12', status: 'pending' },
+    { start: '2026-07-20', end: '2026-07-22', status: 'confirmed' },
+  ]);
+  await page.goto('/cs');
+  await expect(day(page, 11)).toBeDisabled();
+  await expect(day(page, 11)).toHaveAccessibleName('11. července, Čeká na potvrzení');
+  await expect(day(page, 11).locator('svg')).toBeVisible();
+  await expect(day(page, 20)).toBeDisabled();
+  expect(await day(page, 20).evaluate(el => getComputedStyle(el).textDecorationLine)).toContain('line-through');
+  await day(page, 10).click();
+  await tabTo(page, day(page, 12));
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Upozornění' });
+  const close = dialog.getByRole('button', { name: 'Rozumím' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await expect(day(page, 12)).toBeFocused();
+});
+
+test('shows one month on mobile with 44px day targets and respects reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/cs');
+  await expect(page.locator('.calendar-month:visible')).toHaveCount(1);
+  const box = await day(page, 10).boundingBox();
+  expect(box!.width).toBeGreaterThanOrEqual(44);
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.locator('.calendar-month').first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  for (const selector of ['.animate-fade-in', '.animate-bounce']) {
+    expect(await page.locator(selector).first().evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  }
+  await page.setViewportSize({ width: 767, height: 844 });
+  await expect(page.locator('.calendar-month:visible')).toHaveCount(1);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await expect(page.locator('.calendar-month:visible')).toHaveCount(2);
+  const desktopBox = await day(page, 10).boundingBox();
+  expect(desktopBox!.width).toBeGreaterThanOrEqual(44);
+});

@@ -7,6 +7,8 @@ import { getTranslations } from '@/i18n/utils';
 
 export default function BookingSection({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
+  const [completed, setCompleted] = useState(false);
+  const calendarRef = React.useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   // Admin-issued bypass link (?rt=...) lifts the short-notice booking restriction.
   const [bookingToken, setBookingToken] = useState<string | null>(null);
@@ -15,6 +17,15 @@ export default function BookingSection({ lang }: { lang: string }) {
     const rt = new URLSearchParams(window.location.search).get('rt');
     if (rt) setBookingToken(rt);
   }, []);
+
+  useEffect(() => {
+    if (selection.start && selection.end) {
+      document.getElementById('reservation-form-anchor')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        block: 'start',
+      });
+    }
+  }, [selection.start, selection.end]);
 
   const handleRangeSelect = useCallback((start: string | null, end: string | null) => {
     setSelection(prev => {
@@ -33,11 +44,19 @@ export default function BookingSection({ lang }: { lang: string }) {
         </div>
 
         <div className="space-y-12">
-          <AvailabilityCalendar lang={lang} onRangeSelect={handleRangeSelect} bookingToken={bookingToken} />
+          <div ref={calendarRef} hidden={completed} className="-mx-4 sm:mx-0">
+            <AvailabilityCalendar lang={lang} onRangeSelect={handleRangeSelect} bookingToken={bookingToken} />
+          </div>
 
           {selection.start && (
             <div id="reservation-form-anchor" className="scroll-mt-24">
               <ReservationForm
+                onSuccess={() => setCompleted(true)}
+                onNewReservation={() => {
+                  setCompleted(false);
+                  window.dispatchEvent(new CustomEvent('reservation-completed'));
+                  requestAnimationFrame(() => calendarRef.current?.querySelector('button')?.focus());
+                }}
                 lang={lang}
                 startDate={selection.start}
                 endDate={selection.end}

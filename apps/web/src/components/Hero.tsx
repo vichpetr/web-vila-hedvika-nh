@@ -11,7 +11,7 @@ export default function Hero({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
 
   return (
-    <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
+    <section className="relative h-[calc(100svh-4rem)] flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
         <Image
           src={HERO_SRC}
