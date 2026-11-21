@@ -42,8 +42,19 @@
   `README.md` při změně secretů nebo cron triggerů; `SEO.md`, `REVIEWS.md` a tabulka
   v Agent discovery níže při změně jejich oblasti. Právní texty (zásady ochrany údajů,
   cookies) web zatím nemá — pokud nějaký vznikne, doplň ho sem.
-- **Auto-merge:** off — repozitář je privátní na free plánu, takže ochrana `main`
-  není k dispozici (`allow_auto_merge: false`). Merge dělá člověk, squash.
+- **Delivery:** hybrid — oddělená stage neexistuje, `main` = produkce (Pages deploy).
+  Malé změny projdou po cross-review SAFE; změny ze `Consult before` čekají na konzultaci
+  před merge.
+- **Merge:** agent — repozitář je privátní na free plánu, ochrana `main` ani auto-merge
+  nejsou k dispozici (`allow_auto_merge: false`). Agent merguje (squash) jen přes bránu
+  task-runneru: verdikt SAFE na přesné SHA, zelené kontroly, `--match-head-commit`,
+  nikdy `--auto` ani `--admin`.
+- **Release:** vydání = merge do `main` (Pages deploy); approves agent-small;
+  smoke `https://www.vila-hedvika.net/cs` a `/api/availability`; rollback = Cloudflare
+  Pages Rollback na předchozí deploy, DB migrace jen dopředu.
+- **Consult before:** výchozí seznam (migrace, platby, přihlášení, právo, infrastruktura,
+  závislosti, velký rozsah) plus změny secrets a domén, integrace Google Calendar, Fio
+  a Resend a cokoli, co mění cenu, příplatky nebo životní cyklus rezervace.
 
 ---
 
