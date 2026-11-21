@@ -230,7 +230,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                   errors.firstName ? "border-red-500" : "border-stone-300"
                 )} 
               />
-              {errors.firstName && <p id="firstName-error" role="alert" className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
+              {errors.firstName && <p id="firstName-error" className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
             </div>
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.lastName')} *</label>
@@ -250,7 +250,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                   errors.lastName ? "border-red-500" : "border-stone-300"
                 )} 
               />
-              {errors.lastName && <p id="lastName-error" role="alert" className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
+              {errors.lastName && <p id="lastName-error" className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
             </div>
           </div>
           
@@ -273,7 +273,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                 errors.email ? "border-red-500" : "border-stone-300"
               )} 
             />
-            {errors.email && <p id="email-error" role="alert" className="text-red-500 text-xs mt-1">{errors.email}</p>}
+            {errors.email && <p id="email-error" className="text-red-500 text-xs mt-1">{errors.email}</p>}
           </div>
           
           <div>
@@ -296,7 +296,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                 errors.phone ? "border-red-500" : "border-stone-300"
               )} 
             />
-            {errors.phone && <p id="phone-error" role="alert" className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+            {errors.phone && <p id="phone-error" className="text-red-500 text-xs mt-1">{errors.phone}</p>}
           </div>
 
           <div>
@@ -323,7 +323,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                 </option>
               ))}
             </select>
-            {errors.guests && <p id="guests-error" role="alert" className="text-red-500 text-xs mt-1">{errors.guests}</p>}
+            {errors.guests && <p id="guests-error" className="text-red-500 text-xs mt-1">{errors.guests}</p>}
           </div>
 
           {TURNSTILE_SITE_KEY && (

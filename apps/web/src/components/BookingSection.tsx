@@ -18,15 +18,6 @@ export default function BookingSection({ lang }: { lang: string }) {
     if (rt) setBookingToken(rt);
   }, []);
 
-  useEffect(() => {
-    if (selection.start && selection.end) {
-      document.getElementById('reservation-form-anchor')?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        block: 'start',
-      });
-    }
-  }, [selection.start, selection.end]);
-
   const handleRangeSelect = useCallback((start: string | null, end: string | null) => {
     setSelection(prev => {
       // Only update if values actually changed to prevent loops
@@ -55,7 +46,7 @@ export default function BookingSection({ lang }: { lang: string }) {
                 onNewReservation={() => {
                   setCompleted(false);
                   window.dispatchEvent(new CustomEvent('reservation-completed'));
-                  requestAnimationFrame(() => calendarRef.current?.querySelector('button')?.focus());
+                  requestAnimationFrame(() => calendarRef.current?.querySelector('h3')?.focus());
                 }}
                 lang={lang}
                 startDate={selection.start}

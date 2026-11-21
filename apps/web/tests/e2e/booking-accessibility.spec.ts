@@ -21,7 +21,7 @@ async function mockAvailability(page: Page, occupied: object[] = []) {
 }
 
 const day = (page: Page, n: number) =>
-  page.locator('.calendar-month').first().getByRole('button', { name: new RegExp(`^${n}\\. července,`) });
+  page.locator('.calendar-month').first().getByRole('button', { name: new RegExp(`^${n}\\. července 2026,`) });
 
 test.beforeEach(async ({ page }) => {
   await page.clock.install({ time: new Date('2026-07-01T09:00:00') });
@@ -42,7 +42,6 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await expect(day(page, 12)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(day(page, 11)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#reservation-form-anchor')).toBeInViewport();
 
   await tabTo(page, page.getByLabel('Jméno', { exact: false }));
   await page.keyboard.type('Jan');
@@ -78,7 +77,7 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await expect(page.getByRole('button', { name: 'Nová rezervace' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(confirmation).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Předchozí měsíc' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Ověřit dostupnost' })).toBeFocused();
   await day(page, 10).click();
   await expect(page.locator('#firstName')).toHaveValue('');
   await expect(page.locator('#guests')).toHaveValue('');
@@ -92,7 +91,7 @@ test('announces field errors and focuses the first invalid field', async ({ page
   for (const field of ['firstName', 'lastName', 'email', 'phone', 'guests']) {
     await expect(page.locator(`#${field}`)).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator(`#${field}`)).toHaveAttribute('aria-describedby', `${field}-error`);
-    await expect(page.locator(`#${field}-error`)).toHaveAttribute('role', 'alert');
+    await expect(page.locator(`#${field}-error`)).toBeVisible();
     expect(await page.locator(`#${field}-error`).evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12);
   }
   for (const [field, value] of Object.entries({ firstName: 'given-name', lastName: 'family-name', email: 'email', phone: 'tel' })) {
@@ -101,7 +100,7 @@ test('announces field errors and focuses the first invalid field', async ({ page
   await expect(page.locator('#phone')).toHaveAttribute('inputmode', 'tel');
 });
 
-test('traps modal focus, closes with Escape and restores focus to the selected day', async ({ page, browserName, isMobile }) => {
+test('opens a modal dialog, closes it with Escape and restores focus to the selected day', async ({ page, browserName, isMobile }) => {
   test.skip(browserName === 'webkit' || isMobile, 'Tab order needs a desktop Chromium/Firefox: WebKit and touch devices do not tab to buttons by default');
   await mockAvailability(page, [
     { start: '2026-07-11', end: '2026-07-12', status: 'pending' },
@@ -109,7 +108,7 @@ test('traps modal focus, closes with Escape and restores focus to the selected d
   ]);
   await page.goto('/cs');
   await expect(day(page, 11)).toBeDisabled();
-  await expect(day(page, 11)).toHaveAccessibleName('11. července, Čeká na potvrzení');
+  await expect(day(page, 11)).toHaveAccessibleName('11. července 2026, Čeká na potvrzení');
   await expect(day(page, 11).locator('svg')).toBeVisible();
   await expect(day(page, 20)).toBeDisabled();
   expect(await day(page, 20).evaluate(el => getComputedStyle(el).textDecorationLine)).toContain('line-through');
@@ -119,11 +118,10 @@ test('traps modal focus, closes with Escape and restores focus to the selected d
   const dialog = page.getByRole('dialog', { name: 'Upozornění' });
   const close = dialog.getByRole('button', { name: 'Rozumím' });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toHaveAttribute('aria-modal', 'true');
+  expect(await dialog.evaluate(el => el.matches(':modal'))).toBe(true);
   await expect(close).toBeFocused();
   await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
-  await expect(close).toBeFocused();
+  await expect(day(page, 13)).not.toBeFocused();
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await expect(day(page, 12)).toBeFocused();

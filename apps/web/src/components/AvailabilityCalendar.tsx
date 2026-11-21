@@ -197,7 +197,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
                 key={dateStr}
                 disabled={disabled}
                 aria-pressed={selected || inRange}
-                aria-label={`${new Date(year, month, day).toLocaleDateString(t('common.locale'), { day: 'numeric', month: 'long' })}, ${status === 'pending' ? t('calendar.pending') : status ? t('calendar.occupied') : outOfSeason ? t('calendar.outOfSeason') : isPast ? t('calendar.past') : tooSoon ? t('calendar.tooSoon') : t('calendar.free')}`}
+                aria-label={`${new Date(year, month, day).toLocaleDateString(t('common.locale'), { day: 'numeric', month: 'long', year: 'numeric' })}, ${status === 'pending' ? t('calendar.pending') : status ? t('calendar.occupied') : outOfSeason ? t('calendar.outOfSeason') : isPast ? t('calendar.past') : tooSoon ? t('calendar.tooSoon') : t('calendar.free')}`}
                 onClick={() => handleDateClick(dateStr, disabled)}
                 className={cn(
                   "min-h-11 min-w-11 flex items-center justify-center gap-0.5 rounded border text-xs font-medium transition-all select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800",
@@ -229,7 +229,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
         <button type="button" onClick={prevMonth} aria-label={t('booking.prevMonth')} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
           <ChevronLeft className="h-6 w-6 text-stone-600" />
         </button>
-        <h3 className="text-xl font-bold text-stone-800 text-center">{t('booking.checkAvailability')}</h3>
+        <h3 tabIndex={-1} className="text-xl font-bold text-stone-800 text-center">{t('booking.checkAvailability')}</h3>
         <button type="button" onClick={nextMonth} aria-label={t('booking.nextMonth')} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
           <ChevronRight className="h-6 w-6 text-stone-600" />
         </button>
@@ -277,8 +277,6 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
 
       <dialog
         ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
         aria-labelledby="calendar-error-title"
         aria-describedby="calendar-error-description"
         onClose={() => setShowError(false)}
