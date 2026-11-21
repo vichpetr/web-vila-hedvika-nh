@@ -1,53 +1,58 @@
 import { test, expect } from '@playwright/test';
 
+// The calendar hides out-of-season days (default season 04-01–09-30) and short-notice
+// days, so the mock has to pin the season and the lead time and the clock has to be
+// frozen inside it. Without that the suite passes only while the real date happens to
+// fall in the season — it went red on 1 October with zero bookable cells to click.
+const mockAvailability = (page: import('@playwright/test').Page) =>
+  page.route('**/api/availability', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        pricePerNight: 3500,
+        minDaysBeforeArrival: 0,
+        season: { start: '01-01', end: '12-31' },
+        occupied: [],
+      }),
+    });
+  });
+
+const cell = (cal: import('@playwright/test').Locator, n: string) =>
+  cal.locator('div', { hasText: new RegExp(`^${n}$`) }).last();
+
 test.describe('Booking Flow', () => {
   test.beforeEach(async ({ page }) => {
-    // Mock availability API
-    await page.route('**/api/availability', async route => {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          pricePerNight: 3500,
-          occupied: [], // No occupied dates for this test
-        }),
-      });
-    });
-
-    // Go to booking page (landing page contains the booking section)
+    await page.clock.install({ time: new Date('2026-07-01T09:00:00') });
+    await mockAvailability(page);
     await page.goto('/cs');
   });
 
+  // Selected days ARE the nights: 10 + 12 clicked = arrival 10 July, departure 13 July.
+  const selectRange = async (page: import('@playwright/test').Page) => {
+    const cal = page.locator('.calendar-month').first(); // July 2026
+    await expect(cal).toBeVisible({ timeout: 10000 });
+    await cell(cal, '10').click();
+    await cell(cal, '12').click();
+  };
+
   test('should show validation errors for empty form', async ({ page }) => {
-    // Wait for calendar to load
-    await expect(page.locator('.calendar-month').first()).toBeVisible({ timeout: 10000 });
+    await selectRange(page);
 
-    // Find first few available days (bg-stone-100 is the class for free days)
-    const availableDays = page.locator('.calendar-month div.bg-stone-100');
-    
-    // Select a range
-    await availableDays.nth(5).click();
-    await page.waitForTimeout(500);
-    await availableDays.nth(7).click();
-
-    // After selecting dates, the form should appear
     const form = page.locator('form');
     await expect(form).toBeVisible({ timeout: 10000 });
 
-    // Wait for button to be enabled
     const submitBtn = form.getByRole('button', { name: 'Potvrdit rezervaci' });
     await expect(submitBtn).toBeEnabled();
     await submitBtn.click();
 
-    // Check for validation errors
-    await expect(page.locator('text=Jméno je povinné.')).toBeVisible();
-    await expect(page.locator('text=Příjmení je povinné.')).toBeVisible();
-    await expect(page.locator('text=Zadejte platnou e-mailovou adresu.')).toBeVisible();
-    await expect(page.locator('text=Vyberte počet ubytovaných osob.')).toBeVisible();
+    await expect(page.getByText('Jméno je povinné.')).toBeVisible();
+    await expect(page.getByText('Příjmení je povinné.')).toBeVisible();
+    await expect(page.getByText('Zadejte platnou e-mailovou adresu.')).toBeVisible();
+    await expect(page.getByText('Vyberte počet ubytovaných osob.')).toBeVisible();
   });
 
   test('should successfully submit booking with valid data', async ({ page }) => {
-    // Mock booking API success
     await page.route('**/api/booking', async route => {
       await route.fulfill({
         status: 200,
@@ -56,31 +61,21 @@ test.describe('Booking Flow', () => {
       });
     });
 
-    // Wait for calendar
-    await expect(page.locator('.calendar-month').first()).toBeVisible();
-
-    // Select dates
-    const availableDays = page.locator('.calendar-month div.bg-stone-100');
-    await availableDays.nth(10).click();
-    await page.waitForTimeout(500); // Small wait for state update
-    await availableDays.nth(12).click();
+    await selectRange(page);
 
     const form = page.locator('form');
     await expect(form).toBeVisible();
 
-    // Fill form
     await page.fill('#firstName', 'Jan');
     await page.fill('#lastName', 'Novák');
     await page.fill('#email', 'jan.novak@example.com');
     await page.fill('#phone', '+420 777 666 555');
     await page.selectOption('#guests', '4');
 
-    // Wait for button to be enabled (it is disabled until endDate is selected)
     const submitBtn = form.getByRole('button', { name: 'Potvrdit rezervaci' });
     await expect(submitBtn).toBeEnabled({ timeout: 10000 });
     await submitBtn.click();
 
-    // Check success message
-    await expect(page.locator('text=Rezervace byla úspěšně odeslána!')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('Rezervace byla úspěšně odeslána!')).toBeVisible({ timeout: 15000 });
   });
 });
