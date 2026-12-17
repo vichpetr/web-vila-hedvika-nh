@@ -4,7 +4,6 @@ import Reviews from "@/components/Reviews";
 import BookingSection from "@/components/BookingSection";
 import { getTranslations } from "@/i18n/utils";
 import Link from "next/link";
-import { HERO_SRC } from "@/lib/images";
 
 export const runtime = "edge";
 
@@ -18,13 +17,6 @@ export default async function HomePage({
 
   return (
     <>
-      {/*
-        next/image's `priority` emits neither a preload nor fetchpriority under
-        images.unoptimized, and react-dom's preload() only produces an RSC hint that
-        lands after JS boots. A plain <link>, which React hoists into <head>, is the
-        only form that reaches the preload scanner in time for LCP.
-      */}
-      <link rel="preload" as="image" href={HERO_SRC} fetchPriority="high" />
       <div id="home">
         <Hero lang={lang} />
       </div>

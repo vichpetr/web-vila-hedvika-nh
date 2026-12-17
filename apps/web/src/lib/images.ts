@@ -7,8 +7,12 @@
  */
 export const REVIEWS_API_URL = process.env.NEXT_PUBLIC_REVIEWS_API_URL || '';
 
-/** Homepage LCP image, preloaded from [lang]/page.tsx. */
+/** Homepage LCP image (Hero.tsx). React preloads it from fetchPriority="high"; the 736 KB JPEG is only the src fallback. */
 export const HERO_SRC = "/images/home-page-foto.jpg";
+export const HERO_SRCSET = [828, 1280, 1920]
+  .map((w) => `/images/home-page-foto-${w}.webp ${w}w`)
+  .join(", ");
+export const HERO_SIZES = "100vw";
 
 export const OG_IMAGE = {
   url: "/images/og-image.jpg",
