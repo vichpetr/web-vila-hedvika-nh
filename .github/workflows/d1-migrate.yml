@@ -29,7 +29,9 @@ concurrency:
 jobs:
   preview:
     # Preview DB dostává migrace už z PR, aby preview deploye běžely nad aktuálním schématem.
-    runs-on: ubuntu-latest
+    # Vlastní OVH runner (vichpetr/ci-infrastructure); forky tam nesmí, jejich job by čekal navždy.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, ovh-ci]
     steps:
       - uses: actions/checkout@v4
       - name: Apply migrations to vila-hedvika-db-preview
@@ -45,7 +47,7 @@ jobs:
   production:
     # Produkce jen po merge do main (nebo ručně přes workflow_dispatch).
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, ovh-ci]
     needs: preview
     steps:
       - uses: actions/checkout@v4
