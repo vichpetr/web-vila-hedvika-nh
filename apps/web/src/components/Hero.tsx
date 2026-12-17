@@ -1,10 +1,9 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
 import { getTranslations } from '@/i18n/utils';
 import Link from 'next/link';
-import { HERO_SRC } from '@/lib/images';
+import { HERO_SRC, HERO_SIZES, HERO_SRCSET } from '@/lib/images';
 import HeroReviewBadge from './HeroReviewBadge';
 
 export default function Hero({ lang }: { lang: string }) {
@@ -13,13 +12,16 @@ export default function Hero({ lang }: { lang: string }) {
   return (
     <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
-        <Image
+        {/* next/image under images.unoptimized emits no srcset, so a plain img carries the WebP variants. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={HERO_SRC}
+          srcSet={HERO_SRCSET}
+          sizes={HERO_SIZES}
           alt="Vila Hedvika"
-          fill
-          priority
-          className="object-cover brightness-50"
-          sizes="100vw"
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover brightness-50"
         />
       </div>
       <div className="relative z-10 text-center text-white px-4 max-w-4xl">
