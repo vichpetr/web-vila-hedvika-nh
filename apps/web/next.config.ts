@@ -27,9 +27,27 @@ const DISCOVERY_LINK = [
   '</.well-known/mcp/server-card.json>; rel="mcp-server"',
 ].join(", ");
 
+// Bezpečnostní hlavičky pro všechny odpovědi (stránky, admin i API). Nastavené tady,
+// protože public/_headers se na Cloudflare Pages vztahuje jen na statické soubory.
+// HSTS záměrně krátké a bez includeSubDomains/preload (mcp.vila-hedvika.net je
+// samostatný Worker); zvýšit po týdnu provozu. CSP zde není: přijde samostatně
+// nejdřív jako Report-Only, až bude znám úplný seznam zdrojů (Google OAuth, Turnstile,
+// Mapy, obrázky).
+const SECURITY_HEADERS = [
+  { key: "Strict-Transport-Security", value: "max-age=86400" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+];
+
 const nextConfig: NextConfig = {
   async headers() {
     return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
       {
         source: "/:path((?:cs|en)?)",
         headers: [
