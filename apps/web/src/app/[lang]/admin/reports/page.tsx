@@ -4,7 +4,6 @@ import { getDB } from "@/lib/cloudflare";
 import AdminDashboardHeader from "../AdminDashboardHeader";
 import { getTranslations } from "@/i18n/utils";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export default async function ReportsPage({ 

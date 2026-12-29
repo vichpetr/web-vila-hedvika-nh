@@ -3,13 +3,20 @@ import type { NextConfig } from "next";
 // Reviews API = the cron worker's public /reviews endpoint. NEXT_PUBLIC_* is baked
 // into the client bundle at build time (unlike APP_URL, which is a runtime var).
 //
-// Cloudflare Pages sets CF_PAGES_BRANCH during the build. Production AND previews
+// Workers Builds sets WORKERS_CI_BRANCH during the build. Production AND previews
 // both read the production worker at mcp.vila-hedvika.net: /reviews is public,
 // read-only and identical for every branch, while per-branch worker previews
 // (<branch>-...workers.dev) don't exist — the cron worker is deployed manually, so
 // deriving such a URL left every preview without reviews. A dashboard/local
 // NEXT_PUBLIC_REVIEWS_API_URL still wins.
-const branch = process.env.CF_PAGES_BRANCH || "";
+const branch = process.env.WORKERS_CI_BRANCH || "";
+
+// The Turnstile widget needs its site key at build time, while the server demands a token
+// whenever TURNSTILE_SECRET_KEY is set. A production build without the key would ship a
+// form that nobody can submit, so refuse to build it.
+if (branch === "main" && !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
+  throw new Error("NEXT_PUBLIC_TURNSTILE_SITE_KEY is missing from the Workers Builds build variables.");
+}
 
 let reviewsApiUrl = process.env.NEXT_PUBLIC_REVIEWS_API_URL || "";
 if (!reviewsApiUrl && branch) {
@@ -17,9 +24,8 @@ if (!reviewsApiUrl && branch) {
   // No branch (e.g. plain local build) → leave empty; reviews UI stays hidden.
 }
 
-// Agent-discovery Link relations (RFC 8288). Set here rather than in middleware or
-// public/_headers: middleware headers get overwritten by the page response on
-// Cloudflare Pages, and _headers only applies to static assets, not SSR functions.
+// Agent-discovery Link relations (RFC 8288). Set here rather than in public/_headers,
+// which only applies to static assets, not to pages rendered by the Worker.
 const DISCOVERY_LINK = [
   '</llms.txt>; rel="service-doc"',
   '</.well-known/api-catalog>; rel="api-catalog"',
@@ -45,7 +51,7 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
-  serverExternalPackages: ["lucia", "@lucia-auth/adapter-sqlite", "qrcode-generator", "lightningcss", "@tailwindcss/oxide", "resend"],
+  serverExternalPackages: ["lucia", "@lucia-auth/adapter-sqlite", "qrcode-generator", "lightningcss", "@tailwindcss/oxide", "nodemailer"],
 };
 
 export default nextConfig;

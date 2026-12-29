@@ -1,7 +1,7 @@
 import { buildLlmsMd } from "@/lib/llms";
 import { getContactPhone, getCheckTimes } from "@/lib/settings";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 // /llms.txt — agent-readable site summary. Same content the Accept: text/markdown
 // negotiation returns (middleware.ts), from one source (lib/llms.ts).

@@ -8,7 +8,7 @@ import {
   verifyBookingToken,
 } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
@@ -52,15 +52,17 @@ export async function GET(request: Request) {
     const pricePerNight = Number.isFinite(parsedPrice) ? parsedPrice : null;
 
     // Short-notice bookings go through the phone; a valid admin-issued link (?rt=)
-    // lifts the restriction for this visitor.
+    // lifts this restriction and the season limits for this visitor.
     let minDaysBeforeArrival = parseDaysSetting(
       settings['booking_min_days_before_arrival'],
       DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL,
     );
+    let seasonRestricted = true;
     const bypassToken = new URL(request.url).searchParams.get('rt');
     if (bypassToken && runtime.env.FIO_ENCRYPTION_KEY &&
         await verifyBookingToken(bypassToken, runtime.env.FIO_ENCRYPTION_KEY)) {
       minDaysBeforeArrival = 0;
+      seasonRestricted = false;
     }
 
     // 3. Get Google Calendar dates
@@ -93,6 +95,7 @@ export async function GET(request: Request) {
     return Response.json({
       occupied: finalOccupied,
       season,
+      seasonRestricted,
       pricePerNight,
       minDaysBeforeArrival,
       singleNightSurchargePct: parsePercentSetting(settings['single_night_surcharge_pct'], DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT),

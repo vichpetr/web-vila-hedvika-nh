@@ -2,7 +2,7 @@ import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { getClientEmailHtml, getAdminEmailHtml, getPaidEmailHtml, getCancelEmailHtml, getThankYouEmailHtml, getPaymentReminderEmailHtml, getAutoCancelEmailHtml, EmailData } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
