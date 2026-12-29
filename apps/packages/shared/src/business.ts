@@ -9,7 +9,7 @@ export const bookingSchema = z.object({
   email: z.string().email('Neplatný email.'),
   phone: z.string().regex(/^(\+420|\+421)?\s?[1-9][0-9]{2}\s?[0-9]{3}\s?[0-9]{3}$/, 'Neplatný telefon.'),
   // Number of people staying. The <select> submits a string, hence coerce.
-  guests: z.coerce.number({ invalid_type_error: 'Zadejte počet osob.' })
+  guests: z.coerce.number({ error: 'Zadejte počet osob.' })
     .int('Počet osob musí být celé číslo.')
     .min(1, 'Zadejte počet osob.')
     .max(MAX_GUESTS, `Kapacita objektu je ${MAX_GUESTS} osob.`),

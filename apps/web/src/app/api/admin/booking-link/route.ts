@@ -2,14 +2,14 @@ import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { createBookingToken, logAudit } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /** Days the admin-issued booking link stays valid. */
 const LINK_VALIDITY_DAYS = 7;
 
 /**
- * Issues a signed link that lets a guest create a reservation even inside the
- * short-notice window where the public form refuses bookings.
+ * Issues a signed link that lets a guest create a reservation where the public
+ * form refuses bookings: inside the short-notice window and out of season.
  */
 export async function POST(request: Request) {
   try {

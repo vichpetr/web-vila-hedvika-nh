@@ -2,7 +2,7 @@ import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { settingsSchema, encrypt } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       console.error('Settings validation failed:', result.error.format());
       return Response.json({ 
         message: 'Invalid data', 
-        errors: result.error.errors 
+        errors: result.error.issues 
       }, { status: 400 });
     }
 

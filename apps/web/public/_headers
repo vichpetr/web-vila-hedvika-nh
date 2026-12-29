@@ -1,19 +1,12 @@
-# Cloudflare Pages headers. Agent-discovery Link relations (RFC 8288), truthful only:
-# service-doc (llms.txt), api-catalog, agent-card and mcp-server — the MCP endpoint is
-# real and public. No OAuth/OIDC rels: vila is not an authorization server, and the MCP
-# server exposes only public data, so it needs no auth.
+# Static assets only. Pages rendered by the Worker get their headers from next.config.ts.
 
-/
-  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"
-  Vary: Accept
+/*
+  Access-Control-Allow-Origin: *
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
 
-/cs
-  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"
-  Vary: Accept
-
-/en
-  Link: </llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"
-  Vary: Accept
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable
 
 /.well-known/api-catalog
   Content-Type: application/linkset+json

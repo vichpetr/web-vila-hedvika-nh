@@ -12,8 +12,9 @@ import {
   parseDaysSetting,
   DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
 } from "@vila-hedvika/shared";
+import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /** Two checkout-exclusive ranges overlap iff aStart < bEnd && bStart < aEnd. */
 function rangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     // Validate guest fields + dates with the same schema the booking form uses.
     const result = bookingSchema.safeParse(body);
     if (!result.success) {
-      return Response.json({ message: result.error.errors[0].message }, { status: 400 });
+      return Response.json({ message: result.error.issues[0].message }, { status: 400 });
     }
     const { firstName, lastName, email, phone, guests, dateFrom, dateTo } = result.data;
 
@@ -150,10 +151,8 @@ export async function POST(request: Request) {
     ).run();
 
     // Optionally re-send the confirmation e-mail with the updated payment details.
-    if (notify && runtime.env.RESEND_API_KEY) {
+    if (notify && isMailerConfigured(runtime.env)) {
       try {
-        const { Resend } = await import('resend');
-        const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
         const { results: allSettings } = await db.prepare(
@@ -170,8 +169,7 @@ export async function POST(request: Request) {
           contactPhone: (sMap['contact_phone'] || '').trim() || undefined,
         });
 
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
+        await sendEmailLogged(runtime.env, db, 'Updated booking confirmation', {
           to: [email],
           subject: `Aktualizace rezervace: Vila Hedvika`,
           html: emailResponse.html,
