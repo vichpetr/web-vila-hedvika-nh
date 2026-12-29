@@ -29,6 +29,8 @@ Do kroku 6 návštěvníci nic nepoznají, doména pořád míří na Pages.
    `/api/auth/callback/google` do Google Cloud Console.
 4. **Sloučit PR.** Pages od té chvíle nový build nesestaví a dál obsluhuje poslední
    funkční verzi. Kroky 5 a 6 proto udělej týž den.
+   Hned po sloučení vypni v Pages projektu automatické deploye (Settings → Builds →
+   Branch control), jinak bude kontrola „Cloudflare Pages“ padat na každém dalším PR.
 5. **Ověřit produkční Worker** na jeho adrese `workers.dev`: `/cs`, `/api/availability`,
    `/robots.txt`. Pozor, pracuje s ostrou databází, takže tam nezkoušej rezervaci.
 6. **Přepnout doménu.** Pages projekt → Custom domains → odebrat `www.vila-hedvika.net`,
