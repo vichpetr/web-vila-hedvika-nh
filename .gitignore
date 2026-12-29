@@ -8,6 +8,7 @@ next-env.d.ts
 /.astro/
 /.output/
 **/.vercel/
+**/.open-next/
 
 # Dependencies
 **/node_modules/

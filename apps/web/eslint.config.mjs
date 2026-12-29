@@ -13,6 +13,7 @@ const eslintConfig = [
   {
     ignores: [
       ".next/**",
+      ".open-next/**",
       ".vercel/**",
       ".wrangler/**",
       "node_modules/**",

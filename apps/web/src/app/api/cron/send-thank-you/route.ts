@@ -1,7 +1,8 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { getThankYouEmailHtml, canSendThankYou } from "@vila-hedvika/shared";
+import { isMailerConfigured, sendEmail } from "@vila-hedvika/shared/mailer";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /**
  * Daily cron job to send thank you emails to guests who left yesterday.
@@ -39,9 +40,7 @@ export async function GET(request: Request) {
       return Response.json({ message: 'No pending thank you emails as of ' + today });
     }
 
-    const { Resend } = await import('resend');
-    if (!runtime.env.RESEND_API_KEY) return new Response('Resend key missing', { status: 500 });
-    const resend = new Resend(runtime.env.RESEND_API_KEY);
+    if (!isMailerConfigured(runtime.env)) return new Response('SMTP is not configured', { status: 500 });
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
     const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
     const contactPhone = phoneRow?.value?.trim() || undefined;
@@ -74,8 +73,7 @@ export async function GET(request: Request) {
 
         const emailResponse = await getThankYouEmailHtml(emailData);
         
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
+        await sendEmail(runtime.env, {
           to: [res.email],
           subject: `Děkujeme za Vaši návštěvu: Vila Hedvika`,
           html: emailResponse.html,
