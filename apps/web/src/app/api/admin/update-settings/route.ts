@@ -16,7 +16,7 @@ export async function POST(request: Request) {
       console.error('Settings validation failed:', result.error.format());
       return Response.json({ 
         message: 'Invalid data', 
-        errors: result.error.errors 
+        errors: result.error.issues 
       }, { status: 400 });
     }
 

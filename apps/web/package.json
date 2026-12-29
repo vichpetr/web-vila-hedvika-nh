@@ -40,8 +40,7 @@
     "react-dom": "^19.0.0",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.2.4",
-    "yet-another-react-lightbox": "^3.31.0",
-    "zod": "^3.24.2"
+    "yet-another-react-lightbox": "^3.31.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20260426.1",

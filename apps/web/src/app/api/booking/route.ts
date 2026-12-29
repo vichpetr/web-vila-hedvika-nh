@@ -49,8 +49,8 @@ export async function POST(request: Request) {
     const result = bookingSchema.safeParse(data);
     if (!result.success) {
       return Response.json({ 
-        message: result.error.errors[0].message,
-        errors: result.error.errors 
+        message: result.error.issues[0].message,
+        errors: result.error.issues 
       }, { status: 400 });
     }
 

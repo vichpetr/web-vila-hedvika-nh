@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     // Validate guest fields + dates with the same schema the booking form uses.
     const result = bookingSchema.safeParse(body);
     if (!result.success) {
-      return Response.json({ message: result.error.errors[0].message }, { status: 400 });
+      return Response.json({ message: result.error.issues[0].message }, { status: 400 });
     }
     const { firstName, lastName, email, phone, guests, dateFrom, dateTo } = result.data;
 
