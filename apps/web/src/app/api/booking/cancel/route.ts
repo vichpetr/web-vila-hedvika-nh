@@ -2,7 +2,7 @@ import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { getContactPhone } from "@/lib/settings";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {

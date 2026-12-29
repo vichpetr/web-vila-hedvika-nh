@@ -4,7 +4,7 @@ import {Bike, Landmark, Waves, Telescope, PawPrint, Package, ExternalLink} from 
 import type {Metadata} from "next";
 import {buildAlternates, buildOpenGraph, isLang} from "@/lib/site";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
                                            params,

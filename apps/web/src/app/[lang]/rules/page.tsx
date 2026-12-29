@@ -7,7 +7,7 @@ import { buildAlternates, buildOpenGraph, isLang } from "@/lib/site";
 import { NAP } from "@/lib/business";
 import { DEFAULT_BOOKING_MIN_DAYS_BEFORE_ARRIVAL, parseDaysSetting } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

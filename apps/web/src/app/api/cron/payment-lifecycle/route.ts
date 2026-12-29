@@ -12,7 +12,7 @@ import {
   PAYMENT_REMINDER_DAYS_BEFORE_CANCEL,
 } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /**
  * Daily payment lifecycle for unpaid reservations:

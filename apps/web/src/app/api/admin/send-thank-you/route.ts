@@ -3,7 +3,7 @@ import { validateRequest } from "@/lib/auth-next";
 import { getContactPhone } from "@/lib/settings";
 import { getThankYouEmailHtml, canSendThankYou, thankYouEligibleFrom } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {

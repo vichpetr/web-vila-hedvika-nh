@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import AdminDashboardHeader from "../AdminDashboardHeader";
 import EmailPreviewClient from "./EmailPreviewClient";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export default async function AdminEmailsPage({
