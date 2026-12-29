@@ -31,3 +31,16 @@ test('sitemap lists the Maštale page in both languages', async ({ request }) =>
   const xml = await (await request.get('/sitemap.xml')).text();
   for (const lang of ['cs', 'en']) expect(xml).toContain(`/${lang}${PATH}</loc>`);
 });
+
+test('social profiles are linked in the footer and listed in sameAs', async ({ page }) => {
+  await page.goto('/cs');
+  const profiles = {
+    Facebook: 'https://www.facebook.com/profile.php?id=61598228758689',
+    Instagram: 'https://www.instagram.com/vilahedvika.novehrady/',
+  };
+  const jsonLd = (await page.locator('script[type="application/ld+json"]').allTextContents()).join('');
+  for (const [name, url] of Object.entries(profiles)) {
+    await expect(page.locator('footer').getByRole('link', { name })).toHaveAttribute('href', url);
+    expect(jsonLd).toContain(url);
+  }
+});

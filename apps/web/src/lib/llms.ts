@@ -38,7 +38,7 @@ Kontakt: info@vila-hedvika.net, telefon ${contactPhone}
 ## Recenze
 - Živé recenze (JSON, Google + Mapy.cz): https://mcp.vila-hedvika.net/reviews
 - Ohodnotit na Googlu: https://search.google.com/local/writereview?placeid=ChIJU7TWIxOVDUcRxoClJg7byT0
-- Ohodnotit na Mapy.cz: https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html
+- Ohodnotit na Mapy.cz: https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html
 
 ## Okolí a výlety
 Skalní město Toulovcovy maštale (pískovcový labyrint), zámek Nové Hrady („České Versailles", na dohled), Litomyšl (UNESCO, ~15 km), Polička, koupání v okolí. Tipy: https://www.vila-hedvika.net/cs/trips
@@ -49,6 +49,8 @@ Okruhy v Toulovcových maštalích: https://www.vila-hedvika.net/cs/trips/toulov
 - Google Maps: https://maps.app.goo.gl/uuHsmwkLFtiqAjdA7
 - Booking.com: https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html
 - Mikroregion Maštale: https://www.mastale.cz/cs/vila-hedvika
+- Facebook: https://www.facebook.com/profile.php?id=61598228758689
+- Instagram: https://www.instagram.com/vilahedvika.novehrady/
 `;
 
 /** Default rendering with the fallback phone — used where DB access is unavailable (middleware). */
