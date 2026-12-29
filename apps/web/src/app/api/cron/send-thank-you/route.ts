@@ -1,7 +1,7 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { getThankYouEmailHtml, canSendThankYou } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /**
  * Daily cron job to send thank you emails to guests who left yesterday.

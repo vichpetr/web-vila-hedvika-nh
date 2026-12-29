@@ -4,7 +4,7 @@ import { generateId } from "lucia";
 import { cookies } from "next/headers";
 import { getRuntime } from "@/lib/cloudflare";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);

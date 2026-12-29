@@ -13,7 +13,7 @@ import {
   DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
 } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /** Two checkout-exclusive ranges overlap iff aStart < bEnd && bStart < aEnd. */
 function rangesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string): boolean {

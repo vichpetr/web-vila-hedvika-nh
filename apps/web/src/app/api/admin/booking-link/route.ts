@@ -2,7 +2,7 @@ import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { createBookingToken, logAudit } from "@vila-hedvika/shared";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /** Days the admin-issued booking link stays valid. */
 const LINK_VALIDITY_DAYS = 7;
