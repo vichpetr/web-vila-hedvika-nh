@@ -19,7 +19,10 @@
   "vars": {
     "GOOGLE_REDIRECT_URI": "https://vila-hedvika.net/api/auth/callback/google",
     "APP_URL": "https://www.vila-hedvika.net",
-    "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
+    "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
+    "SMTP_HOST": "smtp.seznam.cz",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "noreply@vila-hedvika.net"
   },
   "d1_databases": [
     {

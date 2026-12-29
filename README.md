@@ -51,7 +51,7 @@ Každou úlohu lze spustit i ručně přes HTTP s `CRON_SECRET`
 Blok `vars` ve `wrangler.jsonc` je **veřejný** — vypisuje se do build logů
 (`wrangler deploy --dry-run`) a je verzovaný v gitu. Patří do něj jen konfigurace,
 která smí být vidět: `NODE_VERSION`, `APP_URL`, `GOOGLE_REDIRECT_URI`,
-`FIO_BASE_URL`, `GOOGLE_PLACE_ID`, `FIRMY_PROFILE_URL`.
+`FIO_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `GOOGLE_PLACE_ID`, `FIRMY_PROFILE_URL`.
 
 Všechno ostatní jsou **secrets** a do `vars` nikdy nesmí:
 
@@ -59,7 +59,7 @@ Všechno ostatní jsou **secrets** a do `vars` nikdy nesmí:
 |---|:---:|:---:|---|
 | `CRON_SECRET` | ✅ | ✅ | Bearer token pro ruční spuštění cron endpointů; **musí být stejný v obou aplikacích** |
 | `FIO_ENCRYPTION_KEY` | ✅ | ✅ | AES-GCM klíč (32 znaků) pro Fio API token v DB; **musí být stejný v obou aplikacích** |
-| `RESEND_API_KEY` | ✅ | ✅ | Odesílání e-mailů |
+| `SMTP_PASSWORD` | ✅ | ✅ | Heslo schránky `noreply@vila-hedvika.net` (Seznam Email Profi), ze které odcházejí e-maily |
 | `GOOGLE_CLIENT_SECRET` | ✅ | — | Google SSO pro adminy |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | ✅ | — | Google Calendar API |
 | `TURNSTILE_SECRET_KEY` | ✅ | — | Ověření rezervačního formuláře |
@@ -74,6 +74,9 @@ npx wrangler secret put CRON_SECRET
 npx wrangler preview base-config secret put CRON_SECRET
 npx wrangler secret list
 ```
+
+Bez `SMTP_PASSWORD` se e-maily neposílají a nikde se to nehlásí; v preview proto záměrně
+chybí. Neúspěšné odeslání je vidět v logu administrace jako `Failed: …`.
 
 Kromě secrets z tabulky potřebuje web i `GOOGLE_CLIENT_ID`,
 `GOOGLE_SERVICE_ACCOUNT_EMAIL` a `GOOGLE_CALENDAR_ID`.

@@ -6,6 +6,7 @@ import {
   getPaidEmailHtml,
   logAudit
 } from "@vila-hedvika/shared";
+import { isMailerConfigured, sendEmail } from "@vila-hedvika/shared/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -88,11 +89,8 @@ export async function POST(request: Request) {
           }
 
           // Send email to the guest (with post-payment info) and a copy to admins
-          if (runtime.env.RESEND_API_KEY) {
+          if (isMailerConfigured(runtime.env)) {
             try {
-              const { Resend } = await import('resend');
-              const resend = new Resend(runtime.env.RESEND_API_KEY);
-
               const { results: infoRows } = await db.prepare(
                 "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
               ).all();
@@ -113,8 +111,7 @@ export async function POST(request: Request) {
                 contactPhone: (infoMap['contact_phone'] || '').trim() || undefined
               };
               const emailResponse = await getPaidEmailHtml(emailData);
-              await resend.emails.send({
-                from: 'Vila Hedvika <info@vila-hedvika.net>',
+              await sendEmail(runtime.env, {
                 to: [res.email],
                 subject: `Platba přijata / Payment received: Vila Hedvika`,
                 html: emailResponse.html,
@@ -124,8 +121,7 @@ export async function POST(request: Request) {
               const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
               const adminEmails = (admins || []).map(a => a.email);
               if (adminEmails.length > 0) {
-                await resend.emails.send({
-                  from: 'Vila Hedvika <info@vila-hedvika.net>',
+                await sendEmail(runtime.env, {
                   to: adminEmails,
                   subject: `PLATBA PŘIJATA: ${res.first_name} ${res.last_name}`,
                   html: emailResponse.html,

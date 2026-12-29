@@ -1,4 +1,4 @@
-import { getRuntime } from "@/lib/cloudflare";
+import { getRuntime, runInBackground } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import {
   bookingSchema,
@@ -17,6 +17,7 @@ import {
   DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
   CONTACT_PHONE
 } from "@vila-hedvika/shared";
+import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -195,69 +196,66 @@ export async function POST(request: Request) {
     }
 
     // Email
-    if (runtime.env.RESEND_API_KEY) {
-      try {
-        const { Resend } = await import('resend');
-        const resend = new Resend(runtime.env.RESEND_API_KEY);
+    if (isMailerConfigured(runtime.env)) {
+      await runInBackground(async () => {
+        try {
+          let templateCs = '';
+          let templateEn = '';
 
-        let templateCs = '';
-        let templateEn = '';
-
-        if (db) {
-          const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('email_template', 'email_template_en')").all();
-          const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
-          templateCs = sMap['email_template'] || '';
-          templateEn = sMap['email_template_en'] || '';
-        }
-
-        const emailData = {
-          firstName,
-          lastName,
-          email,
-          phone,
-          guests,
-          dateFrom,
-          dateTo,
-          totalPrice,
-          variableSymbol,
-          baseUrl,
-          bankAccount,
-          templateCs,
-          templateEn,
-          qrCodeUrl,
-          paymentDueDate,
-          contactPhone
-        };
-
-        // Send to client
-        const clientEmail = await getClientEmailHtml(emailData);
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
-          to: [email],
-          subject: `Potvrzení přijetí rezervace: Vila Hedvika`,
-          html: clientEmail.html,
-          attachments: clientEmail.attachments,
-        });
-
-        // Send to admins
-        if (db) {
-          const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
-          const adminEmails = admins.map(a => a.email);
-
-          if (adminEmails.length > 0) {
-            const adminEmail = await getAdminEmailHtml(emailData);
-            await resend.emails.send({
-              from: 'Vila Hedvika <info@vila-hedvika.net>',
-              to: adminEmails,
-              subject: `NOVÁ REZERVACE: ${firstName} ${lastName}`,
-              html: adminEmail.html,
-              attachments: adminEmail.attachments,
-            });
+          if (db) {
+            const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('email_template', 'email_template_en')").all();
+            const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
+            templateCs = sMap['email_template'] || '';
+            templateEn = sMap['email_template_en'] || '';
           }
+
+          const emailData = {
+            firstName,
+            lastName,
+            email,
+            phone,
+            guests,
+            dateFrom,
+            dateTo,
+            totalPrice,
+            variableSymbol,
+            baseUrl,
+            bankAccount,
+            templateCs,
+            templateEn,
+            qrCodeUrl,
+            paymentDueDate,
+            contactPhone
+          };
+
+          // Send to client
+          const clientEmail = await getClientEmailHtml(emailData);
+          await sendEmailLogged(runtime.env, db, 'Booking confirmation', {
+            to: [email],
+            subject: `Potvrzení přijetí rezervace: Vila Hedvika`,
+            html: clientEmail.html,
+            attachments: clientEmail.attachments,
+          });
+
+          // Send to admins
+          if (db) {
+            const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+            const adminEmails = admins.map(a => a.email);
+
+            if (adminEmails.length > 0) {
+              const adminEmail = await getAdminEmailHtml(emailData);
+              await sendEmailLogged(runtime.env, db, 'New booking notice', {
+                to: adminEmails,
+                subject: `NOVÁ REZERVACE: ${firstName} ${lastName}`,
+                html: adminEmail.html,
+                attachments: adminEmail.attachments,
+              });
+            }
+          }
+        } catch (e) {
+          console.error('Email error:', e);
         }
-      } catch (e) {
-        console.error('Email Error:', e);
-      }
+      });
     }
 
     return Response.json({ message: 'OK' });

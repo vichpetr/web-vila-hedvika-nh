@@ -11,7 +11,7 @@
   npm workspaces monorepo: `apps/web` (web + administrace + API), `apps/cron`
   (Cloudflare Worker — plánované úlohy, `/reviews`, `POST /mcp`), `apps/packages/shared`
   (Drizzle schéma, e-mailové šablony, utility). Drizzle ORM, Lucia + Arctic (Google SSO
-  pro adminy), Resend (e-maily). Node >= 24.12.
+  pro adminy), SMTP přes nodemailer (e-maily). Node >= 24.12.
 - **Database:** Cloudflare D1 — `vila-hedvika-db-prod` a `vila-hedvika-db-preview`
   (+ R2 buckety na QR kódy). Migrace jsou jen dopředné SQL v `apps/web/migrations/`
   a aplikuje je `wrangler d1 migrations` z GitHub Actions
@@ -57,7 +57,7 @@
   na předchozí verzi Workeru, DB migrace jen dopředu.
 - **Consult before:** výchozí seznam (migrace, platby, přihlášení, právo, infrastruktura,
   závislosti, velký rozsah) plus změny secrets a domén, integrace Google Calendar, Fio
-  a Resend a cokoli, co mění cenu, příplatky nebo životní cyklus rezervace.
+  a SMTP a cokoli, co mění cenu, příplatky nebo životní cyklus rezervace.
 
 ---
 
