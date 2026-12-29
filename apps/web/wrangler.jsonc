@@ -1,19 +1,28 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "vila-hedvika-nh",
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "web-vila-hedvika-nh",
+  "main": "worker.ts",
   "compatibility_date": "2026-04-25",
   "compatibility_flags": [
-    "nodejs_compat"
+    "nodejs_compat",
+    "global_fetch_strictly_public"
   ],
-  "pages_build_output_dir": ".vercel/output/static",
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
   "observability": {
     "enabled": true
   },
   "vars": {
-    "NODE_VERSION": "24.12.0",
     "GOOGLE_REDIRECT_URI": "https://vila-hedvika.net/api/auth/callback/google",
     "APP_URL": "https://www.vila-hedvika.net",
-    "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
+    "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
+    "SMTP_HOST": "smtp.seznam.cz",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "noreply@vila-hedvika.net"
   },
   "d1_databases": [
     {
@@ -29,26 +38,33 @@
       "bucket_name": "vila-hedvika-qr-codes"
     }
   ],
+  "previews": {
+    "vars": {
+      "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "vila-hedvika-db-preview",
+        "database_id": "055802ec-d3d6-4b4c-a874-510a32564852",
+        "migrations_dir": "migrations"
+      }
+    ],
+    "r2_buckets": [
+      {
+        "binding": "BUCKET",
+        "bucket_name": "vila-hedvika-qr-codes-preview"
+      }
+    ]
+  },
   "env": {
     "preview": {
-      "vars": {
-        "NODE_VERSION": "24.12.0",
-        "GOOGLE_REDIRECT_URI": "https://claude-places-api-cache-cost.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
-        "APP_URL": "https://claude-places-api-cache-cost.web-vila-hedvika-nh.pages.dev",
-        "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
-      },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "vila-hedvika-db-preview",
           "database_id": "055802ec-d3d6-4b4c-a874-510a32564852",
           "migrations_dir": "migrations"
-        }
-      ],
-      "r2_buckets": [
-        {
-          "binding": "BUCKET",
-          "bucket_name": "vila-hedvika-qr-codes-preview"
         }
       ]
     }

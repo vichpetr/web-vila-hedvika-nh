@@ -1,8 +1,9 @@
-import { getRuntime } from "@/lib/cloudflare";
+import { getRuntime, runInBackground } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { getContactPhone } from "@/lib/settings";
+import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
@@ -35,55 +36,53 @@ export async function POST(request: Request) {
     await db.prepare("UPDATE reservations SET status = 'cancelled' WHERE id = ?").bind(id).run();
 
     // Email notifications
-    if (runtime.env.RESEND_API_KEY) {
-      try {
-        const { Resend } = await import('resend');
-        const { getCancelEmailHtml } = await import('@vila-hedvika/shared');
-        const resend = new Resend(runtime.env.RESEND_API_KEY);
-        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
+    if (isMailerConfigured(runtime.env)) {
+      await runInBackground(async () => {
+        try {
+          const { getCancelEmailHtml } = await import('@vila-hedvika/shared');
+          const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
-        const emailData = {
-          firstName: reservation.first_name,
-          lastName: reservation.last_name,
-          email: reservation.email,
-          phone: reservation.phone,
-          dateFrom: reservation.date_from,
-          dateTo: reservation.date_to,
-          totalPrice: reservation.price || 0,
-          variableSymbol: reservation.variable_symbol || '',
-          baseUrl,
-          contactPhone: await getContactPhone()
-        };
+          const emailData = {
+            firstName: reservation.first_name,
+            lastName: reservation.last_name,
+            email: reservation.email,
+            phone: reservation.phone,
+            dateFrom: reservation.date_from,
+            dateTo: reservation.date_to,
+            totalPrice: reservation.price || 0,
+            variableSymbol: reservation.variable_symbol || '',
+            baseUrl,
+            contactPhone: await getContactPhone()
+          };
 
-        const clientEmail = await getCancelEmailHtml(emailData);
-        // Send to client
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
-          to: [reservation.email],
-          subject: `Potvrzení zrušení rezervace: Vila Hedvika`,
-          html: clientEmail.html,
-          attachments: clientEmail.attachments,
-        });
+          const clientEmail = await getCancelEmailHtml(emailData);
+          // Send to client
+          await sendEmailLogged(runtime.env, db, 'Cancellation confirmation', {
+            to: [reservation.email],
+            subject: `Potvrzení zrušení rezervace: Vila Hedvika`,
+            html: clientEmail.html,
+            attachments: clientEmail.attachments,
+          });
 
-        // Send to admins
-        if (db) {
-          const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
-          const adminEmails = (admins || []).map(a => a.email);
+          // Send to admins
+          if (db) {
+            const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
+            const adminEmails = (admins || []).map(a => a.email);
 
-          if (adminEmails.length > 0) {
-            const adminEmail = await getCancelEmailHtml(emailData, true);
-            await resend.emails.send({
-              from: 'Vila Hedvika <info@vila-hedvika.net>',
-              to: adminEmails,
-              subject: `ZRUŠENÍ REZERVACE: ${reservation.first_name} ${reservation.last_name}`,
-              html: adminEmail.html,
-              attachments: adminEmail.attachments,
-            });
+            if (adminEmails.length > 0) {
+              const adminEmail = await getCancelEmailHtml(emailData, true);
+              await sendEmailLogged(runtime.env, db, 'Cancellation notice', {
+                to: adminEmails,
+                subject: `ZRUŠENÍ REZERVACE: ${reservation.first_name} ${reservation.last_name}`,
+                html: adminEmail.html,
+                attachments: adminEmail.attachments,
+              });
+            }
           }
+        } catch (e) {
+          console.error('Email error:', e);
         }
-      } catch (e) {
-        console.error('Resend error:', e);
-      }
+      });
     }
 
     return Response.json({ success: true });
