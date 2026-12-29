@@ -1,5 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
+import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -47,11 +48,9 @@ export async function POST(request: Request) {
     await db.prepare("UPDATE reservations SET status = ? WHERE id = ?").bind(status, id).run();
 
     // Email notification if status is 'paid'
-    if (status === 'paid' && runtime.env.RESEND_API_KEY) {
+    if (status === 'paid' && isMailerConfigured(runtime.env)) {
       try {
-        const { Resend } = await import('resend');
         const { getPaidEmailHtml } = await import('@vila-hedvika/shared');
-        const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
         const { results: infoRows } = await db.prepare(
@@ -78,8 +77,7 @@ export async function POST(request: Request) {
         const emailResponse = await getPaidEmailHtml(emailData);
 
         // Send to client
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
+        await sendEmailLogged(runtime.env, db, 'Payment confirmation', {
           to: [reservation.email],
           subject: `Platba přijata: Vila Hedvika`,
           html: emailResponse.html,
@@ -92,8 +90,7 @@ export async function POST(request: Request) {
           const adminEmails = (admins || []).map(a => a.email);
 
           if (adminEmails.length > 0) {
-            await resend.emails.send({
-              from: 'Vila Hedvika <info@vila-hedvika.net>',
+            await sendEmailLogged(runtime.env, db, 'Payment notice', {
               to: adminEmails,
               subject: `PLATBA PŘIJATA: ${reservation.first_name} ${reservation.last_name}`,
               html: emailResponse.html,

@@ -12,6 +12,7 @@ import {
   parseDaysSetting,
   DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
 } from "@vila-hedvika/shared";
+import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -150,10 +151,8 @@ export async function POST(request: Request) {
     ).run();
 
     // Optionally re-send the confirmation e-mail with the updated payment details.
-    if (notify && runtime.env.RESEND_API_KEY) {
+    if (notify && isMailerConfigured(runtime.env)) {
       try {
-        const { Resend } = await import('resend');
-        const resend = new Resend(runtime.env.RESEND_API_KEY);
         const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
         const { results: allSettings } = await db.prepare(
@@ -170,8 +169,7 @@ export async function POST(request: Request) {
           contactPhone: (sMap['contact_phone'] || '').trim() || undefined,
         });
 
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
+        await sendEmailLogged(runtime.env, db, 'Updated booking confirmation', {
           to: [email],
           subject: `Aktualizace rezervace: Vila Hedvika`,
           html: emailResponse.html,

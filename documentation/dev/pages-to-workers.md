@@ -18,7 +18,7 @@ Do kroku 6 návštěvníci nic nepoznají, doména pořád míří na Pages.
    hesel. `FIO_ENCRYPTION_KEY` a `CRON_SECRET` musí být stejné jako u cron workeru, jinak
    nepůjde rozšifrovat token Fio.
    - Produkce (`npx wrangler secret put NÁZEV`): `CRON_SECRET`, `FIO_ENCRYPTION_KEY`,
-     `RESEND_API_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
+     `SMTP_PASSWORD`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`,
      `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_CALENDAR_ID`,
      `TURNSTILE_SECRET_KEY`
    - Preview (`npx wrangler preview base-config secret put NÁZEV`): totéž s testovacími

@@ -30,3 +30,10 @@ export function getDB() {
   
   return db;
 }
+
+/** Finishes the work after the response is sent; without a Worker context it just awaits it. */
+export async function runInBackground(work: () => Promise<void>): Promise<void> {
+  const { ctx } = getRuntime() as { ctx?: ExecutionContext };
+  if (ctx?.waitUntil) ctx.waitUntil(work());
+  else await work();
+}

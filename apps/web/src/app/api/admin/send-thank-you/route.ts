@@ -2,6 +2,7 @@ import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 import { getContactPhone } from "@/lib/settings";
 import { getThankYouEmailHtml, canSendThankYou, thankYouEligibleFrom } from "@vila-hedvika/shared";
+import { isMailerConfigured, sendEmail } from "@vila-hedvika/shared/mailer";
 
 export const dynamic = "force-dynamic";
 
@@ -35,12 +36,10 @@ export async function POST(request: Request) {
       return Response.json({ message: 'Poděkování už bylo tomuto hostovi odesláno.' }, { status: 400 });
     }
 
-    const { Resend } = await import('resend');
-    if (!runtime.env.RESEND_API_KEY) {
+    if (!isMailerConfigured(runtime.env)) {
       await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(id).run();
-      return new Response('Resend key missing', { status: 500 });
+      return new Response('SMTP is not configured', { status: 500 });
     }
-    const resend = new Resend(runtime.env.RESEND_API_KEY);
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
     const emailData = {
@@ -59,8 +58,7 @@ export async function POST(request: Request) {
     try {
       const emailResponse = await getThankYouEmailHtml(emailData);
 
-      await resend.emails.send({
-        from: 'Vila Hedvika <info@vila-hedvika.net>',
+      await sendEmail(runtime.env, {
         to: [res.email],
         subject: `Děkujeme za Vaši návštěvu: Vila Hedvika`,
         html: emailResponse.html,
