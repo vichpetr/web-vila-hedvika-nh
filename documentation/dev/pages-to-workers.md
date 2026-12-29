@@ -1,7 +1,7 @@
 # Přechod webu z Cloudflare Pages na Worker
 
 Web dosud běžel v Pages projektu `web-vila-hedvika-nh`. Nově je to Worker
-`vila-hedvika-web`. Databáze, R2 i cron worker zůstávají beze změny.
+`web-vila-hedvika-nh`. Databáze, R2 i cron worker zůstávají beze změny.
 
 Do kroku 6 návštěvníci nic nepoznají, doména pořád míří na Pages.
 
@@ -9,7 +9,7 @@ Do kroku 6 návštěvníci nic nepoznají, doména pořád míří na Pages.
 
 1. **Vytvořit Worker a připojit repozitář.** Dashboard → Workers & Pages → Create →
    Import a repository → `web-vila-hedvika-nh`.
-   - Název `vila-hedvika-web`, root `apps/web`, produkční větev `main`
+   - Název `web-vila-hedvika-nh`, root `apps/web`, produkční větev `main`
    - Build command `npm run build:worker`, deploy command `npx wrangler deploy`,
      preview command `npx wrangler preview`
    - Build variables: `NODE_VERSION` = `24.12.0`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`

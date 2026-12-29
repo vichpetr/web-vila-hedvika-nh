@@ -1,6 +1,6 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "vila-hedvika-web",
+  "name": "web-vila-hedvika-nh",
   "main": "worker.ts",
   "compatibility_date": "2026-04-25",
   "compatibility_flags": [

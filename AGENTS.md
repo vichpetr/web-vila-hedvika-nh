@@ -20,7 +20,7 @@
   2026 rozešlo schéma. S každou migrací aktualizuj i `apps/web/schema.sql`.
   Lokálně `npm run db:migrate:local`, čistá DB `npm run db:init:local`.
   Podrobně `documentation/dev/db-migrations.md`.
-- **Hosting / deploy:** Cloudflare. Web je Worker `vila-hedvika-web`
+- **Hosting / deploy:** Cloudflare. Web je Worker `web-vila-hedvika-nh`
   (build přes `@opennextjs/cloudflare`, vstup `apps/web/worker.ts`), cron worker je `web-vila-hedvika-nh-cron`
   s custom domain `mcp.vila-hedvika.net`. Nasazuje se automaticky z GitHubu:
   `main` → produkce (`www.vila-hedvika.net`), ostatní větve → Worker Preview nad

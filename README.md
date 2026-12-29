@@ -65,7 +65,7 @@ Všechno ostatní jsou **secrets** a do `vars` nikdy nesmí:
 | `TURNSTILE_SECRET_KEY` | ✅ | — | Ověření rezervačního formuláře |
 | `GOOGLE_API_KEY` | — | ✅ | Google Places (stahování recenzí) |
 
-**Nastavení — `apps/web` (Worker `vila-hedvika-web`).** Produkce a preview mají
+**Nastavení — `apps/web` (Worker `web-vila-hedvika-nh`).** Produkce a preview mají
 secrets oddělené, takže každou hodnotu je nutné nastavit dvakrát:
 
 ```bash
