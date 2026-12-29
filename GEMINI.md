@@ -13,5 +13,5 @@
 ## Standardy a bezpečnost
 - **Konfigurace:** Pro lokální vývoj používejte výhradně soubor `.env`.
 - **Šifrování:** Citlivá data v databázi (např. Fio API Token) jsou šifrována pomocí AES-GCM. Klíč musí mít 32 znaků a je uložen v proměnné `FIO_ENCRYPTION_KEY`.
-- **Git integrity:** Build adresáře (`.next`, `.vercel`, `.wrangler`), reporty testů a IDE konfigurace (`.idea`, `.vscode`) se nikdy neverzují.
+- **Git integrity:** Build adresáře (`.next`, `.open-next`, `.wrangler`), reporty testů a IDE konfigurace (`.idea`, `.vscode`) se nikdy neverzují.
 - **Node.js:** Projekt vyžaduje Node.js >= 24.12.0.

@@ -71,18 +71,24 @@ export async function getPricing(): Promise<{ priceRange: string; nightlyPrice: 
  * a visitor sees. Best-effort: any failure (endpoint down, no reviews configured)
  * returns null and the schema simply omits the rating rather than inventing one.
  */
-export async function getAggregateRating(): Promise<{ ratingValue: number; reviewCount: number } | null> {
+type AggregateRating = { ratingValue: number; reviewCount: number };
+
+// The endpoint is edge-cached for an hour; mirror that per isolate so we don't refetch
+// on every render (force-dynamic routes bypass the Next.js fetch cache).
+const RATING_TTL_MS = 3600 * 1000;
+let cachedRating: { value: AggregateRating; expiresAt: number } | null = null;
+
+export async function getAggregateRating(): Promise<AggregateRating | null> {
   if (!REVIEWS_API_URL) return null;
+  if (cachedRating && cachedRating.expiresAt > Date.now()) return cachedRating.value;
   try {
-    const res = await fetch(REVIEWS_API_URL, {
-      // The endpoint is edge-cached for an hour; mirror that here so we don't refetch
-      // on every render.
-      next: { revalidate: 3600 },
-    });
+    const res = await fetch(REVIEWS_API_URL);
     if (!res.ok) return null;
     const data = (await res.json()) as { rating?: number; count?: number };
     if (typeof data.rating === "number" && typeof data.count === "number" && data.count > 0) {
-      return { ratingValue: data.rating, reviewCount: data.count };
+      const value = { ratingValue: data.rating, reviewCount: data.count };
+      cachedRating = { value, expiresAt: Date.now() + RATING_TTL_MS };
+      return value;
     }
   } catch (e) {
     console.error("Failed to fetch aggregate rating:", e);

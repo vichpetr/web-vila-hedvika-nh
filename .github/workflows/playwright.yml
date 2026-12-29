@@ -7,9 +7,15 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    # Vlastní OVH runner (vichpetr/ci-infrastructure). Běží v jednorázovém kontejneru
+    # z Playwright image (systémové knihovny prohlížečů v něm jsou), bez sudo.
+    # Forky tam nesmí, jejich job by čekal navždy.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, ovh-ci]
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      # Prohlížeče v image patří jiné verzi Playwrightu; tahle se stáhne do zapisovatelné složky.
+      PLAYWRIGHT_BROWSERS_PATH: /tmp/playwright
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -19,7 +25,7 @@ jobs:
     - name: Install dependencies
       run: npm install --include=optional
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      run: npx playwright install chromium firefox webkit
     - name: Build web project
       run: npm run build:web
     - name: Initialize local database

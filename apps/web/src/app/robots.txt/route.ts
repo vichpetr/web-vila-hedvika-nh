@@ -1,6 +1,6 @@
 import { getSiteUrl, isProductionHost } from "@/lib/site";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 // Custom robots.txt route handler (not MetadataRoute) so we can emit a Content-Signal
 // directive, which the metadata API can't express. Preserves the prod/preview logic.

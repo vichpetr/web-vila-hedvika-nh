@@ -6,7 +6,7 @@ Stylové ubytování v Nových Hradech u Litomyšle. Tento projekt je postaven j
 
 Projekt využívá strukturu monorepa pro maximální sdílení kódu a snadnou údržbu:
 
--   **`apps/web`**: Hlavní aplikace v Next.js (Edge Runtime). Zajišťuje web, administraci a API.
+-   **`apps/web`**: Hlavní aplikace v Next.js (na Cloudflare Workers přes OpenNext). Zajišťuje web, administraci a API.
 -   **`apps/cron`**: Cloudflare Worker pro automatizované úlohy (odesílání děkovných e-mailů, synchronizace plateb).
 -   **`apps/packages/shared`**: Společný kód, Drizzle schémata, e-mailové šablony a utility.
 -   **`documentation/dev`**: Nástroje pro vývojáře (HTTP kolekce pro IDEA, soukromé konfigurace).
@@ -16,7 +16,7 @@ Projekt využívá strukturu monorepa pro maximální sdílení kódu a snadnou 
 *   **Bilingvální web**: Plná podpora češtiny a angličtiny bez inline podmínek v kódu.
 *   **Fio Banka Integration**: Automatické stahování bankovních pohybů a párování s rezervacemi na základě Variabilního Symbolu.
 *   **Bezpečnost**: API tokeny jsou v databázi uloženy šifrovaně (AES-GCM).
-*   **Edge Native**: Celý stack běží na Cloudflare Pages a Workers s D1 databází.
+*   **Edge Native**: Celý stack běží na Cloudflare Workers s D1 databází.
 
 ## Automatizované úlohy (cron worker)
 
@@ -51,40 +51,39 @@ Každou úlohu lze spustit i ručně přes HTTP s `CRON_SECRET`
 Blok `vars` ve `wrangler.jsonc` je **veřejný** — vypisuje se do build logů
 (`wrangler deploy --dry-run`) a je verzovaný v gitu. Patří do něj jen konfigurace,
 která smí být vidět: `NODE_VERSION`, `APP_URL`, `GOOGLE_REDIRECT_URI`,
-`FIO_BASE_URL`, `GOOGLE_PLACE_ID`, `FIRMY_PROFILE_URL`.
+`FIO_BASE_URL`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `GOOGLE_PLACE_ID`, `FIRMY_PROFILE_URL`.
 
 Všechno ostatní jsou **secrets** a do `vars` nikdy nesmí:
 
-| Název | web (Pages) | cron (Worker) | K čemu |
+| Název | web (Worker) | cron (Worker) | K čemu |
 |---|:---:|:---:|---|
 | `CRON_SECRET` | ✅ | ✅ | Bearer token pro ruční spuštění cron endpointů; **musí být stejný v obou aplikacích** |
 | `FIO_ENCRYPTION_KEY` | ✅ | ✅ | AES-GCM klíč (32 znaků) pro Fio API token v DB; **musí být stejný v obou aplikacích** |
-| `RESEND_API_KEY` | ✅ | ✅ | Odesílání e-mailů |
+| `SMTP_PASSWORD` | ✅ | ✅ | Heslo schránky `noreply@vila-hedvika.net` (Seznam Email Profi), ze které odcházejí e-maily |
 | `GOOGLE_CLIENT_SECRET` | ✅ | — | Google SSO pro adminy |
 | `GOOGLE_SERVICE_ACCOUNT_KEY` | ✅ | — | Google Calendar API |
 | `TURNSTILE_SECRET_KEY` | ✅ | — | Ověření rezervačního formuláře |
 | `GOOGLE_API_KEY` | — | ✅ | Google Places (stahování recenzí) |
 
-**Nastavení — `apps/web` (Pages projekt `web-vila-hedvika-nh`).** Pozor: název
-Pages projektu **není** `name` ve `wrangler.jsonc` (tam je `vila-hedvika-nh`) —
-je potřeba ho uvést explicitně. Prostředí `production` a `preview` mají secrets
-oddělené, takže každou hodnotu je nutné nastavit dvakrát:
+**Nastavení — `apps/web` (Worker `web-vila-hedvika-nh`).** Produkce a preview mají
+secrets oddělené, takže každou hodnotu je nutné nastavit dvakrát:
 
 ```bash
-npx wrangler pages secret put CRON_SECRET --project-name web-vila-hedvika-nh
-npx wrangler pages secret put CRON_SECRET --project-name web-vila-hedvika-nh --env preview
+cd apps/web
+npx wrangler secret put CRON_SECRET
+npx wrangler preview base-config secret put CRON_SECRET
+npx wrangler secret list
 ```
 
-Alternativně dashboard → Workers & Pages → `web-vila-hedvika-nh` → Settings →
-**Variables and Secrets** → typ **Secret**. Po uložení je nutný nový deploy —
-běžící produkce novou hodnotu sama nenačte.
+Bez `SMTP_PASSWORD` se e-maily neposílají a nikde se to nehlásí; v preview proto záměrně
+chybí. Neúspěšné odeslání je vidět v logu administrace jako `Failed: …`.
 
-Přehled aktuálně nastavených secretů:
+Kromě secrets z tabulky potřebuje web i `GOOGLE_CLIENT_ID`,
+`GOOGLE_SERVICE_ACCOUNT_EMAIL` a `GOOGLE_CALENDAR_ID`.
 
-```bash
-npx wrangler pages secret list --project-name web-vila-hedvika-nh
-npx wrangler pages secret list --project-name web-vila-hedvika-nh --env preview
-```
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY` se vkládá do stránek při buildu, proto patří do
+**Settings → Build → Build variables and secrets**, ne mezi runtime secrets. Bez něj
+build větve `main` záměrně spadne, protože by rezervační formulář nešel odeslat.
 
 **Nastavení — `apps/cron` (Worker)** přes CLI:
 
@@ -108,20 +107,24 @@ cd apps/cron && npx wrangler deploy --dry-run
 Ve výpisu `Your Worker has access to the following bindings` smí být u `vars`
 jen veřejná konfigurace; secrets se vypisují jen jako název bez hodnoty.
 
-Pozn.: `scripts/sync-preview-url.mjs` (volaný z pre-commit hooku) tyto soubory
-přepisuje přes `JSON.parse`/`JSON.stringify` — proto ve `wrangler.jsonc`
-nepoužívej komentáře a do skriptu nikdy nepřidávej zápis tajných hodnot.
+Preview nemá `APP_URL` ani `GOOGLE_REDIRECT_URI` — `apps/web/worker.ts` je odvodí
+z adresy, na které preview běží. Přihlášení přes Google funguje jen na adresách
+zapsaných v Google Cloud Console mezi Authorized redirect URIs.
 
 ## Deployment
 
-Aplikace se nasazuje automaticky přes GitHub Actions na Cloudflare Pages/Workers:
-- Větev `main` se nasazuje do produkce.
-- Ostatní větve vytvářejí preview prostředí.
+Web i cron nasazuje Cloudflare Workers Builds přímo z GitHubu:
+- Větev `main` se nasazuje do produkce (`npx wrangler deploy`).
+- Ostatní větve vytvářejí preview (`npx wrangler preview`) s testovací databází a R2.
+
+Nastavení buildu webu: root `apps/web`, build command `npm run build:worker`.
+Přechod z Pages a návrat zpět popisuje
+[documentation/dev/pages-to-workers.md](documentation/dev/pages-to-workers.md).
 
 ## Údržba repozitáře
 
 V repozitáři se **nikdy neverzují**:
-- Adresáře `.next`, `.vercel`, `.wrangler`, `.astro`.
+- Adresáře `.next`, `.open-next`, `.wrangler`, `.astro`.
 - Výsledky testů `test-results`, `playwright-report`.
 - Lokální konfigurace `.env`, `.dev.vars` a `http-client.private.env.json`.
 - **Jakákoli tajná hodnota** — ani v `vars` ve `wrangler.jsonc` (viz

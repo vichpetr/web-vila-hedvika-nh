@@ -6,8 +6,8 @@
   },
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
-    "build:web": "npm run build --workspace=apps/web && npm run pages:build --workspace=apps/web",
-    "dev:all": "npx concurrently \"npm run dev:pages --workspace=apps/web\" \"npm run dev --workspace=apps/cron -- --port 8787 --persist-to .wrangler\"",
+    "build:web": "npm run build:worker --workspace=apps/web",
+    "dev:all": "npx concurrently \"npm run dev:worker --workspace=apps/web\" \"npm run dev --workspace=apps/cron -- --port 8787 --persist-to .wrangler\"",
     "test:e2e": "npx playwright test",
     "lint": "npm run lint --workspace=apps/web"
   },
