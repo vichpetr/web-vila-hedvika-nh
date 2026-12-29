@@ -42,6 +42,7 @@ Kontakt: info@vila-hedvika.net, telefon ${contactPhone}
 
 ## Okolí a výlety
 Skalní město Toulovcovy maštale (pískovcový labyrint), zámek Nové Hrady („České Versailles", na dohled), Litomyšl (UNESCO, ~15 km), Polička, koupání v okolí. Tipy: https://www.vila-hedvika.net/cs/trips
+Okruhy v Toulovcových maštalích: https://www.vila-hedvika.net/cs/trips/toulovcovy-mastale
 
 ## Odkazy
 - Web: https://www.vila-hedvika.net
