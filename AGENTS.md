@@ -7,11 +7,11 @@
   (např. `bezpecnost/hlavicky-chybi`), ne číslem `XX-NNN`. Commity proto nenesou
   `[TICKET-ID]`, ale Conventional Commits česky + číslo PR
   (`feat: povinný počet osob v rezervačním formuláři (#48)`).
-- **Stack:** TypeScript 5.9, Next.js 15 App Router na Edge runtime, React 19, Tailwind 4.
+- **Stack:** TypeScript 5.9, Next.js 15 App Router na Cloudflare Workers (OpenNext), React 19, Tailwind 4.
   npm workspaces monorepo: `apps/web` (web + administrace + API), `apps/cron`
   (Cloudflare Worker — plánované úlohy, `/reviews`, `POST /mcp`), `apps/packages/shared`
   (Drizzle schéma, e-mailové šablony, utility). Drizzle ORM, Lucia + Arctic (Google SSO
-  pro adminy), Resend (e-maily). Node >= 24.12.
+  pro adminy), SMTP přes nodemailer (e-maily). Node >= 24.12.
 - **Database:** Cloudflare D1 — `vila-hedvika-db-prod` a `vila-hedvika-db-preview`
   (+ R2 buckety na QR kódy). Migrace jsou jen dopředné SQL v `apps/web/migrations/`
   a aplikuje je `wrangler d1 migrations` z GitHub Actions
@@ -20,13 +20,16 @@
   2026 rozešlo schéma. S každou migrací aktualizuj i `apps/web/schema.sql`.
   Lokálně `npm run db:migrate:local`, čistá DB `npm run db:init:local`.
   Podrobně `documentation/dev/db-migrations.md`.
-- **Hosting / deploy:** Cloudflare. Web běží na Pages v projektu `web-vila-hedvika-nh`
-  (build přes `@cloudflare/next-on-pages`), cron worker je `web-vila-hedvika-nh-cron`
+- **Hosting / deploy:** Cloudflare. Web je Worker `web-vila-hedvika-nh`
+  (build přes `@opennextjs/cloudflare`, vstup `apps/web/worker.ts`), cron worker je `web-vila-hedvika-nh-cron`
   s custom domain `mcp.vila-hedvika.net`. Nasazuje se automaticky z GitHubu:
-  `main` → produkce (`www.vila-hedvika.net`), ostatní větve → preview prostředí.
+  `main` → produkce (`www.vila-hedvika.net`), ostatní větve → Worker Preview nad
+  preview databází. Přechod z Pages a rollback: `documentation/dev/pages-to-workers.md`.
+  Každá stránka i route musí mít `export const dynamic = "force-dynamic"`, jinak se
+  nastavení z databáze zapeče do buildu.
   Cron worker ručně `npm run deploy --workspace=apps/cron`.
-  Secrets se nastavují přes `wrangler pages secret put` (web, zvlášť pro `--env preview`)
-  a `wrangler secret put` (cron); seznam názvů je v README, hodnoty nikde v repu.
+  Secrets se nastavují přes `wrangler secret put` (web i cron) a
+  `wrangler preview base-config secret put` (preview webu); seznam názvů je v README, hodnoty nikde v repu.
   Blok `vars` ve `wrangler.jsonc` je veřejný (vypisuje se do build logů) — patří do něj
   jen konfigurace, nikdy tajná hodnota.
 - **AI provider(s):** žádný — projekt nevolá LLM. Externí API jsou Google Places
@@ -42,19 +45,19 @@
   `README.md` při změně secretů nebo cron triggerů; `SEO.md`, `REVIEWS.md` a tabulka
   v Agent discovery níže při změně jejich oblasti. Právní texty (zásady ochrany údajů,
   cookies) web zatím nemá — pokud nějaký vznikne, doplň ho sem.
-- **Delivery:** hybrid — oddělená stage neexistuje, `main` = produkce (Pages deploy).
+- **Delivery:** hybrid — oddělená stage neexistuje, `main` = produkce.
   Malé změny projdou po cross-review SAFE; změny ze `Consult before` čekají na konzultaci
   před merge.
 - **Merge:** agent — repozitář je privátní na free plánu, ochrana `main` ani auto-merge
   nejsou k dispozici (`allow_auto_merge: false`). Agent merguje (squash) jen přes bránu
   task-runneru: verdikt SAFE na přesné SHA, zelené kontroly, `--match-head-commit`,
   nikdy `--auto` ani `--admin`.
-- **Release:** vydání = merge do `main` (Pages deploy); approves agent-small;
-  smoke `https://www.vila-hedvika.net/cs` a `/api/availability`; rollback = Cloudflare
-  Pages Rollback na předchozí deploy, DB migrace jen dopředu.
+- **Release:** vydání = merge do `main` (Workers Builds); approves agent-small;
+  smoke `https://www.vila-hedvika.net/cs` a `/api/availability`; rollback = `wrangler rollback`
+  na předchozí verzi Workeru, DB migrace jen dopředu.
 - **Consult before:** výchozí seznam (migrace, platby, přihlášení, právo, infrastruktura,
   závislosti, velký rozsah) plus změny secrets a domén, integrace Google Calendar, Fio
-  a Resend a cokoli, co mění cenu, příplatky nebo životní cyklus rezervace.
+  a SMTP a cokoli, co mění cenu, příplatky nebo životní cyklus rezervace.
 
 ---
 
@@ -79,32 +82,11 @@ nic tu nedeklarujeme, co reálně neexistuje.
 MCP tooly: `check_availability` → `/api/availability`, `get_reviews` → stejná data jako
 `/reviews`, `get_property_info` → `/llms.txt`. Vše veřejné, žádná autentizace.
 
-### ⚠️ Co musíš nastavit ručně: Link hlavičku (Transform Rule)
+### Link hlavička
 
-**Problém:** na Cloudflare Pages **nejde nastavit response hlavičku na SSR stránce z kódu.**
-Ověřeno měřením na nasazeném preview:
-
-- `next.config.ts headers()` → **ignorováno** (ani `Vary`, ani `Link` nedorazí)
-- `middleware.ts` → hlavičku přepíše odchozí response stránky
-- `public/_headers` → platí **jen na statické soubory** (u `.well-known/*` funguje)
-
-Homepage je SSR (kvůli přihlášenému stavu v Navbaru), takže `Link:` hlavičku tam
-dostaneme jedině přes Cloudflare. V HTML jsou `<link rel=...>` tagy jako náhrada, ale
-skenery hledající *response header* je neuznají.
-
-**Nastavení (2 minuty):**
-
-1. Cloudflare dashboard → doména `vila-hedvika.net` → **Rules → Transform Rules →
-   Modify Response Header** → *Create rule*.
-2. **When incoming requests match:** `Hostname equals www.vila-hedvika.net`
-   (případně přidej `URI Path equals /cs` apod., nebo nech platit všude).
-3. **Then:** *Set static* → Header name `Link`, hodnota:
-
-```
-</llms.txt>; rel="service-doc", </.well-known/api-catalog>; rel="api-catalog", </.well-known/agent-card.json>; rel="agent-card", </.well-known/mcp/server-card.json>; rel="mcp-server"
-```
-
-4. Deploy. Ověř: `curl -sD - -o /dev/null https://www.vila-hedvika.net/cs | grep -i '^link'`
+`Link` na `/`, `/cs` a `/en` nastavuje `next.config.ts`. Na Pages to nešlo a hlavičku
+musela doplňovat Transform Rule v Cloudflare; na Workeru už potřeba není.
+Ověření: `curl -sD - -o /dev/null https://www.vila-hedvika.net/cs | grep -i '^link'`
 
 ### Co zůstane ve skeneru červené (a je to správně)
 

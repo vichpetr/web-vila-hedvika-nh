@@ -31,14 +31,14 @@ Konfigurace — **tři proměnné na workeru** (`apps/cron`) plus **jedna na web
 | `GOOGLE_PLACE_ID` | veřejná (var) | `apps/cron/wrangler.jsonc` (už vyplněno) | Které místo na Google |
 | `FIRMY_PROFILE_URL` | veřejná (var) | `apps/cron/wrangler.jsonc` (už vyplněno) | Profil na Firmy.cz/Mapy.cz |
 | `GOOGLE_API_KEY` | **tajná (secret)** | **cron worker** v Cloudflare (encrypted) | Klíč k Places API |
-| `NEXT_PUBLIC_REVIEWS_API_URL` | build-time (web) | Pages dashboard → Environment variables | URL workeru + `/reviews` |
+| `NEXT_PUBLIC_REVIEWS_API_URL` | build-time (web) | Workers Builds → Build variables | URL workeru + `/reviews` |
 
 > ⚠️ **Dvě věci musíš nastavit ručně, jinak se recenze nezobrazí:**
 > 1. **`GOOGLE_API_KEY`** dej jako *Secret* na **cron worker** (Workers & Pages →
 >    `web-vila-hedvika-nh-cron` → Settings → Variables). Pokud jsi ho dřív dal na web
 >    (Pages), přesuň ho sem — web už recenze neobsluhuje.
 > 2. **`NEXT_PUBLIC_REVIEWS_API_URL`** není potřeba nastavovat: build na Cloudflare
->    Pages (produkce i preview) automaticky používá `https://mcp.vila-hedvika.net/reviews`
+>    Workers Builds (produkce i preview) automaticky používá `https://mcp.vila-hedvika.net/reviews`
 >    (viz `next.config.ts`). Proměnnou nastav jen když chceš URL přebít — je to
 >    build-time proměnná, takže po změně web **rebuildni**.
 

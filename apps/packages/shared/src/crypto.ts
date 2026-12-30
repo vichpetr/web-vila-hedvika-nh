@@ -64,9 +64,9 @@ export async function decrypt(encoded: string, secretKey: string): Promise<strin
 }
 
 // --- Booking bypass tokens -------------------------------------------------
-// An admin can issue a signed link that lets a guest book a short-notice stay
-// (inside the window where the public web form refuses reservations). The token
-// is a plain HMAC over its own expiry timestamp — nothing is stored server-side.
+// An admin can issue a signed link that lets a guest book a short-notice or
+// out-of-season stay (dates the public web form refuses). The token is a plain
+// HMAC over its own expiry timestamp — nothing is stored server-side.
 
 function base64UrlEncode(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes))

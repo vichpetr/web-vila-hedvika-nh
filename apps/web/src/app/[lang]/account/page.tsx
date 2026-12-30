@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { getDB } from "@/lib/cloudflare";
 import AccountClient from "./AccountClient";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage({
