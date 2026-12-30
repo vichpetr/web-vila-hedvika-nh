@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { buildAlternates, buildOpenGraph, isLang } from "@/lib/site";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 const PATH = "/trips/toulovcovy-mastale";
 

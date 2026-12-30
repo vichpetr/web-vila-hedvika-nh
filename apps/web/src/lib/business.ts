@@ -40,8 +40,8 @@ export const NAP = {
     "https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html",
   ],
 
-  /** Whole-property rental: 2 bedrooms, sleeps 6. */
-  numberOfBedrooms: 2,
+  /** Whole-property rental: 1 bedroom (3 beds) + 3 beds in the shared living room. */
+  numberOfBedrooms: 1,
   maxOccupancy: 6,
 
   checkinTime: "16:00",

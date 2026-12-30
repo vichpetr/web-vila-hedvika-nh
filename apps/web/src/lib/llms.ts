@@ -16,7 +16,7 @@ export const buildLlmsMd = (
 Celý dům k pronájmu v podzámčí „českého Versailles". Citlivě zrekonstruovaný dům z počátku 20. století v srdci Nových Hradů, ideální pro rodinnou dovolenou, setkání s přáteli nebo klidný únik z velkoměsta.
 
 Adresa: Nové Hrady 118, 539 45 Nové Hrady, Pardubický kraj, Česko.
-Kapacita: 2 ložnice, až 6 osob. Pronajímá se celý objekt pouze pro vás.
+Kapacita: až 6 osob, 1 ložnice (3 lůžka) a 3 lůžka ve společné místnosti s kuchyní a obývákem. Pronajímá se celý objekt pouze pro vás.
 Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Rezervace na jednu noc je možná s příplatkem za režijní náklady (úklid, výměna prádla).
 Check-in: od ${checkinTime}. Check-out: do ${checkoutTime}. Zákaz kouření, domácí mazlíčci nejsou povoleni.
 Hodnocení hostů: 4,2 z 5 (Google 4,7 / Mapy.cz 2,5).

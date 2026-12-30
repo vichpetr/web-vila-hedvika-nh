@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Beds in the house (2 bedrooms). The booking form offers 1..MAX_GUESTS. */
+/** Beds in the house (1 bedroom + shared living room). The booking form offers 1..MAX_GUESTS. */
 export const MAX_GUESTS = 6;
 
 export const bookingSchema = z.object({
