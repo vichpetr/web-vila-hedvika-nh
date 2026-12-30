@@ -2,6 +2,7 @@ import { generateState, generateCodeVerifier } from "arctic";
 import { initializeGoogle } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { getRuntime } from "@/lib/cloudflare";
+import { withPreviewHost } from "@vila-hedvika/shared";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ export async function GET() {
   });
 
 	const google = initializeGoogle(runtime.env);
-	const state = generateState();
+	const { PREVIEW_ORIGIN } = runtime.env;
+	const state = PREVIEW_ORIGIN ? withPreviewHost(generateState(), PREVIEW_ORIGIN) : generateState();
 	const codeVerifier = generateCodeVerifier();
   
 	const url = await google.createAuthorizationURL(state, codeVerifier, ["openid", "profile", "email"]);

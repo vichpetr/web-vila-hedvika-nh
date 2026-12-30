@@ -107,9 +107,13 @@ cd apps/cron && npx wrangler deploy --dry-run
 Ve výpisu `Your Worker has access to the following bindings` smí být u `vars`
 jen veřejná konfigurace; secrets se vypisují jen jako název bez hodnoty.
 
-Preview nemá `APP_URL` ani `GOOGLE_REDIRECT_URI` — `apps/web/worker.ts` je odvodí
-z adresy, na které preview běží. Přihlášení přes Google funguje jen na adresách
-zapsaných v Google Cloud Console mezi Authorized redirect URIs.
+Preview nemá `APP_URL` — `apps/web/worker.ts` ji odvodí z adresy, na které preview běží.
+
+**Přihlášení přes Google v preview** jde přes jednu společnou adresu
+`https://auth.vila-hedvika.net/google-preview` na cron workeru. Google vrátí uživatele
+tam a cron worker ho pošle zpět na preview, ze kterého přišel (jméno preview je v parametru
+`state`, přesměrovat jde jen na preview tohoto webu). V Google Cloud Console stačí mít mezi
+Authorized redirect URIs tuhle jednu adresu, u klienta z `GOOGLE_CLIENT_ID` v preview.
 
 ## Deployment
 
