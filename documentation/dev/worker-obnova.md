@@ -16,11 +16,14 @@ worker zůstanou.
 1. **Vytvořit Worker a připojit repozitář.** Dashboard → Workers & Pages → Create →
    Import a repository → `web-vila-hedvika-nh`.
    - Název `web-vila-hedvika-nh`, root `/apps/web`, produkční větev `main`
-   - Build command `npm run build:worker`, deploy command `npx wrangler deploy`,
-     preview command `npx wrangler preview` pro ostatní větve
+   - Build command `npm run build:worker`, deploy command `npx wrangler deploy`
    - Build variables: `NODE_VERSION` = `24.12.0` a `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
      (produkce: site key widgetu `vila-hedvika.net` z dashboardu Turnstile, preview:
      testovací `1x00000000000000000000AA`)
+
+   - Ostatní větve mají vlastní nastavení, produkční se do něj nepřenese: Settings →
+     Builds → Previews Base. Vyplň znovu root, build command a build variables,
+     preview command je `npx wrangler preview`. S prázdným build commandem preview spadne.
 
    Build variables se vkládají do kódu při sestavení, po jejich změně spusť build znovu.
 2. **Vložit secrets.** Smazané hodnoty nejdou přečíst, ber je ze správce hesel. Všechny
