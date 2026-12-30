@@ -106,7 +106,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
     }
   };
 
-  if (!startDate) return null;
+  if (!startDate && !success) return null;
 
   const date = (d: string) => new Date(d).toLocaleDateString(t('common.locale'));
   const nightsLabel = (n: number) => `${n} ${t(`common.night.${n === 1 ? '1' : n < 5 ? '2_4' : '5_plus'}` as any)}`;
@@ -116,7 +116,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
   return (
     <div className="animate-fade-in rounded-xl bg-white p-5 sm:p-7">
       {/* Wide screens show the full summary next to the form (StaySummary). */}
-      {!success && endDate && (
+      {!success && startDate && endDate && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-stone-200 pb-5 xl:hidden">
           <p className="text-stone-900">
             <strong className="block text-lg">{date(startDate)} – {date(endDate)}</strong>

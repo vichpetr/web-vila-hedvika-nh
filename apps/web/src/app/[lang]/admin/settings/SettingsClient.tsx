@@ -173,10 +173,12 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         setSaveMessage({ text: t('admin.settings.saveSuccess'), type: 'success' });
         saved.current = Object.fromEntries([...formData.entries()].map(([key, value]) => [key, String(value)]));
         if (saved.current.fio_api_token) saved.current.fio_api_token = '********';
-        setChanges(0);
+        // Fields stay editable while saving, so keep counting what was typed meanwhile.
+        const current = readForm();
+        setChanges(Object.keys(current).filter(key => current[key] !== String(formData.get(key))).length);
         router.refresh();
         if (fioTokenValue !== "********" && fioTokenValue !== "") {
-           setFioTokenValue("********");
+           setFioTokenValue(value => value === fioTokenValue ? "********" : value);
         }
         setTimeout(() => setSaveMessage(null), 3000);
       } else {

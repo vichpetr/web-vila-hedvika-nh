@@ -71,10 +71,14 @@ export default function BookingSection({ lang, nightlyPrice }: { lang: string; n
             <div ref={calendarRef} hidden={!onDates}>
               <AvailabilityCalendar lang={lang} onRangeSelect={handleRangeSelect} bookingToken={bookingToken} />
             </div>
-            {formOpened && selection.start && (
+            {formOpened && (
               <div hidden={onDates}>
                 <ReservationForm
-                  onSuccess={() => setCompleted(true)}
+                  onSuccess={() => {
+                    // The guest may have gone back to the calendar while the request was running.
+                    setCompleted(true);
+                    setStep('contact');
+                  }}
                   onNewReservation={() => {
                     setCompleted(false);
                     setFormOpened(false);

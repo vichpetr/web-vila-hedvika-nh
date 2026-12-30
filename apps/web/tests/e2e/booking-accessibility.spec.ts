@@ -181,3 +181,25 @@ test('keeps the chosen number of guests readable under the cursor', async ({ pag
   await expect(cell).toHaveCSS('background-color', 'rgb(143, 63, 21)');
   await expect(cell).toHaveCSS('color', 'rgb(255, 255, 255)');
 });
+
+test('shows the confirmation even when the guest returns to the calendar while sending', async ({ page }) => {
+  let finish = () => {};
+  const waiting = new Promise<void>(resolve => { finish = resolve; });
+  await page.route('**/api/booking', async route => {
+    await waiting;
+    await route.fulfill({ json: { success: true } });
+  });
+  await page.goto('/cs');
+  await day(page, 10).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
+  await page.fill('#firstName', 'Jan');
+  await page.fill('#lastName', 'Novák');
+  await page.fill('#email', 'jan@example.com');
+  await page.fill('#phone', '+420 777 123 456');
+  await page.getByRole('radio', { name: '2 osoby' }).check({ force: true });
+  await page.getByRole('button', { name: 'Potvrdit rezervaci' }).click();
+  await page.getByRole('button', { name: 'Změnit termín' }).filter({ visible: true }).click();
+  await expect(page.locator('form')).toBeHidden();
+  finish();
+  await expect(page.getByRole('region', { name: /Rezervace byla úspěšně odeslána/ })).toBeVisible();
+});

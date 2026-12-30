@@ -1,8 +1,11 @@
 # Recenze (Google + Firmy.cz)
 
 Web umí zobrazit živé recenze ze dvou zdrojů v sekci **„Co říkají naši hosté"** na
-domovské stránce (mezi galerií a rezervací). Sekce se zobrazí **jen když jsou nějaké
+domovské stránce (poslední sekce, pod rezervací a okolím). Sekce se zobrazí **jen když jsou nějaké
 recenze** — dokud nic nenastavíš, zůstane skrytá a nikde nic nebliká.
+
+Nejnovější delší recenze má velkou dlaždici, vedle ní jsou dvě další. Hodnocení bez
+komentáře jsou až na konci. Co se nevejde, rozbalí tlačítko „Zobrazit další recenze".
 
 ## Jak to funguje
 
