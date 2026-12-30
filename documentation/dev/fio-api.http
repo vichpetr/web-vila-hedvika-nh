@@ -33,6 +33,6 @@ Content-Type: application/json
 
 ### 5. Test Web App Sync Endpoint (Preview)
 # Replace with your actual preview URL
-POST https://feature-fio-integration.web-vila-hedvika-nh.pages.dev/api/admin/sync-payments
+POST https://VETEV-web-vila-hedvika-nh.petr-c3c.workers.dev/api/admin/sync-payments
 Authorization: Bearer {{cron_secret}}
 Content-Type: application/json
