@@ -14,7 +14,7 @@ function cn(...inputs: ClassValue[]) {
 interface Props {
   lang: string;
   onRangeSelect: (start: string | null, end: string | null) => void;
-  /** Admin-issued bypass token — lifts the short-notice booking restriction. */
+  /** Admin-issued bypass token — lifts the short-notice and season restrictions. */
   bookingToken?: string | null;
 }
 
@@ -23,6 +23,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   const t = getTranslations(lang as any);
   const [occupiedDates, setOccupiedDates] = useState<any[]>([]);
   const [season, setSeason] = useState({ start: '04-01', end: '09-30' });
+  const [seasonRestricted, setSeasonRestricted] = useState(true);
   const [minDaysBeforeArrival, setMinDaysBeforeArrival] = useState(0);
   const [singleNightSurchargePct, setSingleNightSurchargePct] = useState(0);
   const [contactPhone, setContactPhone] = useState<string>(NAP.phone);
@@ -53,20 +54,26 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   }, [onRangeSelect]);
 
   useEffect(() => {
+    // The token arrives after the first render, so a slow token-less response must not
+    // overwrite the one that carries the lifted restrictions.
+    let stale = false;
     setLoading(true);
     const url = bookingToken ? `/api/availability?rt=${encodeURIComponent(bookingToken)}` : '/api/availability';
     fetch(url)
       .then(res => res.json())
       .then(json => {
-        const data = json as { occupied?: any[], season?: any, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string, singleNightSurchargePct?: number };
+        if (stale) return;
+        const data = json as { occupied?: any[], season?: any, seasonRestricted?: boolean, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string, singleNightSurchargePct?: number };
         setOccupiedDates(data.occupied || []);
         if (data.season) setSeason(data.season);
+        setSeasonRestricted(data.seasonRestricted !== false);
         setMinDaysBeforeArrival(typeof data.minDaysBeforeArrival === 'number' ? data.minDaysBeforeArrival : 0);
         setSingleNightSurchargePct(typeof data.singleNightSurchargePct === 'number' ? data.singleNightSurchargePct : 0);
         if (data.contactPhone) setContactPhone(data.contactPhone);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => { if (!stale) setLoading(false); });
+    return () => { stale = true; };
   }, [refreshTrigger, bookingToken]);
 
   // Shift a YYYY-MM-DD string by whole days (UTC, no timezone drift).
@@ -186,7 +193,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
             const minBookable = new Date(todayStart);
             minBookable.setDate(minBookable.getDate() + minDaysBeforeArrival);
             const tooSoon = !isPast && new Date(dateStr) < minBookable;
-            const outOfSeason = isOutOfSeason(dateStr);
+            const outOfSeason = seasonRestricted && isOutOfSeason(dateStr);
             const selected = isSelected(dateStr);
             const inRange = isInRange(dateStr);
             const disabled = !!status || isPast || tooSoon || outOfSeason;

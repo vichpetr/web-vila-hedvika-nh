@@ -5,7 +5,6 @@ import { parseDaysSetting, DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL } from "@vila
 import AdminDashboardClient from "./AdminDashboardClient";
 import AdminDashboardHeader from "./AdminDashboardHeader";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage({

@@ -10,6 +10,9 @@
     "NODE_VERSION": "24.12.0",
     "APP_URL": "https://www.vila-hedvika.net",
     "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
+    "SMTP_HOST": "smtp.seznam.cz",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "noreply@vila-hedvika.net",
     "GOOGLE_PLACE_ID": "ChIJU7TWIxOVDUcRxoClJg7byT0",
     "FIRMY_PROFILE_URL": "https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html?widget&limit=150"
   },
@@ -52,9 +55,9 @@
     "preview": {
       "vars": {
         "NODE_VERSION": "24.12.0",
-        "APP_URL": "https://realizace-fe-revize-vzhled.web-vila-hedvika-nh.pages.dev",
+        "APP_URL": "https://fix-playwright-ci-green.web-vila-hedvika-nh.pages.dev",
         "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest",
-        "GOOGLE_REDIRECT_URI": "https://realizace-fe-revize-vzhled.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
+        "GOOGLE_REDIRECT_URI": "https://fix-playwright-ci-green.web-vila-hedvika-nh.pages.dev/api/auth/callback/google",
         "GOOGLE_PLACE_ID": "ChIJU7TWIxOVDUcRxoClJg7byT0",
         "FIRMY_PROFILE_URL": "https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html?widget&limit=150"
       },
