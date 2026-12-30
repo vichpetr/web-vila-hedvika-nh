@@ -88,10 +88,14 @@ webu.
 
 ## 2) Firmy.cz / Mapy.cz recenze
 
-Zdroj je **zapnutý** — profil [13481366](https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html)
+Zdroj je **zapnutý** — profil [14041187](https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html)
 je v `apps/cron/wrangler.jsonc` jako `FIRMY_PROFILE_URL` a jeho recenze se zobrazují
 pod labelem „Mapy.cz". Kdyby ses někdy potřeboval vrátit k jinému profilu, uprav tam
 URL (formát `…?widget&limit=150`).
+
+> Číslo profilu se může změnit (v prosinci 2026 z 13481366 na 14041187). Stránka profilu se
+> pak přesměruje, ale widget na starém čísle vrací prázdný seznam bez chyby: hodnocení z webu
+> zmizí a `sources.firmy.count` je 0.
 
 ---
 
@@ -103,7 +107,7 @@ Endpoint běží v cron workeru. Spusť ho s vyplněnými proměnnými:
 cd apps/cron
 GOOGLE_PLACE_ID=ChIJU7TWIxOVDUcRxoClJg7byT0 \
 GOOGLE_API_KEY=... \
-FIRMY_PROFILE_URL="https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html?widget&limit=150" \
+FIRMY_PROFILE_URL="https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html?widget&limit=150" \
 npx wrangler dev --port 8799 --local
 ```
 
