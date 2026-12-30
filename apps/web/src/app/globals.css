@@ -1,17 +1,23 @@
 @import "tailwindcss";
 @import "@fontsource-variable/figtree";
 
-/* Warm brown-greys of the previous website. --color-brand is the dark surface and button colour,
-   --color-tint the light band. The logo keeps its own blue. */
+/* --color-surface is the large coloured area (hero, stay summary) with its own text and button
+   colours, so it can be light or dark. --color-brand is the button and selection colour, always
+   dark enough for white text, and --color-tint the pale band. */
 @theme {
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 
-  --color-brand: #292524;
-  --color-brand-deep: #1c1917;
-  --color-brand-line: #57534e;
-  --color-brand-text: #e7e5e4;
-  --color-brand-accent: #d6d3d1;
-  --color-tint: #efebe6;
+  --color-surface: #eae0d0;
+  --color-surface-deep: #dbcdb7;
+  --color-surface-line: #bfae93;
+  --color-surface-text: #4a4339;
+  --color-on-surface: #10263a;
+  --color-surface-btn: #013259;
+  --color-surface-btn-hover: #00233f;
+  --color-on-surface-btn: #ffffff;
+  --color-brand: #013259;
+  --color-brand-deep: #00233f;
+  --color-tint: #f7f3ec;
 
   --color-paid: #2f5d3a;
   --color-paid-soft: #e3eee0;
@@ -66,6 +72,10 @@
     outline-offset: 2px;
   }
 
+  .on-surface :focus-visible {
+    outline-color: var(--color-on-surface);
+  }
+
   .on-brand :focus-visible {
     outline-color: #fff;
   }
@@ -81,11 +91,11 @@
   .btn-outline {
     @apply border-brand bg-white text-brand hover:bg-tint;
   }
-  .btn-light {
-    @apply border-white bg-white text-brand hover:border-tint hover:bg-tint;
+  .btn-surface {
+    @apply border-surface-btn bg-surface-btn text-on-surface-btn hover:border-surface-btn-hover hover:bg-surface-btn-hover;
   }
   .field {
-    @apply w-full min-h-11 rounded-md border border-[#857d76] bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand;
+    @apply w-full min-h-11 rounded-md border border-stone-400 bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand;
   }
   .panel {
     @apply rounded-xl border border-stone-200 bg-white;

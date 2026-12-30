@@ -25,15 +25,15 @@ export default function SeasonNote({ lang, season, phone }: Props) {
         {t('hero.season.months').split(',').map((month, i) => {
           const open = i + 1 >= startMonth && i + 1 <= endMonth;
           return (
-            <li key={month} className={`rounded-[3px] py-1.5 leading-none ${open ? 'bg-white font-semibold text-brand' : 'bg-brand-deep text-brand-accent'}`}>
+            <li key={month} className={`rounded-[3px] py-1.5 leading-none ${open ? 'bg-surface-btn font-semibold text-on-surface-btn' : 'bg-surface-deep text-surface-text'}`}>
               {month}
             </li>
           );
         })}
       </ol>
-      <p className="mt-3 leading-relaxed text-brand-text">
+      <p className="mt-3 leading-relaxed text-surface-text">
         {before}
-        <a href={`tel:${phone.replace(/\s/g, '')}`} className="whitespace-nowrap font-semibold text-white underline underline-offset-4">{phone}</a>
+        <a href={`tel:${phone.replace(/\s/g, '')}`} className="whitespace-nowrap font-semibold text-on-surface underline underline-offset-4">{phone}</a>
         {after}
       </p>
     </div>

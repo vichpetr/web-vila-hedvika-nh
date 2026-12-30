@@ -48,7 +48,7 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
     <a
       href="#reviews"
       onClick={scrollToReviews}
-      className="mt-6 inline-flex min-h-11 items-center gap-2 text-white underline decoration-brand-line underline-offset-4 hover:decoration-white"
+      className="mt-6 inline-flex min-h-11 items-center gap-2 text-on-surface underline decoration-surface-line underline-offset-4 hover:decoration-on-surface"
     >
       <Star aria-hidden="true" className="h-5 w-5 fill-current" />
       <span>

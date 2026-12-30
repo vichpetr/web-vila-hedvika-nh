@@ -388,21 +388,21 @@ export default function AdminDashboardClient({ reservations: initialReservations
       {view === 'overview' && (
         <div className="mb-5 space-y-5">
           <div className="grid gap-5 lg:grid-cols-[5fr_8fr]">
-            <section className="on-brand rounded-xl bg-brand p-5 text-white sm:p-6">
+            <section className="on-surface rounded-xl bg-surface p-5 text-on-surface sm:p-6">
               {next ? (
                 <>
                   <h2 className="font-semibold">{day(next.date_from) < today ? t('admin.overview.currentStay') : t('admin.overview.nextArrival')}</h2>
                   <p className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
                     {longDate(next.date_from)} {t('admin.overview.from').replace('{time}', checkTimes.checkin)}
                   </p>
-                  <p className="mt-4 text-brand-text">
+                  <p className="mt-4 text-surface-text">
                     {nameOf(next)}{next.guests != null && `, ${plural('person', next.guests)}`}, {plural('night', nightsOf(next))}
                   </p>
-                  <p className="text-brand-text">
+                  <p className="text-surface-text">
                     {t('admin.overview.departure').replace('{date}', longDate(next.date_to)).replace('{time}', checkTimes.checkout)}
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <a href={telOf(next)} className="btn btn-light">{t('admin.overview.call').replace('{phone}', next.phone)}</a>
+                    <a href={telOf(next)} className="btn btn-surface">{t('admin.overview.call').replace('{phone}', next.phone)}</a>
                     <StatusBadge status={next.status}>{next.status === 'paid' ? t('status.paid') : t('admin.filter.unpaid')}</StatusBadge>
                   </div>
                 </>

@@ -137,18 +137,18 @@ export default async function RulesPage({
               </div>
             </section>
 
-            <section className="bg-brand text-white p-5 sm:p-8 rounded-2xl on-brand">
+            <section className="on-surface rounded-2xl bg-surface p-5 text-on-surface sm:p-8">
               <h2 className="text-xl font-bold mb-4">{t('rules.questionTitle')}</h2>
-              <p className="text-brand-text mb-4">
+              <p className="text-surface-text mb-4">
                 {t('rules.questionText')}
               </p>
-              <p className="text-brand-text mb-6 flex items-center">
+              <p className="text-surface-text mb-6 flex items-center">
                 <Phone className="h-4 w-4 mr-2 shrink-0" />
                 <span>{t('rules.callUs')}:{' '}
-                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-white hover:underline whitespace-nowrap">{contactPhone}</a>
+                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-on-surface hover:underline whitespace-nowrap">{contactPhone}</a>
                 </span>
               </p>
-              <Link href={`/${lang}#booking`} className="block w-full text-center bg-white text-stone-900 py-3 rounded-md font-bold hover:bg-stone-100 transition-colors">
+              <Link href={`/${lang}#booking`} className="btn btn-surface w-full">
                 {t('rules.goToBooking')}
               </Link>
             </section>

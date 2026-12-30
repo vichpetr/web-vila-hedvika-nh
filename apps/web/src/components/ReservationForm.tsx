@@ -242,7 +242,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
               className="md:col-span-2"
             >
               <p id="guests-label" className="mb-1.5 text-[15px] font-semibold text-stone-900">{t('booking.guests')}</p>
-              <div className={cn("flex overflow-hidden rounded-md border border-[#857d76]", errors.guests && "border-red-700")}>
+              <div className={cn("flex overflow-hidden rounded-md border border-stone-400", errors.guests && "border-red-700")}>
                 {Array.from({ length: MAX_GUESTS }, (_, i) => i + 1).map(n => (
                   <div key={n} className="relative min-w-0 flex-1 border-l border-stone-300 first:border-l-0">
                     <input

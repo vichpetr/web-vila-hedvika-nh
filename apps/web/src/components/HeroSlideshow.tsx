@@ -95,7 +95,7 @@ export default function HeroSlideshow({ lang }: { lang: string }) {
         />
       ))}
 
-      <div className="absolute bottom-3 right-3 flex items-center rounded-md bg-brand pl-2">
+      <div className="absolute bottom-3 right-3 on-brand flex items-center rounded-md bg-brand pl-2 text-white">
         {alts.map((alt, i) => (
           <button
             key={alt}

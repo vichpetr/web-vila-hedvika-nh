@@ -45,7 +45,7 @@ export default function SeasonGrid({ lang, reservations, season, today }: Props)
   const style = {
     paid: 'bg-paid text-white font-bold',
     due: 'bg-due-soft text-due font-bold ring-1 ring-inset ring-due-line',
-    weekend: 'bg-[#e2dad2] text-stone-900',
+    weekend: 'bg-stone-200 text-stone-900',
     free: 'bg-white text-stone-500 ring-1 ring-inset ring-stone-200',
     closed: 'text-stone-300',
   };
