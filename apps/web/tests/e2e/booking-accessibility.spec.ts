@@ -56,9 +56,9 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await page.keyboard.press('Tab');
   await page.keyboard.type('+420 777 666 555');
   await page.keyboard.press('Tab');
-  await expect(page.locator('#guests')).toBeFocused();
-  // The native <select> popup is not drivable from Playwright, so only its value is set.
-  await page.selectOption('#guests', '2');
+  await expect(page.getByRole('radio', { name: '1 osoba' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: '2 osoby' })).toBeChecked();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Potvrdit rezervaci' })).toBeFocused();
   const request = page.waitForRequest('**/api/booking');
@@ -85,7 +85,7 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await day(page, 10).click();
   await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
   await expect(page.locator('#firstName')).toHaveValue('');
-  await expect(page.locator('#guests')).toHaveValue('');
+  await expect(page.locator('#guests input:checked')).toHaveCount(0);
 });
 
 test('announces field errors and focuses the first invalid field', async ({ page }) => {

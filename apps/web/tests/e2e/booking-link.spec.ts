@@ -49,7 +49,7 @@ test.describe('Admin-issued booking link', () => {
     await page.fill('#lastName', 'Novák');
     await page.fill('#email', 'jan.novak@example.com');
     await page.fill('#phone', '+420 777 666 555');
-    await page.selectOption('#guests', '4');
+    await page.getByRole('radio', { name: '4 osoby' }).check();
     await form.getByRole('button', { name: 'Potvrdit rezervaci' }).click();
 
     await expect(page.getByText('Rezervace byla úspěšně odeslána!')).toBeVisible({ timeout: 15000 });

@@ -66,7 +66,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
 
     setErrors(newErrors);
     const firstInvalidField = Object.keys(newErrors)[0];
-    if (firstInvalidField) document.getElementById(firstInvalidField)?.focus();
+    if (firstInvalidField) document.getElementById(firstInvalidField === 'guests' ? 'guests-1' : firstInvalidField)?.focus();
     return Object.keys(newErrors).length === 0;
   };
 
@@ -114,7 +114,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
     total != null ? `${total.toLocaleString(t('common.locale'))} ${t('common.currency')}` : t('rules.priceOnRequest');
 
   return (
-    <div className="animate-fade-in rounded-xl bg-white p-5 sm:p-8">
+    <div className="animate-fade-in rounded-xl bg-white p-5 sm:p-7">
       {/* Wide screens show the full summary next to the form (StaySummary). */}
       {!success && endDate && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-stone-200 pb-5 xl:hidden">
@@ -139,13 +139,18 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
           <button type="button" onClick={onNewReservation} className="btn btn-primary">{t('booking.newReservation')}</button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="max-w-3xl space-y-5" noValidate>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h3 className="text-2xl font-bold text-stone-900">{t('booking.contact.details')}</h3>
+            <p className="text-sm text-stone-600">{t('booking.contact.allRequired')}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
-              <label htmlFor="firstName" className="mb-1.5 block font-semibold text-stone-900">{t('booking.firstName')} *</label>
+              <label htmlFor="firstName" className="mb-1.5 block text-[15px] font-semibold text-stone-900">{t('booking.firstName')}</label>
               <input 
                 type="text" 
                 id="firstName"
+                aria-required="true"
                 autoComplete="given-name"
                 aria-invalid={!!errors.firstName}
                 aria-describedby={errors.firstName ? 'firstName-error' : undefined}
@@ -162,10 +167,11 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
               {errors.firstName && <p id="firstName-error" className="text-sm text-red-700 mt-1">{errors.firstName}</p>}
             </div>
             <div>
-              <label htmlFor="lastName" className="mb-1.5 block font-semibold text-stone-900">{t('booking.lastName')} *</label>
+              <label htmlFor="lastName" className="mb-1.5 block text-[15px] font-semibold text-stone-900">{t('booking.lastName')}</label>
               <input 
                 type="text" 
                 id="lastName"
+                aria-required="true"
                 autoComplete="family-name"
                 aria-invalid={!!errors.lastName}
                 aria-describedby={errors.lastName ? 'lastName-error' : undefined}
@@ -181,105 +187,116 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
               />
               {errors.lastName && <p id="lastName-error" className="text-sm text-red-700 mt-1">{errors.lastName}</p>}
             </div>
-          
-          <div>
-            <label htmlFor="email" className="mb-1.5 block font-semibold text-stone-900">{t('booking.email')} *</label>
-            <input 
-              type="email" 
-              id="email"
-              autoComplete="email"
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? 'email-error' : undefined}
-              placeholder={t('booking.emailPlaceholder')}
-              value={formData.email}
-              onChange={e => {
-                setFormData(prev => ({ ...prev, email: e.target.value }));
-                setErrors(prev => ({ ...prev, email: '' }));
-              }}
-              className={cn(
-                "field min-h-12",
-                errors.email && "border-red-700"
-              )} 
-            />
-            {errors.email && <p id="email-error" className="text-sm text-red-700 mt-1">{errors.email}</p>}
-          </div>
-          
-          <div>
-            <label htmlFor="phone" className="mb-1.5 block font-semibold text-stone-900">{t('booking.phone')} *</label>
-            <input 
-              type="tel" 
-              id="phone"
-              autoComplete="tel"
-              inputMode="tel"
-              aria-invalid={!!errors.phone}
-              aria-describedby={errors.phone ? 'phone-error' : undefined}
-              placeholder={t('booking.phonePlaceholder')}
-              value={formData.phone}
-              onChange={e => {
-                setFormData(prev => ({ ...prev, phone: e.target.value }));
-                setErrors(prev => ({ ...prev, phone: '' }));
-              }}
-              className={cn(
-                "field min-h-12",
-                errors.phone && "border-red-700"
-              )} 
-            />
-            {errors.phone && <p id="phone-error" className="text-sm text-red-700 mt-1">{errors.phone}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="guests" className="mb-1.5 block font-semibold text-stone-900">{t('booking.guests')} *</label>
-            <select
+            <div>
+              <label htmlFor="email" className="mb-1.5 block text-[15px] font-semibold text-stone-900">{t('booking.email')}</label>
+              <input 
+                type="email" 
+                id="email"
+                aria-required="true"
+                autoComplete="email"
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'email-error' : undefined}
+                placeholder={t('booking.emailPlaceholder')}
+                value={formData.email}
+                onChange={e => {
+                  setFormData(prev => ({ ...prev, email: e.target.value }));
+                  setErrors(prev => ({ ...prev, email: '' }));
+                }}
+                className={cn(
+                  "field min-h-12",
+                  errors.email && "border-red-700"
+                )} 
+              />
+              {errors.email && <p id="email-error" className="text-sm text-red-700 mt-1">{errors.email}</p>}
+            </div>
+            <div>
+              <label htmlFor="phone" className="mb-1.5 block text-[15px] font-semibold text-stone-900">{t('booking.phone')}</label>
+              <input 
+                type="tel" 
+                id="phone"
+                aria-required="true"
+                autoComplete="tel"
+                inputMode="tel"
+                aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? 'phone-error' : undefined}
+                placeholder={t('booking.phonePlaceholder')}
+                value={formData.phone}
+                onChange={e => {
+                  setFormData(prev => ({ ...prev, phone: e.target.value }));
+                  setErrors(prev => ({ ...prev, phone: '' }));
+                }}
+                className={cn(
+                  "field min-h-12",
+                  errors.phone && "border-red-700"
+                )} 
+              />
+              {errors.phone && <p id="phone-error" className="text-sm text-red-700 mt-1">{errors.phone}</p>}
+            </div>
+            <div
+              role="radiogroup"
               id="guests"
+              aria-labelledby="guests-label"
+              aria-required="true"
               aria-invalid={!!errors.guests}
               aria-describedby={errors.guests ? 'guests-error' : undefined}
-              value={formData.guests}
-              onChange={e => {
-                setFormData(prev => ({ ...prev, guests: e.target.value }));
-                setErrors(prev => ({ ...prev, guests: '' }));
-              }}
-              className={cn(
-                "field min-h-12",
-                errors.guests && "border-red-700",
-                formData.guests ? "text-stone-900" : "text-stone-500"
-              )}
+              className="md:col-span-2"
             >
-              <option value="">{t('booking.guestsPlaceholder')}</option>
-              {Array.from({ length: MAX_GUESTS }, (_, i) => i + 1).map(n => (
-                <option key={n} value={n} className="text-stone-900">
-                  {n} {t(`common.person.${n === 1 ? '1' : (n < 5 ? '2_4' : '5_plus')}` as any)}
-                </option>
-              ))}
-            </select>
-            {errors.guests && <p id="guests-error" className="text-sm text-red-700 mt-1">{errors.guests}</p>}
-          </div>
-          </div>
-
-          {TURNSTILE_SITE_KEY && (
-            <div className="pt-2">
-              <Turnstile
-                siteKey={TURNSTILE_SITE_KEY}
-                lang={lang}
-                resetSignal={turnstileReset}
-                onToken={(token) => {
-                  setTurnstileToken(token);
-                  if (token) setErrors(prev => ({ ...prev, turnstile: '' }));
-                }}
-              />
-              {errors.turnstile && <p role="alert" className="text-sm text-red-700 mt-1">{errors.turnstile}</p>}
+              <p id="guests-label" className="mb-1.5 text-[15px] font-semibold text-stone-900">{t('booking.guests')}</p>
+              <div className={cn("flex overflow-hidden rounded-md border border-[#6f8598]", errors.guests && "border-red-700")}>
+                {Array.from({ length: MAX_GUESTS }, (_, i) => i + 1).map(n => (
+                  <div key={n} className="relative min-w-0 flex-1 border-l border-stone-300 first:border-l-0">
+                    <input
+                      type="radio"
+                      id={`guests-${n}`}
+                      name="guests"
+                      value={n}
+                      checked={formData.guests === String(n)}
+                      onChange={e => {
+                        setFormData(prev => ({ ...prev, guests: e.target.value }));
+                        setErrors(prev => ({ ...prev, guests: '' }));
+                      }}
+                      aria-label={`${n} ${t(`common.person.${n === 1 ? '1' : (n < 5 ? '2_4' : '5_plus')}` as any)}`}
+                      className="peer absolute inset-0 h-full w-full cursor-pointer appearance-none outline-none"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none relative flex min-h-12 items-center justify-center text-lg font-semibold text-stone-900 peer-hover:bg-sky peer-checked:bg-navy peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-navy peer-checked:peer-focus-visible:ring-white"
+                    >
+                      {n}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {errors.guests && <p id="guests-error" className="text-sm text-red-700 mt-1">{errors.guests}</p>}
             </div>
-          )}
+          </div>
 
-          {submitError && <p role="alert" className="text-sm text-red-700">{submitError}</p>}
+          <div className="mt-6 flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            {TURNSTILE_SITE_KEY && (
+              <div>
+                <Turnstile
+                  siteKey={TURNSTILE_SITE_KEY}
+                  lang={lang}
+                  resetSignal={turnstileReset}
+                  onToken={(token) => {
+                    setTurnstileToken(token);
+                    if (token) setErrors(prev => ({ ...prev, turnstile: '' }));
+                  }}
+                />
+                {errors.turnstile && <p role="alert" className="text-sm text-red-700 mt-1">{errors.turnstile}</p>}
+              </div>
+            )}
 
-          <button
-            type="submit"
-            disabled={isSubmitting || !endDate}
-            className="btn btn-primary mt-2 min-h-14 w-full text-lg sm:w-auto sm:px-10"
-          >
-            {isSubmitting && <Loader2 className="animate-spin h-4 w-4" />}
-            {t('booking.submit')}
-          </button>
+            <button
+              type="submit"
+              disabled={isSubmitting || !endDate}
+              className="btn btn-primary min-h-[65px] flex-1 text-lg"
+            >
+              {isSubmitting && <Loader2 className="animate-spin h-4 w-4" />}
+              {t('booking.submit')}
+            </button>
+          </div>
+          {submitError && <p role="alert" className="mt-4 text-red-700">{submitError}</p>}
         </form>
       )}
     </div>

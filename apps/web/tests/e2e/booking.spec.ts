@@ -72,7 +72,7 @@ test.describe('Booking Flow', () => {
     await page.fill('#lastName', 'Novák');
     await page.fill('#email', 'jan.novak@example.com');
     await page.fill('#phone', '+420 777 666 555');
-    await page.selectOption('#guests', '4');
+    await page.getByRole('radio', { name: '4 osoby' }).check();
 
     const submitBtn = form.getByRole('button', { name: 'Potvrdit rezervaci' });
     await expect(submitBtn).toBeEnabled({ timeout: 10000 });

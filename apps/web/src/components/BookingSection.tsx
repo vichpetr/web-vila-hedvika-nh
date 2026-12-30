@@ -66,7 +66,7 @@ export default function BookingSection({ lang, nightlyPrice }: { lang: string; n
           {!completed && <BookingSteps lang={lang} step={step} onDates={goToDates} />}
         </div>
 
-        <div className={completed ? 'mt-8' : 'mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]'}>
+        <div className={completed ? 'mt-8' : 'mt-8 grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-0 xl:overflow-hidden xl:rounded-xl xl:bg-white'}>
           <div className="-mx-5 min-w-0 sm:mx-0">
             <div ref={calendarRef} hidden={!onDates}>
               <AvailabilityCalendar lang={lang} onRangeSelect={handleRangeSelect} bookingToken={bookingToken} />
