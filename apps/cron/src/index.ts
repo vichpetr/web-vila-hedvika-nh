@@ -10,7 +10,9 @@ import {
   getCachedReviewsData,
   refreshReviewsCache,
   handleMcpMessage,
-  canSendThankYou
+  canSendThankYou,
+  PREVIEW_LOGIN_PATH,
+  getPreviewCallbackUrl
 } from '@vila-hedvika/shared';
 
 export interface Env {
@@ -144,6 +146,16 @@ export default {
       }
       return new Response(JSON.stringify(Array.isArray(payload) ? responses : responses[0]), {
         headers: { 'Content-Type': 'application/json', ...REVIEWS_CORS },
+      });
+    }
+
+    // Shared Google login redirect for all web previews (see shared/src/preview-login.ts).
+    if (url.pathname === PREVIEW_LOGIN_PATH) {
+      const target = getPreviewCallbackUrl(url.searchParams);
+      if (!target) return new Response('Unknown preview', { status: 400 });
+      return new Response(null, {
+        status: 302,
+        headers: { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' },
       });
     }
 

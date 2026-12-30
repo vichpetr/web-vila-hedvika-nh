@@ -40,6 +40,8 @@
   ],
   "previews": {
     "vars": {
+      // Shared by all previews: the cron worker sends the visitor back to the right one.
+      "GOOGLE_REDIRECT_URI": "https://mcp.vila-hedvika.net/auth/google-preview",
       "FIO_BASE_URL": "https://fioapi.fio.cz/v1/rest"
     },
     "d1_databases": [

@@ -25,8 +25,7 @@ Do kroku 6 návštěvníci nic nepoznají, doména pořád míří na Pages.
      hodnotami; na Pages v preview chyběly `CRON_SECRET` a `FIO_ENCRYPTION_KEY`
 3. **Ověřit preview větve** (testovací databáze): rezervace včetně QR kódu a e-mailu,
    administrace, obsazenost z Google Kalendáře. Pro Turnstile přidej adresu preview mezi
-   povolené domény widgetu, pro přihlášení její
-   `/api/auth/callback/google` do Google Cloud Console.
+   povolené domény widgetu. Přihlášení jde přes společnou adresu, viz README.
 4. **Sloučit PR.** Pages od té chvíle nový build nesestaví a dál obsluhuje poslední
    funkční verzi. Kroky 5 a 6 proto udělej týž den.
    Hned po sloučení vypni v Pages projektu automatické deploye (Settings → Builds →

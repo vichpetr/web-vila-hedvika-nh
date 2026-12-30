@@ -4,7 +4,7 @@ import { default as handler } from "./.open-next/worker.js";
 
 interface Env {
   APP_URL?: string;
-  GOOGLE_REDIRECT_URI?: string;
+  PREVIEW_ORIGIN?: string;
 }
 
 export default {
@@ -12,11 +12,7 @@ export default {
     // Previews have a different host per branch, so they carry no APP_URL and use their own origin.
     if (!env.APP_URL) {
       const { origin } = new URL(request.url);
-      env = {
-        ...env,
-        APP_URL: origin,
-        GOOGLE_REDIRECT_URI: `${origin}/api/auth/callback/google`,
-      };
+      env = { ...env, APP_URL: origin, PREVIEW_ORIGIN: origin };
     }
     return handler.fetch(request, env, ctx);
   },
