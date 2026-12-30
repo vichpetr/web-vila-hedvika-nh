@@ -20,7 +20,6 @@ worker zůstanou.
    - Build variables: `NODE_VERSION` = `24.12.0` a `NEXT_PUBLIC_TURNSTILE_SITE_KEY`
      (produkce: site key widgetu `vila-hedvika.net` z dashboardu Turnstile, preview:
      testovací `1x00000000000000000000AA`)
-
    - Ostatní větve mají vlastní nastavení, produkční se do něj nepřenese: Settings →
      Builds → Previews Base. Vyplň znovu root, build command a build variables,
      preview command je `npx wrangler preview`. S prázdným build commandem preview spadne.
