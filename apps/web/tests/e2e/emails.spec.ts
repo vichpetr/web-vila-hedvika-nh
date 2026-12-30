@@ -64,10 +64,19 @@ test.describe('e-mails', () => {
           expect(html).toContain(scheme.colors.surface);
           expect(html).toContain('https://web.example/email/logo-modra.png');
           expect(html).not.toContain('<b>Jana</b>');
+          if (template === audiences.guest) expect(html).not.toContain('Jana');
           expect(html).not.toMatch(/undefined|\{\{/);
           expect(html).not.toContain('/api/email-open/');
         }
       }
+    }
+  });
+
+  test('e-mails asking for a payment carry the QR code', async () => {
+    for (const kind of ['booking', 'booking-updated', 'payment-reminder'] as const) {
+      const { html, attachments } = await EMAIL_TEMPLATES[kind].guest({ ...sample, lang: 'cs' });
+      expect(html).toContain('src="cid:qr-payment-code"');
+      expect(attachments).toHaveLength(1);
     }
   });
 

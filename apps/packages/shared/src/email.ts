@@ -122,6 +122,31 @@ function paymentFacts(data: EmailData) {
   return facts(data, say(data, { cs: 'Platební údaje', en: 'Payment details' }), rows);
 }
 
+/** The payment QR code: the stored image when there is one, otherwise attached to the e-mail. */
+async function paymentQr(data: EmailData): Promise<{ html: string; attachments: NonNullable<EmailResponse['attachments']> }> {
+  const attachments: NonNullable<EmailResponse['attachments']> = [];
+  let src = data.qrCodeUrl;
+  if (!src && data.bankAccount && data.totalPrice > 0 && data.variableSymbol) {
+    const qr = await generateQrCodeBuffer(data.bankAccount, data.totalPrice, data.variableSymbol);
+    if (qr) {
+      attachments.push({ filename: `qr-platba-${data.variableSymbol}.png`, content: qr.buffer, content_id: 'qr-payment-code' });
+      src = 'cid:qr-payment-code';
+    }
+  }
+  if (!src) return { html: '', attachments };
+
+  const c = colorsOf(data);
+  const label = say(data, { cs: 'QR platba', en: 'QR payment' });
+  const html = `
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 0 24px;"><tr>
+      <td style="padding: 12px; border: 1px solid ${c['stone-200']}; border-radius: 6px; background-color: #ffffff; text-align: center;">
+        <img src="${src}" alt="${label}" width="200" height="200" style="display: block; border: 0;" />
+        <span style="display: block; margin-top: 8px; font-size: 14px; font-weight: 700; color: ${c['stone-900']};">${label}</span>
+      </td>
+    </tr></table>`;
+  return { html, attachments };
+}
+
 interface Content {
   subject: Texts;
   title: Texts;
@@ -293,24 +318,7 @@ export async function getBookingEmail(data: EmailData, isUpdate = false): Promis
     cs: data.templateCs || DEFAULT_BOOKING_TEXT.cs,
     en: data.templateEn || DEFAULT_BOOKING_TEXT.en,
   };
-  const attachments: NonNullable<EmailResponse['attachments']> = [];
-  let qrSrc = data.qrCodeUrl;
-  if (!qrSrc && data.bankAccount && data.totalPrice > 0 && data.variableSymbol) {
-    const qr = await generateQrCodeBuffer(data.bankAccount, data.totalPrice, data.variableSymbol);
-    if (qr) {
-      attachments.push({ filename: `qr-platba-${data.variableSymbol}.png`, content: qr.buffer, content_id: 'qr-payment-code' });
-      qrSrc = 'cid:qr-payment-code';
-    }
-  }
-  const c = colorsOf(data);
-  const qrLabel = say(data, { cs: 'QR platba', en: 'QR payment' });
-  const qrCode = qrSrc ? `
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 0 0 24px;"><tr>
-      <td style="padding: 12px; border: 1px solid ${c['stone-200']}; border-radius: 6px; background-color: #ffffff; text-align: center;">
-        <img src="${qrSrc}" alt="${qrLabel}" width="200" height="200" style="display: block; border: 0;" />
-        <span style="display: block; margin-top: 8px; font-size: 14px; font-weight: 700; color: ${c['stone-900']};">${qrLabel}</span>
-      </td>
-    </tr></table>` : '';
+  const qr = await paymentQr(data);
 
   return render(data, {
     subject: isUpdate
@@ -320,8 +328,8 @@ export async function getBookingEmail(data: EmailData, isUpdate = false): Promis
       ? { cs: 'Vaše rezervace se změnila', en: 'Your reservation has changed' }
       : { cs: 'Rezervaci jsme přijali', en: 'We have received your reservation' },
     body: (lang) => paragraph(processTemplate(template[lang], data, lang)),
-    after: stayFacts(data) + paymentFacts(data) + qrCode,
-    attachments,
+    after: stayFacts(data) + paymentFacts(data) + qr.html,
+    attachments: qr.attachments,
   });
 }
 
@@ -346,7 +354,6 @@ export async function getCancelAdminEmail(data: EmailData): Promise<EmailRespons
 }
 
 export async function getPaidEmail(data: EmailData): Promise<EmailResponse> {
-  const name = escapeHtml(data.firstName);
   const c = colorsOf(data);
   // Written by the owner in the administration, may contain HTML.
   const info = (title: string, text?: string) => text ? `
@@ -359,10 +366,10 @@ export async function getPaidEmail(data: EmailData): Promise<EmailResponse> {
     subject: { cs: 'Platbu jsme přijali: Vila Hedvika', en: 'Payment received: Vila Hedvika' },
     title: { cs: 'Platbu jsme přijali', en: 'We have received your payment' },
     body: (lang) => lang === 'cs'
-      ? paragraph(`Dobrý den, ${name},`)
+      ? paragraph(`Dobrý den,`)
         + paragraph(`přijali jsme platbu za Vaši rezervaci v termínu ${stay(data, lang)}. Rezervace je potvrzená a těšíme se na Vás.`)
         + info('Informace k pobytu', data.paidInfoCs)
-      : paragraph(`Hello ${name},`)
+      : paragraph(`Hello,`)
         + paragraph(`we have received the payment for your reservation for the dates ${stay(data, lang)}. Your reservation is confirmed and we look forward to seeing you.`)
         + info('Information for your stay', data.paidInfoEn),
   });
@@ -373,35 +380,35 @@ export async function getPaidAdminEmail(data: EmailData): Promise<EmailResponse>
 }
 
 export async function getPaymentReminderEmail(data: EmailData): Promise<EmailResponse> {
-  const name = escapeHtml(data.firstName);
+  const qr = await paymentQr(data);
   const due = (lang: EmailLang) => `<strong>${data.paymentDueDate ? formatDate(data.paymentDueDate, lang) : ''}</strong>`;
   return render(data, {
     subject: { cs: 'Připomínka platby: Vila Hedvika', en: 'Payment reminder: Vila Hedvika' },
     title: { cs: 'Čekáme na Vaši platbu', en: 'We are waiting for your payment' },
     body: (lang) => lang === 'cs'
-      ? paragraph(`Dobrý den, ${name},`)
+      ? paragraph(`Dobrý den,`)
         + paragraph(`zatím jsme neobdrželi platbu za Vaši rezervaci ve Vile Hedvika v termínu ${stay(data, lang)}.`)
         + paragraph(`Prosíme o úhradu nejpozději do ${due(lang)}. Pokud platba nebude do tohoto data připsána na náš účet, rezervace bude automaticky zrušena.`)
         + paragraph(`Pokud jste platbu už odeslali, berte prosím tento e-mail jako bezpředmětný. S dotazy nám zavolejte na ${phoneLink(data)}.`)
-      : paragraph(`Hello ${name},`)
+      : paragraph(`Hello,`)
         + paragraph(`we have not yet received the payment for your reservation at Vila Hedvika for the dates ${stay(data, lang)}.`)
         + paragraph(`Please pay no later than ${due(lang)}. If the payment is not credited to our account by this date, the reservation will be automatically cancelled.`)
         + paragraph(`If you have already sent the payment, please disregard this e-mail. If you have any questions, call us at ${phoneLink(data)}.`),
-    after: paymentFacts(data),
+    after: paymentFacts(data) + qr.html,
+    attachments: qr.attachments,
   });
 }
 
 export async function getAutoCancelEmail(data: EmailData): Promise<EmailResponse> {
-  const name = escapeHtml(data.firstName);
   const due = (lang: EmailLang) => `<strong>${data.paymentDueDate ? formatDate(data.paymentDueDate, lang) : ''}</strong>`;
   return render(data, {
     subject: { cs: 'Rezervace zrušena, platba nedorazila: Vila Hedvika', en: 'Reservation cancelled, payment not received: Vila Hedvika' },
     title: { cs: 'Rezervace je zrušená', en: 'Your reservation is cancelled' },
     body: (lang) => lang === 'cs'
-      ? paragraph(`Dobrý den, ${name},`)
+      ? paragraph(`Dobrý den,`)
         + paragraph(`Vaše rezervace ve Vile Hedvika v termínu ${stay(data, lang)} byla automaticky zrušena, protože jsme do ${due(lang)} neobdrželi platbu.`)
         + paragraph(`Pokud máte o pobyt stále zájem, vytvořte si prosím na webu novou rezervaci, nebo nám zavolejte na ${phoneLink(data)}.`)
-      : paragraph(`Hello ${name},`)
+      : paragraph(`Hello,`)
         + paragraph(`your reservation at Vila Hedvika for the dates ${stay(data, lang)} has been automatically cancelled because we did not receive the payment by ${due(lang)}.`)
         + paragraph(`If you are still interested in the stay, please create a new reservation on our website or call us at ${phoneLink(data)}.`),
     after: button(data, `${data.baseUrl}/${data.lang ?? 'cs'}#booking`, say(data, { cs: 'Vybrat termín', en: 'Choose dates' })),
@@ -414,7 +421,6 @@ export async function getAutoCancelAdminEmail(data: EmailData): Promise<EmailRes
 }
 
 export async function getThankYouEmail(data: EmailData): Promise<EmailResponse> {
-  const name = escapeHtml(data.firstName);
   // Direct "write a review" links (open the review form straight away), not a search
   // panel. Google uses the Place ID; Mapy.cz/Firmy.cz uses the owner's profile.
   const google = 'https://search.google.com/local/writereview?placeid=ChIJU7TWIxOVDUcRxoClJg7byT0';
@@ -423,10 +429,10 @@ export async function getThankYouEmail(data: EmailData): Promise<EmailResponse> 
     subject: { cs: 'Děkujeme za Vaši návštěvu: Vila Hedvika', en: 'Thank you for your visit: Vila Hedvika' },
     title: { cs: 'Děkujeme za návštěvu', en: 'Thank you for your visit' },
     body: (lang) => lang === 'cs'
-      ? paragraph(`Dobrý den, ${name},`)
+      ? paragraph(`Dobrý den,`)
         + paragraph('děkujeme, že jste si pro svůj pobyt vybrali Vilu Hedvika. Doufáme, že jste si čas u nás užili a odvezli si krásné vzpomínky.')
         + paragraph('Budeme velmi rádi, když nám napíšete krátkou recenzi na Google nebo Mapy.cz. Pomůže nám to zlepšovat se a ostatním s výběrem.')
-      : paragraph(`Hello ${name},`)
+      : paragraph(`Hello,`)
         + paragraph('thank you for choosing Vila Hedvika for your stay. We hope you enjoyed your time with us and made some wonderful memories.')
         + paragraph('We would be very grateful if you could write a short review on Google or Mapy.cz. It helps us keep improving and helps others choose.'),
     after: button(data, google, say(data, { cs: 'Recenze na Google', en: 'Review on Google' }))
