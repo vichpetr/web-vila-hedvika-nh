@@ -29,7 +29,7 @@ Triggery jsou definované v `apps/cron/wrangler.jsonc`, obsluha v `apps/cron/src
 | `15 3 * * 1` | Retence auditního logu — maže záznamy starší 30 dní |
 
 Každou úlohu lze spustit i ručně přes HTTP s `CRON_SECRET`
-(`/fio`, `/payment-lifecycle`, `/audit-cleanup`).
+(`/fio`, `/payment-lifecycle`, `/audit-cleanup`) na adrese Workeru `workers.dev`, veřejné domény je neobsluhují.
 
 ## Instalace a vývoj
 

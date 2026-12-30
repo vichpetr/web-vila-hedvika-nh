@@ -36,7 +36,7 @@ Kontakt: info@vila-hedvika.net, telefon ${contactPhone}
 - Rezervaci přes web lze vytvořit nejpozději několik dní před příjezdem (pole minDaysBeforeArrival v /api/availability). Pozdější rezervace pouze telefonicky na ${contactPhone}.
 
 ## Recenze
-- Živé recenze (JSON, Google + Mapy.cz): https://mcp.vila-hedvika.net/reviews
+- Živé recenze (JSON, Google + Mapy.cz): https://api.vila-hedvika.net/reviews
 - Ohodnotit na Googlu: https://search.google.com/local/writereview?placeid=ChIJU7TWIxOVDUcRxoClJg7byT0
 - Ohodnotit na Mapy.cz: https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html
 

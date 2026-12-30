@@ -31,7 +31,7 @@ export default function WebMCP() {
             description: 'Získat souhrnné recenze hostů (Google + Mapy.cz) jako JSON.',
             inputSchema: { type: 'object', properties: {} },
             execute: async () => {
-              const res = await fetch('https://mcp.vila-hedvika.net/reviews');
+              const res = await fetch('https://api.vila-hedvika.net/reviews');
               const data = await res.json();
               return { content: [{ type: 'text', text: JSON.stringify(data) }] };
             },

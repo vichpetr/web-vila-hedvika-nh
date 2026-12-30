@@ -38,7 +38,7 @@ Konfigurace — **tři proměnné na workeru** (`apps/cron`) plus **jedna na web
 >    `web-vila-hedvika-nh-cron` → Settings → Variables). Pokud jsi ho dřív dal na web
 >    (Pages), přesuň ho sem — web už recenze neobsluhuje.
 > 2. **`NEXT_PUBLIC_REVIEWS_API_URL`** není potřeba nastavovat: build na Cloudflare
->    Workers Builds (produkce i preview) automaticky používá `https://mcp.vila-hedvika.net/reviews`
+>    Workers Builds (produkce i preview) automaticky používá `https://api.vila-hedvika.net/reviews`
 >    (viz `next.config.ts`). Proměnnou nastav jen když chceš URL přebít — je to
 >    build-time proměnná, takže po změně web **rebuildni**.
 
