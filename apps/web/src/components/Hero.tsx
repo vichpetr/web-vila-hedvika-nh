@@ -16,8 +16,8 @@ export default function Hero({ lang, nightlyPrice, season, phone }: Props) {
   const t = getTranslations(lang as any);
 
   return (
-    <section className="on-surface bg-surface text-on-surface">
-      <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-5 pb-10 pt-8 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-x-14 lg:gap-y-7 lg:px-8 lg:py-16">
+    <section className="on-surface w-full bg-surface text-on-surface lg:flex lg:items-center">
+      <div className="mx-auto grid w-full max-w-[1240px] items-center gap-8 px-5 pb-10 pt-8 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-x-14 lg:gap-y-7 lg:px-8 lg:py-[clamp(1.25rem,4svh,4rem)]">
         <div className="order-2 lg:order-1 lg:row-span-2">
           {/* The subtitle lives inside the H1 so the heading itself carries the location
               ("…Nových Hradech u Litomyšle") — geo-anchors the brand against the same-named

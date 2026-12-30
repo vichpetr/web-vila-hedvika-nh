@@ -27,10 +27,13 @@ export default async function HomePage({
 
   return (
     <>
-      <div id="home">
-        <Hero lang={lang} nightlyPrice={nightlyPrice} season={season} phone={phone} />
+      {/* On wide screens the hero and the facts fill the window below the navbar (88px and its border). */}
+      <div className="lg:flex lg:min-h-[calc(100svh-89px)] lg:flex-col">
+        <div id="home" className="lg:flex lg:flex-1">
+          <Hero lang={lang} nightlyPrice={nightlyPrice} season={season} phone={phone} />
+        </div>
+        <Facts lang={lang} />
       </div>
-      <Facts lang={lang} />
 
       <section id="about" className="bg-white pt-14 lg:pt-20">
         <div className="mx-auto grid max-w-[1240px] gap-6 px-5 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">

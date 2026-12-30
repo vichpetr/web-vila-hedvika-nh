@@ -36,3 +36,12 @@ test('hero shows the season from the settings and the phone for other dates', as
   await expect(page.locator('#home')).toContainText(`od ${date(season.start)} do ${date(season.end)}`);
   await expect(page.locator('#home').getByRole('link', { name: contactPhone })).toBeVisible();
 });
+
+for (const [width, height] of [[1366, 768], [1512, 860], [1920, 1200]]) {
+  test(`fills a ${width}×${height} window down to the end of the facts strip`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/cs');
+    const strip = await page.locator('#home + div').boundingBox();
+    expect(strip!.y + strip!.height).toBeCloseTo(height, 0);
+  });
+}

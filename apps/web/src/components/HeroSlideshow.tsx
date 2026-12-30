@@ -68,7 +68,8 @@ export default function HeroSlideshow({ lang }: { lang: string }) {
         if (Math.abs(moved) > 40) show(index + (moved < 0 ? 1 : -1));
       }}
     >
-      <div className="relative aspect-[5/4] w-full overflow-hidden bg-surface-deep lg:aspect-[4/3]">
+      {/* The photo gives way on low windows: 29rem is the rest of the first screen (navbar, frame, season, facts). */}
+      <div className="relative aspect-[5/4] w-full overflow-hidden bg-surface-deep lg:aspect-[4/3] lg:max-h-[max(13rem,calc(92svh-29rem))]">
         {/* next/image under images.unoptimized emits no srcset, so a plain img carries the WebP variants. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
