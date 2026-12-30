@@ -1,24 +1,33 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Mail, User, ShieldCheck, XCircle, CheckCircle, Smartphone, Monitor, BellRing, Ban } from 'lucide-react';
+import { Mail, ShieldCheck, XCircle, CheckCircle, Smartphone, Monitor, BellRing, Ban, Heart, Pencil } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
 
 export default function EmailPreviewClient({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
-  const [selectedType, setSelectedType] = useState('client');
+  const [selectedType, setSelectedType] = useState('booking');
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
 
+  const [emailLang, setEmailLang] = useState('cs');
+
   const emailTypes = [
-    { id: 'client', label: t('admin.emails.client'), icon: Mail, color: 'text-blue-600' },
-    { id: 'thank-you', label: t('admin.emails.thank-you'), icon: CheckCircle, color: 'text-purple-600' },
-    { id: 'paid', label: t('admin.emails.paid'), icon: CheckCircle, color: 'text-green-600' },
-    { id: 'payment-reminder', label: t('admin.emails.payment-reminder'), icon: BellRing, color: 'text-amber-600' },
-    { id: 'auto-cancel', label: t('admin.emails.auto-cancel'), icon: Ban, color: 'text-red-700' },
-    { id: 'admin', label: t('admin.emails.admin'), icon: ShieldCheck, color: 'text-stone-700' },
-    { id: 'cancel', label: t('admin.emails.cancel'), icon: XCircle, color: 'text-red-600' },
-    { id: 'cancel-admin', label: t('admin.emails.cancel-admin'), icon: User, color: 'text-orange-600' },
-  ];
+    { id: 'booking', icon: Mail },
+    { id: 'booking-updated', icon: Pencil },
+    { id: 'payment-reminder', icon: BellRing },
+    { id: 'paid', icon: CheckCircle },
+    { id: 'cancel', icon: XCircle },
+    { id: 'auto-cancel', icon: Ban },
+    { id: 'thank-you', icon: Heart },
+    { id: 'booking:admin', icon: ShieldCheck },
+    { id: 'paid:admin', icon: ShieldCheck },
+    { id: 'cancel:admin', icon: ShieldCheck },
+    { id: 'auto-cancel:admin', icon: ShieldCheck },
+  ].map(type => {
+    const [kind, audience] = type.id.split(':');
+    return { ...type, label: t(`admin.sentEmails.kind.${kind}` as any) + (audience ? ` – ${t('admin.sentEmails.forAdmin').toLowerCase()}` : '') };
+  });
+  const isAdminEmail = selectedType.endsWith(':admin');
 
   return (
     <div className="">
@@ -40,19 +49,30 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
                   <button
                     key={type.id}
                     onClick={() => setSelectedType(type.id)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                    className={`w-full flex items-center gap-3 text-left px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                       isSelected 
                         ? 'bg-brand text-white' 
                         : 'text-stone-600 hover:bg-stone-100'
                     }`}
                   >
-                    <Icon className={`h-4 w-4 ${isSelected ? 'text-white' : type.color}`} />
+                    <Icon className={`h-4 w-4 ${isSelected ? 'text-white' : 'text-brand'}`} />
                     {type.label}
                   </button>
                 );
               })}
             </div>
           </div>
+
+          {!isAdminEmail && (
+            <label className="mt-6 block font-semibold text-stone-900">
+              {t('admin.emailLang')}
+              <select value={emailLang} onChange={e => setEmailLang(e.target.value)} className="field mt-1.5 min-h-11 font-normal">
+                <option value="cs">{t('admin.emailLang.cs')}</option>
+                <option value="en">{t('admin.emailLang.en')}</option>
+                <option value="">{t('admin.emailLang.both')}</option>
+              </select>
+            </label>
+          )}
 
           <div className="mt-6 bg-stone-100 p-4 rounded-xl border border-stone-200">
             <h4 className="text-sm font-bold text-stone-500 mb-2">{t('admin.emails.previewDevice')}</h4>
@@ -88,7 +108,7 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
               }`}
             >
               <iframe 
-                src={`/api/admin/email-preview?type=${selectedType}`}
+                src={`/api/admin/email-preview?type=${selectedType}&lang=${emailLang}`}
                 className="w-full h-full border-none"
                 title="Email Preview"
               />

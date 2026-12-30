@@ -6,6 +6,8 @@ export const users = sqliteTable('users', {
   email: text('email').notNull().unique(),
   name: text('name'),
   role: text('role').default('user').notNull(), // 'admin' or 'user'
+  // Language of e-mails chosen in the profile; NULL = use the language of the reservation.
+  lang: text('lang'),
 });
 
 export const sessions = sqliteTable('sessions', {
@@ -38,6 +40,10 @@ export const reservations = sqliteTable('reservations', {
   // bookings via admin or a bypass link) are exempt from automatic cancellation.
   exemptFromAutoCancel: integer('exempt_from_auto_cancel', { mode: 'boolean' }).default(false).notNull(),
   paymentReminderSent: integer('payment_reminder_sent', { mode: 'boolean' }).default(false).notNull(),
+  // Language the guest booked in. NULL = older reservation, e-mails go out bilingual.
+  lang: text('lang'),
+  // When the guest agreed to tracking whether they open our e-mails. NULL = no consent.
+  openTrackingConsentAt: text('open_tracking_consent_at'),
   createdAt: text('created_at').notNull(),
 });
 
@@ -67,4 +73,21 @@ export const auditLogs = sqliteTable('audit_logs', {
   message: text('message').notNull(),
   details: text('details'), // JSON string for extra data
   createdAt: text('created_at').notNull(),
+});
+
+export const emailLog = sqliteTable('email_log', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  createdAt: text('created_at').notNull(),
+  kind: text('kind').notNull(),
+  audience: text('audience').notNull(), // 'guest' | 'admin'
+  recipient: text('recipient').notNull(),
+  subject: text('subject').notNull(),
+  lang: text('lang'), // NULL = bilingual
+  reservationId: integer('reservation_id').references(() => reservations.id),
+  status: text('status').notNull(), // 'sending' | 'sent' | 'delivered' | 'bounced' | 'failed'
+  statusAt: text('status_at').notNull(),
+  error: text('error'),
+  messageId: text('message_id').notNull().unique(),
+  openToken: text('open_token').unique(),
+  openedAt: text('opened_at'),
 });

@@ -4,6 +4,7 @@ export * from './business';
 export * from './fio';
 export * from './crypto';
 export * from './audit';
+export * from './email-log';
 export * from './reviews';
 export * from './reviews-cache';
 export * from './mcp';

@@ -95,7 +95,6 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
               className="pl-10 pr-8 py-2 bg-white border border-stone-300 min-h-11 rounded-md outline-none appearance-none focus:ring-2 focus:ring-stone-500 min-w-[160px]"
             >
               <option value="all">{t('admin.audit.allTypes')}</option>
-              <option value="email">{t('admin.audit.type.email')}</option>
               <option value="fio_api">{t('admin.audit.type.fio_api')}</option>
               <option value="system">{t('admin.audit.type.system')}</option>
             </select>

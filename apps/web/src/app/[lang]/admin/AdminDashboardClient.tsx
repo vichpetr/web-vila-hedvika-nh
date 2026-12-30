@@ -12,7 +12,7 @@ import AdminDialog from './AdminDialog';
 import AdminHeading from './AdminHeading';
 import SeasonGrid from './SeasonGrid';
 
-const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', guests: '', dateFrom: '', dateTo: '' };
+const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', guests: '', dateFrom: '', dateTo: '', lang: 'cs' };
 
 interface EditState {
   id: number;
@@ -24,6 +24,8 @@ interface EditState {
   guests: string;
   dateFrom: string;
   dateTo: string;
+  /** Empty = unknown, e-mails go out in both languages. */
+  lang: string;
 }
 
 const GUEST_OPTIONS = Array.from({ length: MAX_GUESTS }, (_, i) => String(i + 1));
@@ -183,6 +185,7 @@ export default function AdminDashboardClient({ reservations: initialReservations
       guests: res.guests != null ? String(res.guests) : '',
       dateFrom: (res.date_from || '').split('T')[0],
       dateTo: (res.date_to || '').split('T')[0],
+      lang: res.lang || '',
     });
   };
 
@@ -194,7 +197,7 @@ export default function AdminDashboardClient({ reservations: initialReservations
       const response = await fetch('/api/admin/edit-reservation', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...editReservation, notify: notifyGuest })
+        body: JSON.stringify({ ...editReservation, lang: editReservation.lang || undefined, notify: notifyGuest })
       });
       if (response.ok) {
         toast(t('admin.editReservation.success'), 'success');
@@ -326,6 +329,13 @@ export default function AdminDashboardClient({ reservations: initialReservations
               <input type="date" required min={newReservation.dateFrom ? nextDayStr(newReservation.dateFrom) : nextDayStr(localDateStr())} value={newReservation.dateTo} onChange={e => setNewReservation(p => ({ ...p, dateTo: e.target.value }))} className={inputClass} />
             </div>
           </div>
+          <div>
+            <label className="mb-1.5 block font-semibold text-stone-900">{t('admin.emailLang')} *</label>
+            <select value={newReservation.lang} onChange={e => setNewReservation(p => ({ ...p, lang: e.target.value }))} className={inputClass}>
+              <option value="cs">{t('admin.emailLang.cs')}</option>
+              <option value="en">{t('admin.emailLang.en')}</option>
+            </select>
+          </div>
           <button
             type="submit"
             disabled={isCreating}
@@ -377,6 +387,14 @@ export default function AdminDashboardClient({ reservations: initialReservations
               <label className="mb-1.5 block font-semibold text-stone-900">{t('admin.newReservation.dateTo')} *</label>
               <input type="date" required min={editReservation.dateFrom ? nextDayStr(editReservation.dateFrom) : nextDayStr(localDateStr())} value={editReservation.dateTo} onChange={e => setEditReservation(p => p && ({ ...p, dateTo: e.target.value }))} className={inputClass} />
             </div>
+          </div>
+          <div>
+            <label className="mb-1.5 block font-semibold text-stone-900">{t('admin.emailLang')} *</label>
+            <select value={editReservation.lang} onChange={e => setEditReservation(p => p && ({ ...p, lang: e.target.value }))} className={inputClass}>
+              <option value="">{t('admin.emailLang.both')}</option>
+              <option value="cs">{t('admin.emailLang.cs')}</option>
+              <option value="en">{t('admin.emailLang.en')}</option>
+            </select>
           </div>
           <label className="flex min-h-11 items-center gap-3 text-stone-900 cursor-pointer">
             <input type="checkbox" checked={notifyGuest} onChange={e => setNotifyGuest(e.target.checked)} className="h-5 w-5 accent-brand" />

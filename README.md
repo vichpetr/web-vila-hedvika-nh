@@ -26,10 +26,10 @@ Triggery jsou definované v `apps/cron/wrangler.jsonc`, obsluha v `apps/cron/src
 |---|---|
 | `*/5 * * * *` | Synchronizace plateb z Fio |
 | `0 9 * * *` | Děkovné e-maily, sync plateb, payment lifecycle, úklid QR kódů v R2 |
-| `15 3 * * 1` | Retence auditního logu — maže záznamy starší 30 dní |
+| `15 3 * * 1` | Retence — maže auditní log starší 30 dní a záznamy o e-mailech starší 12 měsíců |
 
 Každou úlohu lze spustit i ručně přes HTTP s `CRON_SECRET`
-(`/fio`, `/payment-lifecycle`, `/audit-cleanup`) na adrese Workeru `workers.dev`, veřejné domény je neobsluhují.
+(`/fio`, `/payment-lifecycle`, `/audit-cleanup`, `/delivery-reports`) na adrese Workeru `workers.dev`, veřejné domény je neobsluhují.
 
 ## Instalace a vývoj
 
@@ -75,8 +75,10 @@ npx wrangler preview base-config secret put CRON_SECRET
 npx wrangler secret list
 ```
 
-Bez `SMTP_PASSWORD` se e-maily neposílají a nikde se to nehlásí; v preview proto záměrně
-chybí. Neúspěšné odeslání je vidět v logu administrace jako `Failed: …`.
+Bez `SMTP_PASSWORD` se e-maily neposílají. Každý pokus, i neúspěšný, je v administraci
+na stránce Odeslané e-maily (tabulka `email_log`). Stejným heslem se cron jednou za hodinu
+přihlásí do schránky odesílatele přes IMAP a podle vrácených zpráv označí nedoručené
+e-maily; server je `SMTP_HOST` s `imap.` místo `smtp.`, jiný jde nastavit v `IMAP_HOST`.
 
 Kromě secrets z tabulky potřebuje web i `GOOGLE_CLIENT_ID`,
 `GOOGLE_SERVICE_ACCOUNT_EMAIL` a `GOOGLE_CALENDAR_ID`.

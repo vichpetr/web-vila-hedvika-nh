@@ -1,11 +1,13 @@
-import { isMailerConfigured, sendEmail } from '@vila-hedvika/shared/mailer';
+import { isMailerConfigured } from '@vila-hedvika/shared/mailer';
+import { sendReservationEmail, sendToGuestAndAdmins } from '@vila-hedvika/shared/reservation-email';
+import { processDeliveryReports } from '@vila-hedvika/shared/delivery-reports';
 import {
-  getThankYouEmailHtml,
-  getPaidEmailHtml,
   decrypt,
   fetchFioTransactionsByPeriod,
   logAudit,
   purgeAuditLogs,
+  purgeEmailLog,
+  EMAIL_LOG_RETENTION_MONTHS,
   AUDIT_LOG_RETENTION_DAYS,
   getCachedReviewsData,
   refreshReviewsCache,
@@ -73,6 +75,8 @@ export default {
     } else {
       // All other triggers (e.g. every 5-10 minutes) only sync payments
       ctx.waitUntil(this.processFioPayments(env));
+      // Once an hour is enough for returned e-mails.
+      if (new Date(event.scheduledTime).getUTCMinutes() < 5) ctx.waitUntil(this.checkDeliveryReports(env));
     }
   },
 
@@ -183,6 +187,11 @@ export default {
       return new Response('Payment lifecycle processed');
     }
 
+    if (url.pathname === '/delivery-reports') {
+      await this.checkDeliveryReports(env);
+      return new Response('Delivery reports processed');
+    }
+
     if (url.pathname === '/audit-cleanup') {
       await this.cleanupAuditLogs(env);
       return new Response('Audit log cleanup processed');
@@ -244,14 +253,14 @@ export default {
         let reservationId: number | null = null;
         if (t.variableSymbol) {
            const res = await db.prepare(
-             "SELECT id, status, price, email, first_name, last_name, date_from, date_to FROM reservations WHERE variable_symbol = ? AND status = 'reserved'"
+             "SELECT * FROM reservations WHERE variable_symbol = ? AND status = 'reserved'"
            ).bind(t.variableSymbol).first() as any;
            
            if (res && Math.abs(res.price - t.amount) < 0.01) {
              reservationId = res.id;
              pairedCount++;
              await db.prepare("UPDATE reservations SET status = 'paid' WHERE id = ?").bind(res.id).run();
-             await this.sendPaymentReceivedEmail(env, res);
+             await sendToGuestAndAdmins(env, db, 'paid', res);
            }
         }
 
@@ -270,60 +279,6 @@ export default {
 
     } catch (e: any) {
       await logAudit(db, 'fio_api', `Sync critical error: ${e.message}`);
-    }
-  },
-
-  /**
-   * Send bilingual payment confirmation email to the guest (including the
-   * post-payment info, e.g. the key box code) and a copy to the admins.
-   */
-  async sendPaymentReceivedEmail(env: Env, res: any): Promise<void> {
-    if (!isMailerConfigured(env)) return;
-
-    try {
-
-      const { results: infoRows } = await env.DB.prepare(
-        "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
-      ).all();
-      const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
-
-      const emailData = {
-        firstName: res.first_name,
-        lastName: res.last_name,
-        email: res.email,
-        phone: res.phone,
-        dateFrom: res.date_from,
-        dateTo: res.date_to,
-        totalPrice: res.price || 0,
-        variableSymbol: res.variable_symbol || '',
-        baseUrl: env.APP_URL || 'https://www.vila-hedvika.net',
-        paidInfoCs: infoMap['paid_email_info_cs'] || '',
-        paidInfoEn: infoMap['paid_email_info_en'] || '',
-        contactPhone: (infoMap['contact_phone'] || '').trim() || undefined,
-      };
-
-      const emailResponse = await getPaidEmailHtml(emailData);
-
-      await sendEmail(env, {
-        to: [res.email],
-        subject: `Platba přijata / Payment received: Vila Hedvika`,
-        html: emailResponse.html,
-      });
-
-      await logAudit(env.DB, 'email', `Sent: Payment confirmation to ${res.email}`, { reservationId: res.id, vs: res.variable_symbol });
-
-      const { results: admins } = await env.DB.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
-      const adminEmails = (admins || []).map(a => a.email);
-      if (adminEmails.length > 0) {
-        await sendEmail(env, {
-          to: adminEmails,
-          subject: `PLATBA PŘIJATA: ${res.first_name} ${res.last_name}`,
-          html: emailResponse.html,
-        });
-        await logAudit(env.DB, 'email', `Sent: Payment confirmation copy to admins`, { reservationId: res.id });
-      }
-    } catch (e: any) {
-      await logAudit(env.DB, 'email', `Failed: Payment confirmation to ${res.email}: ${e.message}`, { reservationId: res.id });
     }
   },
 
@@ -365,8 +320,6 @@ export default {
 
     if (pendingThankYous.length === 0) return;
 
-    const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
-    const contactPhone = phoneRow?.value?.trim() || undefined;
     if (!isMailerConfigured(env)) return;
 
     for (const res of pendingThankYous) {
@@ -378,33 +331,21 @@ export default {
       ).bind(res.id).run();
       if (!claim.meta || claim.meta.changes === 0) continue;
 
-      try {
-        const emailData = {
-          firstName: res.first_name,
-          lastName: res.last_name,
-          email: res.email,
-          phone: res.phone,
-          dateFrom: res.date_from,
-          dateTo: res.date_to,
-          totalPrice: res.price || 0,
-          variableSymbol: res.variable_symbol || '',
-          baseUrl: env.APP_URL || 'https://www.vila-hedvika.net',
-          contactPhone
-        };
-
-        const emailResponse = await getThankYouEmailHtml(emailData);
-        await sendEmail(env, {
-          to: [res.email],
-          subject: `Děkujeme za Vaši návštěvu / Thank you for your visit: Vila Hedvika`,
-          html: emailResponse.html,
-        });
-
-        await logAudit(db, 'email', `Sent: Thank you email to ${res.email}`, { reservationId: res.id });
-      } catch (e: any) {
+      if (!await sendReservationEmail(env, db, 'thank-you', 'guest', res)) {
         // Release the claim so the next run can retry.
         await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
-        await logAudit(db, 'email', `Failed: Thank you email to ${res.email}: ${e.message}`, { reservationId: res.id });
       }
+    }
+  },
+
+  /** Marks e-mails that came back as undeliverable (or were confirmed as delivered). */
+  async checkDeliveryReports(env: Env): Promise<void> {
+    if (!env.DB || !isMailerConfigured(env)) return;
+    try {
+      const updated = await processDeliveryReports(env, env.DB);
+      if (updated > 0) console.log(`Delivery reports: ${updated} e-mails updated`);
+    } catch (e: any) {
+      await logAudit(env.DB, 'system', `Delivery reports check failed: ${e.message}`);
     }
   },
 
@@ -426,7 +367,8 @@ export default {
   },
 
   /**
-   * Audit log retention: delete entries older than AUDIT_LOG_RETENTION_DAYS.
+   * Audit log retention: delete entries older than AUDIT_LOG_RETENTION_DAYS, and
+   * e-mail records older than EMAIL_LOG_RETENTION_MONTHS.
    * Runs weekly — the 5-minute Fio trigger alone writes ~9k rows a month.
    */
   async cleanupAuditLogs(env: Env): Promise<void> {
@@ -441,6 +383,10 @@ export default {
           'system',
           `Audit cleanup: Deleted ${deletedCount} entries older than ${AUDIT_LOG_RETENTION_DAYS} days`
         );
+      }
+      const deletedEmails = await purgeEmailLog(db);
+      if (deletedEmails > 0) {
+        await logAudit(db, 'system', `E-mail log cleanup: Deleted ${deletedEmails} entries older than ${EMAIL_LOG_RETENTION_MONTHS} months`);
       }
     } catch (e: any) {
       await logAudit(db, 'system', `Audit cleanup error: ${e.message}`);

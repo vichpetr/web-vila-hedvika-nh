@@ -19,6 +19,10 @@ export const bookingSchema = z.object({
   bookingToken: z.string().optional(),
   // Cloudflare Turnstile response; verified server-side when the secret is configured.
   turnstileToken: z.string().optional(),
+  // Language of the website the guest booked in; e-mails follow it.
+  lang: z.enum(['cs', 'en']).optional(),
+  // Consent to tracking whether the guest opens our e-mails.
+  openTrackingConsent: z.boolean().optional(),
 });
 
 export type BookingInput = z.infer<typeof bookingSchema>;

@@ -122,6 +122,17 @@ export default async function RulesPage({
         </div>
       </section>
 
+      <section id="emails" className="border-t border-stone-200 bg-white py-14 lg:py-20">
+        <div className={container}>
+          <div className="max-w-[72ch]">
+            <h2 className="text-2xl font-bold tracking-tight text-stone-900 lg:text-3xl">{t('rules.emailsTitle')}</h2>
+            {t('rules.emailsText').split('\n').map(text => (
+              <p key={text} className="mt-4 text-lg leading-relaxed text-stone-700">{text}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="bg-tint py-14 lg:py-16">
         <div className={`${container} grid items-center gap-8 lg:grid-cols-[2fr_auto] lg:gap-16`}>
           <div className="max-w-[62ch]">

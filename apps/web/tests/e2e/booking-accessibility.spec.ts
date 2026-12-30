@@ -60,12 +60,17 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('radio', { name: '2 osoby' })).toBeChecked();
   await page.keyboard.press('Tab');
+  await expect(page.getByRole('checkbox', { name: /Souhlasím, aby Vila Hedvika/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Více v podmínkách' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Potvrdit rezervaci' })).toBeFocused();
   const request = page.waitForRequest('**/api/booking');
   await page.keyboard.press('Enter');
   expect((await request).postDataJSON()).toMatchObject({
     firstName: 'Jan', lastName: 'Novak', email: 'jan@example.com',
     phone: '+420 777 666 555', guests: 2, dateFrom: '2026-07-10', dateTo: '2026-07-13',
+    lang: 'cs', openTrackingConsent: false,
   });
 
   const confirmation = page.getByRole('region', { name: /Rezervace byla úspěšně odeslána/ });

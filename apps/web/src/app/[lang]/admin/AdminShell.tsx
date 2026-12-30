@@ -32,6 +32,7 @@ export default function AdminShell({ lang, email, children }: Props) {
       title: t('admin.nav.web'),
       items: [
         { href: `${base}/settings`, label: t('admin.nav.settings') },
+        { href: `${base}/emails/sent`, label: t('admin.tabs.sentEmails') },
         { href: `${base}/emails`, label: t('admin.tabs.emails') },
       ],
     },

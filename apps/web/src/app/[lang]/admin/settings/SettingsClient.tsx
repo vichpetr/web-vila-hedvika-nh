@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
-import { COLOR_SCHEMES, findScheme, schemeVars } from '@/lib/colorSchemes';
+import { COLOR_SCHEMES, findScheme, schemeVars } from '@vila-hedvika/shared/color-schemes';
 import { toast } from '@/components/Toaster';
 import { isValidCzechBankAccount } from '@vila-hedvika/shared';
 

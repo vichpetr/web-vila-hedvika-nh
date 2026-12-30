@@ -1,6 +1,7 @@
 import { getDB } from "./cloudflare";
+import { DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL, parseDaysSetting } from "@vila-hedvika/shared";
 import { NAP } from "./business";
-import { findScheme, type ColorScheme } from "./colorSchemes";
+import { findScheme, type ColorScheme } from "@vila-hedvika/shared/color-schemes";
 import { REVIEWS_API_URL } from "./images";
 
 /**
@@ -42,6 +43,12 @@ export async function getCheckTimes(): Promise<{ checkin: string; checkout: stri
     }
   }
   return result;
+}
+
+/** Days before arrival by which the stay must be paid; until then the guest cancels for free. */
+export async function getPaymentDueDays(): Promise<number> {
+  const row = await getDB()?.prepare("SELECT value FROM settings WHERE key = 'payment_due_days_before_arrival'").first() as { value: string } | null | undefined;
+  return parseDaysSetting(row?.value, DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL);
 }
 
 /** Admin-managed season as "MM-DD" (settings keys `season_start` / `season_end`), same defaults as /api/availability. */

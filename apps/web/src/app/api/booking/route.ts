@@ -6,8 +6,6 @@ import {
   parsePercentSetting,
   DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT,
   generateVariableSymbol,
-  getClientEmailHtml,
-  getAdminEmailHtml,
   verifyBookingToken,
   toDateOnly,
   daysBetween,
@@ -17,7 +15,7 @@ import {
   DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
   CONTACT_PHONE
 } from "@vila-hedvika/shared";
-import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
+import { sendToGuestAndAdmins } from "@vila-hedvika/shared/reservation-email";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +52,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    const { firstName, lastName, email, phone, guests, dateFrom, dateTo, bookingToken, turnstileToken } = result.data;
+    const { firstName, lastName, email, phone, guests, dateFrom, dateTo, bookingToken, turnstileToken, lang, openTrackingConsent } = result.data;
     const { user } = await validateRequest();
 
     const runtime = getRuntime();
@@ -64,6 +62,7 @@ export async function POST(request: Request) {
     let googleEventId = '';
     let userId = user?.id || null;
     let qrCodeUrl = '';
+    let reservationId: number | null = null;
     let bankAccount = '';
     const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
@@ -190,71 +189,19 @@ export async function POST(request: Request) {
         }
       }
 
-      await db.prepare(
-        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, guests, date_from, date_to, status, price, variable_symbol, google_event_id, source, exempt_from_auto_cancel, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-      ).bind(userId, firstName, lastName, email, phone, guests, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, source, exemptFromAutoCancel ? 1 : 0, new Date().toISOString()).run();
+      const now = new Date().toISOString();
+      // Consent can only come from the guest, never from an admin filling in the form.
+      const consentAt = openTrackingConsent && !isAdmin ? now : null;
+      const inserted = await db.prepare(
+        'INSERT INTO reservations (user_id, first_name, last_name, email, phone, guests, date_from, date_to, status, price, variable_symbol, google_event_id, source, exempt_from_auto_cancel, lang, open_tracking_consent_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).bind(userId, firstName, lastName, email, phone, guests, dateFrom, dateTo, 'reserved', totalPrice, variableSymbol, googleEventId, source, exemptFromAutoCancel ? 1 : 0, lang ?? null, consentAt, now).run();
+      reservationId = inserted.meta.last_row_id;
     }
 
-    // Email
-    if (isMailerConfigured(runtime.env)) {
+    if (reservationId) {
       await runInBackground(async () => {
-        try {
-          let templateCs = '';
-          let templateEn = '';
-
-          if (db) {
-            const { results: allSettings } = await db.prepare("SELECT * FROM settings WHERE key IN ('email_template', 'email_template_en')").all();
-            const sMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
-            templateCs = sMap['email_template'] || '';
-            templateEn = sMap['email_template_en'] || '';
-          }
-
-          const emailData = {
-            firstName,
-            lastName,
-            email,
-            phone,
-            guests,
-            dateFrom,
-            dateTo,
-            totalPrice,
-            variableSymbol,
-            baseUrl,
-            bankAccount,
-            templateCs,
-            templateEn,
-            qrCodeUrl,
-            paymentDueDate,
-            contactPhone
-          };
-
-          // Send to client
-          const clientEmail = await getClientEmailHtml(emailData);
-          await sendEmailLogged(runtime.env, db, 'Booking confirmation', {
-            to: [email],
-            subject: `Potvrzení přijetí rezervace: Vila Hedvika`,
-            html: clientEmail.html,
-            attachments: clientEmail.attachments,
-          });
-
-          // Send to admins
-          if (db) {
-            const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
-            const adminEmails = admins.map(a => a.email);
-
-            if (adminEmails.length > 0) {
-              const adminEmail = await getAdminEmailHtml(emailData);
-              await sendEmailLogged(runtime.env, db, 'New booking notice', {
-                to: adminEmails,
-                subject: `NOVÁ REZERVACE: ${firstName} ${lastName}`,
-                html: adminEmail.html,
-                attachments: adminEmail.attachments,
-              });
-            }
-          }
-        } catch (e) {
-          console.error('Email error:', e);
-        }
+        const reservation = await db.prepare("SELECT * FROM reservations WHERE id = ?").bind(reservationId).first();
+        await sendToGuestAndAdmins(runtime.env, db, 'booking', reservation, { qrCodeUrl: qrCodeUrl || undefined, paymentDueDate });
       });
     }
 
