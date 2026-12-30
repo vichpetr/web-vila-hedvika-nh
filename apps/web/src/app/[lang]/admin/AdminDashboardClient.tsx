@@ -37,7 +37,17 @@ const nextDayStr = (dateStr: string) => {
   return localDateStr(d);
 };
 
-type Filter = 'upcoming' | 'unpaid' | 'past' | 'cancelled';
+type Filter = 'all' | 'upcoming' | 'unpaid' | 'past' | 'cancelled';
+
+const FILTERS: Record<'overview' | 'list', Filter[]> = {
+  overview: ['upcoming', 'unpaid', 'past', 'cancelled'],
+  list: ['all', 'upcoming', 'unpaid', 'past', 'cancelled'],
+};
+
+/** Empty string = open end; both empty = no date filter. */
+interface Period { from: string; to: string }
+const ALL_TIME: Period = { from: '', to: '' };
+const yearPeriod = (year: string): Period => ({ from: `${year}-01-01`, to: `${year}-12-31` });
 
 const OVERVIEW_ROWS = 5;
 
@@ -64,7 +74,8 @@ export default function AdminDashboardClient({ reservations: initialReservations
   const [editReservation, setEditReservation] = useState<EditState | null>(null);
   const [notifyGuest, setNotifyGuest] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
-  const [filter, setFilter] = useState<Filter>('upcoming');
+  const [filter, setFilter] = useState<Filter>(view === 'list' ? 'all' : 'upcoming');
+  const [period, setPeriod] = useState<Period>(view === 'list' ? yearPeriod(today.slice(0, 4)) : ALL_TIME);
   const [statusChange, setStatusChange] = useState<{ reservation: any; status: string } | null>(null);
   const router = useRouter();
 
@@ -233,12 +244,19 @@ export default function AdminDashboardClient({ reservations: initialReservations
   const telOf = (res: any) => `tel:${String(res.phone || '').replace(/\s/g, '')}`;
 
   const active = reservations.filter(r => r.status !== 'cancelled' && day(r.date_to) >= today);
+  // A stay belongs to the period when any part of it does, so New Year's stays show in both years.
+  const inPeriod = (r: any) => (!period.from || day(r.date_to) >= period.from) && (!period.to || day(r.date_from) <= period.to);
   const lists: Record<Filter, any[]> = {
-    upcoming: active,
-    unpaid: active.filter(r => r.status === 'reserved'),
-    past: reservations.filter(r => r.status !== 'cancelled' && day(r.date_to) < today).reverse(),
-    cancelled: reservations.filter(r => r.status === 'cancelled').reverse(),
+    all: reservations.filter(inPeriod).reverse(),
+    upcoming: active.filter(inPeriod),
+    unpaid: active.filter(r => r.status === 'reserved' && inPeriod(r)),
+    past: reservations.filter(r => r.status !== 'cancelled' && day(r.date_to) < today && inPeriod(r)).reverse(),
+    cancelled: reservations.filter(r => r.status === 'cancelled' && inPeriod(r)).reverse(),
   };
+  const years = [...new Set([today.slice(0, 4), ...reservations.flatMap(r => [day(r.date_from).slice(0, 4), day(r.date_to).slice(0, 4)])])].filter(Boolean).sort().reverse();
+  const periodYear = years.find(y => yearPeriod(y).from === period.from && yearPeriod(y).to === period.to);
+  const hasPeriod = !!(period.from || period.to);
+  const hiddenUpcoming = active.length - lists.upcoming.length;
   const next = active[0];
   const rows = view === 'overview' ? lists[filter].slice(0, OVERVIEW_ROWS) : lists[filter];
 
@@ -451,12 +469,47 @@ export default function AdminDashboardClient({ reservations: initialReservations
 
       <section className="panel" aria-label={t('admin.tabs.reservations')}>
         <div className="flex items-center gap-2.5 overflow-x-auto p-4">
-          {(['upcoming', 'unpaid', 'past', 'cancelled'] as const).map(key => (
+          {FILTERS[view].map(key => (
             <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={`btn shrink-0 px-4 ${filter === key ? 'btn-primary' : 'btn-outline'}`}>
               {t(`admin.filter.${key}`)} ({lists[key].length})
             </button>
           ))}
         </div>
+        {view === 'list' && (
+          <div className="grid grid-cols-2 items-end gap-3 border-t border-stone-200 p-4 sm:flex sm:flex-wrap">
+            <label className="col-span-2 font-semibold text-stone-900">
+              <span className="mb-1.5 block">{t('admin.period.label')}</span>
+              <select
+                className="field font-normal sm:w-52"
+                value={periodYear ?? (hasPeriod ? 'custom' : 'all')}
+                onChange={e => setPeriod(e.target.value === 'all' ? ALL_TIME : yearPeriod(e.target.value))}
+              >
+                <option value="all">{t('admin.period.all')}</option>
+                {years.map(y => <option key={y} value={y}>{y}</option>)}
+                {hasPeriod && !periodYear && <option value="custom">{t('admin.period.custom')}</option>}
+              </select>
+            </label>
+            <label className="min-w-0 font-semibold text-stone-900">
+              <span className="mb-1.5 block">{t('admin.period.from')}</span>
+              <input type="date" max={period.to || undefined} value={period.from} onChange={e => setPeriod(p => ({ ...p, from: e.target.value }))} className="field font-normal sm:w-44" />
+            </label>
+            <label className="min-w-0 font-semibold text-stone-900">
+              <span className="mb-1.5 block">{t('admin.period.to')}</span>
+              <input type="date" min={period.from || undefined} value={period.to} onChange={e => setPeriod(p => ({ ...p, to: e.target.value }))} className="field font-normal sm:w-44" />
+            </label>
+            {(hasPeriod || filter !== 'all') && (
+              <button type="button" onClick={() => { setFilter('all'); setPeriod(ALL_TIME); }} className="btn btn-outline col-span-2">
+                {t('admin.period.reset')}
+              </button>
+            )}
+          </div>
+        )}
+        {view === 'list' && hiddenUpcoming > 0 && (filter === 'all' || filter === 'upcoming' || filter === 'unpaid') && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-tint px-4 py-3 text-stone-900">
+            <p>{t('admin.period.hidden').replace('{count}', String(hiddenUpcoming))}</p>
+            <button type="button" onClick={() => { setFilter('upcoming'); setPeriod(ALL_TIME); }} className="btn btn-outline">{t('admin.period.showHidden')}</button>
+          </div>
+        )}
         {rows.length === 0 ? (
           <p className="border-t border-stone-200 px-4 py-10 text-center text-stone-500">{t('admin.list.empty')}</p>
         ) : (
