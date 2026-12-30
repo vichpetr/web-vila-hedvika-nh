@@ -26,7 +26,7 @@ test('timed google event occupies days by date, not shifted', async ({ page }) =
     await page.waitForTimeout(80);
   }
   const cal = page.locator('.calendar-month').first();
-  const cell = (n: string) => cal.locator('div', { hasText: new RegExp(`^${n}$`) }).last();
+  const cell = (n: string) => cal.locator('button', { hasText: new RegExp(`^${n}$`) }).last();
   const cursor = (n: string) => cell(n).evaluate(el => getComputedStyle(el).cursor);
 
   // Occupied days are cursor-not-allowed; a free/bookable day is cursor-pointer.

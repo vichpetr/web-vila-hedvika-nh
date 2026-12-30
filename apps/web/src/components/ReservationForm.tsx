@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { getTranslations } from '@/i18n/utils';
 import Turnstile from './Turnstile';
-import { toast } from './Toaster';
 import { Loader2, CheckCircle2 } from 'lucide-react';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
@@ -23,9 +22,11 @@ interface Props {
   endDate: string | null;
   /** Admin-issued bypass token — allows short-notice bookings. */
   bookingToken?: string | null;
+  onSuccess: () => void;
+  onNewReservation: () => void;
 }
 
-export default function ReservationForm({ lang, startDate, endDate, bookingToken }: Props) {
+export default function ReservationForm({ lang, startDate, endDate, bookingToken, onSuccess, onNewReservation }: Props) {
   const t = getTranslations(lang as any);
   const containerRef = useRef<HTMLDivElement>(null);
   
@@ -39,7 +40,9 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [success, setSuccess] = useState<{ start: string; end: string; nights: number; total: number | null } | null>(null);
+  const [submitError, setSubmitError] = useState('');
+  const successRef = useRef<HTMLDivElement>(null);
   // Null until the API answers — showing a hardcoded default would quote the guest a
   // price that may not be the real one.
   const [pricePerNight, setPricePerNight] = useState<number | null>(null);
@@ -68,6 +71,10 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
       });
   }, []);
 
+  useEffect(() => {
+    if (success) successRef.current?.focus();
+  }, [success]);
+
   const diffNights = startDate && endDate
     ? Math.ceil(Math.abs(new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24))
     : 0;
@@ -92,6 +99,8 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
     if (TURNSTILE_SITE_KEY && !turnstileToken) newErrors.turnstile = t('booking.validation.captcha');
 
     setErrors(newErrors);
+    const firstInvalidField = Object.keys(newErrors)[0];
+    if (firstInvalidField) document.getElementById(firstInvalidField)?.focus();
     return Object.keys(newErrors).length === 0;
   };
 
@@ -99,6 +108,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
     e.preventDefault();
     if (!validate()) return;
 
+    setSubmitError('');
     setIsLoading(true);
     try {
       const response = await fetch('/api/booking', {
@@ -115,20 +125,16 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
       });
 
       if (response.ok) {
-        setSuccess(true);
-        setTimeout(() => {
-          setSuccess(false);
-          setFormData({ firstName: '', lastName: '', email: '', phone: '', guests: '' });
-          window.dispatchEvent(new CustomEvent('reservation-completed'));
-        }, 5000);
+        setSuccess({ start: startDate!, end: endDate!, nights: diffNights, total: totalPrice });
+        onSuccess();
       } else {
         const res = await response.json() as { message?: string };
-        toast(res.message || 'Chyba při rezervaci', 'error');
+        setSubmitError(res.message || t('booking.error'));
         // Turnstile tokens are single-use — a failed submit needs a fresh one.
         setTurnstileReset(prev => prev + 1);
       }
-    } catch (err) {
-      toast('Chyba spojení', 'error');
+    } catch {
+      setSubmitError(t('booking.connectionError'));
     } finally {
       setIsLoading(false);
     }
@@ -146,7 +152,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
       {/* Arrival / departure summary — all trip info in one place (handy when the guest
           orders by phone). startDate = arrival, endDate = departure (morning after the
           last night). */}
-      {endDate && (
+      {endDate && !success && (
         <div className="bg-stone-800 text-white rounded-xl px-4 py-3 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-center gap-x-6 gap-y-1 text-center text-sm">
           <span>{t('calendar.arrival')}: <strong>{new Date(startDate).toLocaleDateString(t('common.locale'))}</strong> {t('calendar.after')} {checkinTime}</span>
           <span className="hidden sm:inline text-white/30">·</span>
@@ -159,9 +165,16 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
       )}
 
       {success ? (
-        <div className="bg-green-50 border border-green-100 p-8 rounded-xl text-center space-y-4">
-          <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto" />
-          <p className="text-green-800 font-medium">{t('booking.confirmed')}</p>
+        <div ref={successRef} tabIndex={-1} role="region" aria-labelledby="booking-confirmed" className="bg-green-50 border border-green-100 p-8 rounded-xl text-center space-y-4">
+          <CheckCircle2 aria-hidden="true" className="h-12 w-12 text-green-500 mx-auto" />
+          <p id="booking-confirmed" className="text-green-800 font-medium">{t('booking.confirmed')}</p>
+          <div className="space-y-2 text-sm">
+            <p>{t('calendar.arrival')}: {new Date(success.start).toLocaleDateString(t('common.locale'))}</p>
+            <p>{t('calendar.departure')}: {new Date(success.end).toLocaleDateString(t('common.locale'))}</p>
+            <p>{success.nights} {t(`common.night.${success.nights === 1 ? '1' : (success.nights < 5 ? '2_4' : '5_plus')}` as any)}</p>
+            <p>{t('booking.totalPrice')}: {success.total != null ? `${success.total.toLocaleString(t('common.locale'))} ${t('common.currency')}` : t('rules.priceOnRequest')}</p>
+          </div>
+          <button type="button" onClick={onNewReservation} className="bg-stone-800 text-white px-6 py-3 rounded-md font-semibold hover:bg-stone-700">{t('booking.newReservation')}</button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -174,17 +187,17 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                     <>
                       <span className="text-2xl font-bold text-stone-900">{totalPrice.toLocaleString(t('common.locale'))}</span>
                       <span className="text-stone-900 font-bold ml-1">{t('common.currency')}</span>
-                      <div className="text-[10px] text-stone-500">
+                      <div className="text-xs text-stone-500">
                         {diffNights} {t(`common.night.${diffNights === 1 ? '1' : (diffNights > 1 && diffNights < 5 ? '2_4' : '5_plus')}` as any)} × {pricePerNight} {t('common.currency')}
                       </div>
                       {surchargeAmount > 0 && (
                         <>
-                          <div className="text-[10px] text-amber-600 font-medium">
+                          <div className="text-xs text-amber-600 font-medium">
                             {t('booking.singleNightSurcharge').replace('{pct}', String(surchargePct))} +{surchargeAmount.toLocaleString(t('common.locale'))} {t('common.currency')}
                           </div>
                           {/* The guest hasn't committed to more nights yet — nudge that a
                               longer stay drops the overhead surcharge. */}
-                          <div className="text-[10px] text-green-600 mt-0.5">
+                          <div className="text-xs text-green-600 mt-0.5">
                             {t('booking.singleNightHint')}
                           </div>
                         </>
@@ -203,7 +216,10 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
               <label htmlFor="firstName" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.firstName')} *</label>
               <input 
                 type="text" 
-                id="firstName" 
+                id="firstName"
+                autoComplete="given-name"
+                aria-invalid={!!errors.firstName}
+                aria-describedby={errors.firstName ? 'firstName-error' : undefined}
                 value={formData.firstName}
                 onChange={e => {
                   setFormData(prev => ({ ...prev, firstName: e.target.value }));
@@ -214,13 +230,16 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                   errors.firstName ? "border-red-500" : "border-stone-300"
                 )} 
               />
-              {errors.firstName && <p className="text-red-500 text-[10px] mt-1">{errors.firstName}</p>}
+              {errors.firstName && <p id="firstName-error" className="text-red-500 text-xs mt-1">{errors.firstName}</p>}
             </div>
             <div>
               <label htmlFor="lastName" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.lastName')} *</label>
               <input 
                 type="text" 
-                id="lastName" 
+                id="lastName"
+                autoComplete="family-name"
+                aria-invalid={!!errors.lastName}
+                aria-describedby={errors.lastName ? 'lastName-error' : undefined}
                 value={formData.lastName}
                 onChange={e => {
                   setFormData(prev => ({ ...prev, lastName: e.target.value }));
@@ -231,7 +250,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                   errors.lastName ? "border-red-500" : "border-stone-300"
                 )} 
               />
-              {errors.lastName && <p className="text-red-500 text-[10px] mt-1">{errors.lastName}</p>}
+              {errors.lastName && <p id="lastName-error" className="text-red-500 text-xs mt-1">{errors.lastName}</p>}
             </div>
           </div>
           
@@ -239,8 +258,11 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
             <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
             <input 
               type="email" 
-              id="email" 
-              placeholder="email@priklad.cz"
+              id="email"
+              autoComplete="email"
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'email-error' : undefined}
+              placeholder={t('booking.emailPlaceholder')}
               value={formData.email}
               onChange={e => {
                 setFormData(prev => ({ ...prev, email: e.target.value }));
@@ -251,15 +273,19 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                 errors.email ? "border-red-500" : "border-stone-300"
               )} 
             />
-            {errors.email && <p className="text-red-500 text-[10px] mt-1">{errors.email}</p>}
+            {errors.email && <p id="email-error" className="text-red-500 text-xs mt-1">{errors.email}</p>}
           </div>
           
           <div>
             <label htmlFor="phone" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
             <input 
               type="tel" 
-              id="phone" 
-              placeholder="+420 123 456 789"
+              id="phone"
+              autoComplete="tel"
+              inputMode="tel"
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? 'phone-error' : undefined}
+              placeholder={t('booking.phonePlaceholder')}
               value={formData.phone}
               onChange={e => {
                 setFormData(prev => ({ ...prev, phone: e.target.value }));
@@ -270,13 +296,15 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                 errors.phone ? "border-red-500" : "border-stone-300"
               )} 
             />
-            {errors.phone && <p className="text-red-500 text-[10px] mt-1">{errors.phone}</p>}
+            {errors.phone && <p id="phone-error" className="text-red-500 text-xs mt-1">{errors.phone}</p>}
           </div>
 
           <div>
             <label htmlFor="guests" className="block text-sm font-medium text-stone-700 mb-1">{t('booking.guests')} *</label>
             <select
               id="guests"
+              aria-invalid={!!errors.guests}
+              aria-describedby={errors.guests ? 'guests-error' : undefined}
               value={formData.guests}
               onChange={e => {
                 setFormData(prev => ({ ...prev, guests: e.target.value }));
@@ -295,7 +323,7 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                 </option>
               ))}
             </select>
-            {errors.guests && <p className="text-red-500 text-[10px] mt-1">{errors.guests}</p>}
+            {errors.guests && <p id="guests-error" className="text-red-500 text-xs mt-1">{errors.guests}</p>}
           </div>
 
           {TURNSTILE_SITE_KEY && (
@@ -309,9 +337,11 @@ export default function ReservationForm({ lang, startDate, endDate, bookingToken
                   if (token) setErrors(prev => ({ ...prev, turnstile: '' }));
                 }}
               />
-              {errors.turnstile && <p className="text-red-500 text-[10px] mt-1 text-center">{errors.turnstile}</p>}
+              {errors.turnstile && <p role="alert" className="text-red-500 text-xs mt-1 text-center">{errors.turnstile}</p>}
             </div>
           )}
+
+          {submitError && <p role="alert" className="text-red-500 text-xs">{submitError}</p>}
 
           <button
             type="submit"
