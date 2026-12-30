@@ -3,7 +3,7 @@
 // visitor back to the preview named in the OAuth state. The authorization code is useless on
 // its own: the preview still needs the client secret and the PKCE verifier from its cookie.
 
-export const PREVIEW_LOGIN_PATH = '/auth/google-preview';
+export const PREVIEW_LOGIN_PATH = '/google-preview';
 
 const PREVIEW_HOST = /^[a-z0-9-]+-web-vila-hedvika-nh\.petr-c3c\.workers\.dev$/;
 
