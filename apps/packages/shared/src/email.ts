@@ -408,7 +408,7 @@ export async function getThankYouEmailHtml(data: EmailData): Promise<EmailRespon
   // Direct "write a review" links (open the review form straight away), not a search
   // panel. Google uses the Place ID; Mapy.cz/Firmy.cz uses the owner's profile.
   const googleReviewLink = 'https://search.google.com/local/writereview?placeid=ChIJU7TWIxOVDUcRxoClJg7byT0';
-  const mapyReviewLink = 'https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html';
+  const mapyReviewLink = 'https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html';
 
   const buttonStyle = `display: inline-block; background-color: ${colors.primary}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 600; font-size: 14px;`;
 

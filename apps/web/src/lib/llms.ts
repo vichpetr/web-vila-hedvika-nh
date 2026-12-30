@@ -16,7 +16,7 @@ export const buildLlmsMd = (
 Celý dům k pronájmu v podzámčí „českého Versailles". Citlivě zrekonstruovaný dům z počátku 20. století v srdci Nových Hradů, ideální pro rodinnou dovolenou, setkání s přáteli nebo klidný únik z velkoměsta.
 
 Adresa: Nové Hrady 118, 539 45 Nové Hrady, Pardubický kraj, Česko.
-Kapacita: 2 ložnice, až 6 osob. Pronajímá se celý objekt pouze pro vás.
+Kapacita: až 6 osob, 1 ložnice (3 lůžka) a 3 lůžka ve společné místnosti s kuchyní a obývákem. Pronajímá se celý objekt pouze pro vás.
 Cena: 1 700 Kč za noc za celý objekt. Cena je konečná. Rezervace na jednu noc je možná s příplatkem za režijní náklady (úklid, výměna prádla).
 Check-in: od ${checkinTime}. Check-out: do ${checkoutTime}. Zákaz kouření, domácí mazlíčci nejsou povoleni.
 Hodnocení hostů: 4,2 z 5 (Google 4,7 / Mapy.cz 2,5).
@@ -38,16 +38,19 @@ Kontakt: info@vila-hedvika.net, telefon ${contactPhone}
 ## Recenze
 - Živé recenze (JSON, Google + Mapy.cz): https://mcp.vila-hedvika.net/reviews
 - Ohodnotit na Googlu: https://search.google.com/local/writereview?placeid=ChIJU7TWIxOVDUcRxoClJg7byT0
-- Ohodnotit na Mapy.cz: https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html
+- Ohodnotit na Mapy.cz: https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html
 
 ## Okolí a výlety
 Skalní město Toulovcovy maštale (pískovcový labyrint), zámek Nové Hrady („České Versailles", na dohled), Litomyšl (UNESCO, ~15 km), Polička, koupání v okolí. Tipy: https://www.vila-hedvika.net/cs/trips
+Okruhy v Toulovcových maštalích: https://www.vila-hedvika.net/cs/trips/toulovcovy-mastale
 
 ## Odkazy
 - Web: https://www.vila-hedvika.net
 - Google Maps: https://maps.app.goo.gl/uuHsmwkLFtiqAjdA7
 - Booking.com: https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html
 - Mikroregion Maštale: https://www.mastale.cz/cs/vila-hedvika
+- Facebook: https://www.facebook.com/profile.php?id=61598228758689
+- Instagram: https://www.instagram.com/vilahedvika.novehrady/
 `;
 
 /** Default rendering with the fallback phone — used where DB access is unavailable (middleware). */

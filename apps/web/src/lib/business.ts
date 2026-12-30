@@ -26,16 +26,22 @@ export const NAP = {
   longitude: 16.1425226,
   googleMapsUrl: "https://maps.app.goo.gl/uuHsmwkLFtiqAjdA7",
 
+  /** Own social profiles: linked from the footer and part of sameAs. */
+  socialProfiles: [
+    { name: "Facebook", url: "https://www.facebook.com/profile.php?id=61598228758689" },
+    { name: "Instagram", url: "https://www.instagram.com/vilahedvika.novehrady/" },
+  ],
+
   /** Owner-confirmed listings of THIS property. sameAs tells Google they are the
       same entity — verified to be the Nové Hrady villa, not a same-named one. */
   externalProfiles: [
     "https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html",
     "https://www.mastale.cz/cs/vila-hedvika",
-    "https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html",
+    "https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html",
   ],
 
-  /** Whole-property rental: 2 bedrooms, sleeps 6. */
-  numberOfBedrooms: 2,
+  /** Whole-property rental: 1 bedroom (3 beds) + 3 beds in the shared living room. */
+  numberOfBedrooms: 1,
   maxOccupancy: 6,
 
   checkinTime: "16:00",
@@ -121,7 +127,7 @@ export function buildLodgingSchema(opts: {
       longitude: NAP.longitude,
     },
     hasMap: NAP.googleMapsUrl,
-    sameAs: [NAP.googleMapsUrl, ...NAP.externalProfiles],
+    sameAs: [NAP.googleMapsUrl, ...NAP.externalProfiles, ...NAP.socialProfiles.map((p) => p.url)],
     numberOfRooms: NAP.numberOfBedrooms,
     petsAllowed: NAP.petsAllowed,
     smokingAllowed: NAP.smokingAllowed,

@@ -57,11 +57,18 @@ export default async function HomePage({
           <div className="max-w-3xl mx-auto prose prose-stone md:prose-lg text-stone-600 leading-relaxed space-y-6 text-center">
             <p className="text-base md:text-lg">{t('location.p1')}</p>
             <p className="text-base md:text-lg">{t('location.p2')}</p>
+            <p className="text-base md:text-lg">{t('location.p3')}</p>
           </div>
           <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
-            {[t('location.poi1'), t('location.poi2'), t('location.poi3')].map((poi, i) => (
-              <li key={i} className="bg-white border border-stone-200 rounded-xl p-5 text-center text-stone-800 font-semibold shadow-sm">
-                {poi}
+            {[
+              { label: t('location.poi1') },
+              { label: t('location.poi2'), href: `/${lang}/trips/toulovcovy-mastale` },
+              { label: t('location.poi3') },
+            ].map(({ label, href }) => (
+              <li key={label} className="bg-white border border-stone-200 rounded-xl p-5 text-center text-stone-800 font-semibold shadow-sm">
+                {href ? (
+                  <Link href={href} className="underline underline-offset-4 hover:text-stone-600 transition-colors">{label}</Link>
+                ) : label}
               </li>
             ))}
           </ul>

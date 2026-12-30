@@ -26,6 +26,13 @@ export default function Footer({ lang, phone }: { lang: string; phone?: string }
             </a>
           </p>
         </address>
+        <p className="mb-6 flex justify-center gap-6">
+          {NAP.socialProfiles.map((profile) => (
+            <a key={profile.name} href={profile.url} target="_blank" rel="noopener noreferrer" className="py-1 text-stone-300 hover:text-white transition-colors">
+              {profile.name}
+            </a>
+          ))}
+        </p>
         <p className="text-sm">
           &copy; {new Date().getFullYear()} {NAP.name}, {NAP.addressLocality}. {t('hero.subtitle')}
         </p>

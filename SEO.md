@@ -17,6 +17,9 @@ Tato větev řeší část v kódu. Zbytek jsou účty a profily mimo repozitá�
 | `priceRange` v JSON-LD (z `price_per_night`) | `lib/business.ts`, `lib/settings.ts` | Google zná cenovou hladinu |
 | Firmy.cz přidán do `sameAs` | `lib/business.ts` | Spáruje web s profilem na Seznam/Mapy.cz |
 | Lokální sekce „Kde Vila Hedvika stojí" | `[lang]/page.tsx`, `i18n/ui.ts` | Cílí „ubytování Litomyšl", „Toulovcovy Maštale", „České Versailles" |
+| Titulek a popisek úvodní stránky (`home.metaTitle`, `home.metaDescription`) | `i18n/ui.ts`, `[lang]/layout.tsx` | Cílí „ubytování Litomyšl“ (720 hledání měsíčně) a „vila hedvika nové hrady“ |
+| Stránka `/trips/toulovcovy-mastale` | `[lang]/trips/toulovcovy-mastale/page.tsx` | Cílí „toulovcovy maštale“ (6 600) a „toulovcovy maštale okruhy“ (330) |
+| Facebook a Instagram v `sameAs` a v patičce | `lib/business.ts`, `components/Footer.tsx` | Vyhledávače i hosté si spojí web s vlastními profily |
 | IndexNow klíč | `public/0b8bd4a41b38a1f0144fa42f9d0285ad.txt` | Připraveno pro okamžitou indexaci v Bing/Seznam |
 | Místo pro Bing ověření | `app/layout.tsx` (komentář) | Kam vložit `msvalidate.01`, pokud nepůjde import z GSC |
 
@@ -37,7 +40,7 @@ U ubytování na vesnici rozhoduje mapa a recenze, ne „modré odkazy".
 - **Aktivně sbírat recenze** — odkaz pro hosty: viz bod 8.
 
 ### 2. Firmy.cz / Mapy.cz
-Profil už existuje: <https://www.firmy.cz/detail/13481366-vila-hedvika-nove-hrady.html>
+Profil už existuje: <https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html>
 (nově je propojený přes `sameAs`).
 - Doplnit fotky, kategorii, popis s frází „Nové Hrady u Litomyšle".
 - Sbírat i tady recenze — u Seznamu mají velkou váhu.
@@ -86,7 +89,8 @@ Canonical to řeší měkce; 301 je čistší.
 
 ### 9. Zpětné odkazy (postupně)
 Cíl: ubytovací a turistické portály regionu.
-- <https://www.kudyznudy.cz> (CzechTourism — zdarma vložit místo/ubytování)
+- <https://www.kudyznudy.cz/aktivity/vila-hedvika-pohodovy-pobyt-v-srdci-novych-hradu> (zápis už existuje — odkaz
+  má vést na úvodní stránku webu, e-mail na info@vila-hedvika.net)
 - Turistický web Litomyšlska / města Litomyšl
 - <https://www.mastale.cz> (Toulovcovy Maštale — už na vás odkazuje, udržet)
 - Regionální ubytovací katalogy (e-chalupy, Českého dědictví UNESCO apod.)
