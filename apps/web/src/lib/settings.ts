@@ -1,5 +1,6 @@
 import { getDB } from "./cloudflare";
 import { NAP } from "./business";
+import { findScheme, type ColorScheme } from "./colorSchemes";
 import { REVIEWS_API_URL } from "./images";
 
 /**
@@ -60,6 +61,20 @@ export async function getSeason(): Promise<{ start: string; end: string }> {
     }
   }
   return season;
+}
+
+/** Admin-managed colour scheme (settings key `color_scheme`); an unset or unknown one means the default. */
+export async function getColorScheme(): Promise<ColorScheme> {
+  const db = getDB();
+  if (db) {
+    try {
+      const row = await db.prepare("SELECT value FROM settings WHERE key = 'color_scheme'").first() as { value: string } | null;
+      return findScheme(row?.value);
+    } catch (e) {
+      console.error("Failed to read color_scheme setting:", e);
+    }
+  }
+  return findScheme(null);
 }
 
 /**

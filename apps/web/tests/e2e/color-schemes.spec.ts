@@ -1,19 +1,44 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
+import { COLOR_SCHEMES, DEFAULT_SCHEME, findScheme, schemeVars } from '../../src/lib/colorSchemes';
 
-test('switches the colour scheme and keeps it on other pages', async ({ page }) => {
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+};
+
+test('the website uses the default scheme and offers no choice of colours to guests', async ({ page }) => {
   await page.goto('/cs');
-  await page.getByRole('button', { name: 'Barvy' }).click();
-  const hero = page.locator('#home > section');
-
-  await page.getByRole('button', { name: 'Fialová', exact: true }).click();
-  await expect(hero).toHaveCSS('background-color', 'rgb(70, 48, 92)');
-  await expect(page).toHaveURL(/barvy=fialova/);
-
-  await page.goto('/cs/rules');
-  await expect(page.locator('.on-surface').first()).toHaveCSS('background-color', 'rgb(70, 48, 92)');
-});
-
-test('opens a shared link in its colour scheme', async ({ page }) => {
-  await page.goto('/cs?barvy=merunkova');
   await expect(page.locator('#home > section')).toHaveCSS('background-color', 'rgb(246, 217, 190)');
+  await expect(page.getByRole('button', { name: 'Barvy' })).toHaveCount(0);
 });
+
+test('globals.css holds the default scheme and an unknown one falls back to it', () => {
+  const css = readFileSync(new URL('../../src/app/globals.css', import.meta.url), 'utf8');
+  for (const [name, value] of Object.entries(schemeVars(findScheme(DEFAULT_SCHEME)))) expect(css).toContain(`${name}: ${value};`);
+  expect(findScheme('unknown').id).toBe(DEFAULT_SCHEME);
+});
+
+for (const { id, colors } of COLOR_SCHEMES) {
+  test(`scheme ${id} lists every colour and its texts are readable`, () => {
+    expect(Object.keys(colors).sort()).toEqual(Object.keys(COLOR_SCHEMES[0].colors).sort());
+    const pairs = [
+      [colors['on-surface'], colors.surface],
+      [colors['surface-text'], colors.surface],
+      [colors['surface-btn'], colors.surface],
+      [colors['on-surface-btn'], colors['surface-btn']],
+      ['#ffffff', colors.brand],
+      [colors.brand, colors.tint],
+      [colors['stone-600'], colors.tint],
+      [colors['stone-400'], '#ffffff'],
+    ];
+    for (const [text, background] of pairs) expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
+  });
+}

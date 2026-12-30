@@ -178,6 +178,6 @@ test('keeps the chosen number of guests readable under the cursor', async ({ pag
   await five.check();
   await five.hover();
   const cell = page.locator('#guests span', { hasText: '5' });
-  await expect(cell).toHaveCSS('background-color', 'rgb(1, 50, 89)');
+  await expect(cell).toHaveCSS('background-color', 'rgb(143, 63, 21)');
   await expect(cell).toHaveCSS('color', 'rgb(255, 255, 255)');
 });

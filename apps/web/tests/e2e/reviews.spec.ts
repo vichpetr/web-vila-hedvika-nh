@@ -20,24 +20,25 @@ async function openWith(page: Page, reviews: object[]) {
   await expect(page.locator('#reviews article').first()).toBeVisible();
 }
 
-test('the newest longer review leads and ratings without a comment stay in the summary only', async ({ page }) => {
+test('the newest longer review leads and ratings without a comment come last', async ({ page }) => {
   await openWith(page, [
     review('Krátká', '2026-08-01', 'Krásný dům.'),
     review('Dlouhá', '2026-07-01', long),
     review('Bez textu', '2018-08-01', '', 4),
   ]);
   const section = page.locator('#reviews');
-  await expect(section.locator('article')).toHaveCount(2);
+  await expect(section.locator('article')).toHaveCount(3);
   await expect(section.locator('article').first()).toContainText('Dlouhá');
+  await expect(section.locator('article').last()).toContainText('Bez textu');
+  await expect(section.locator('article').last()).toContainText('Hodnocení bez komentáře');
   await expect(section).toContainText('4,7 z 5, 3 hodnocení na Google');
-  await expect(section).not.toContainText('Bez textu');
   await expect(section.getByRole('link', { name: 'Mapy.cz' })).toHaveAttribute('href', 'https://example.com/mapy');
 });
 
 test('further reviews open on demand', async ({ page }) => {
-  await openWith(page, [1, 2, 3, 4].map((n) => review(`Host ${n}`, `2026-0${n}-01`, long)));
+  await openWith(page, [1, 2, 3, 4, 5].map((n) => review(`Host ${n}`, `2026-0${n}-01`, long)));
   const articles = page.locator('#reviews article');
-  await expect(articles).toHaveCount(2);
+  await expect(articles).toHaveCount(3);
   await page.getByRole('button', { name: 'Zobrazit další recenze' }).click();
-  await expect(articles).toHaveCount(4);
+  await expect(articles).toHaveCount(5);
 });

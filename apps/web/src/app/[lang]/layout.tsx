@@ -3,16 +3,14 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WebMCP from "@/components/WebMCP";
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/utils";
 import { buildAlternates, buildOpenGraph, getSiteUrl, isLang, isProductionHost } from "@/lib/site";
 import { buildLodgingSchema, serializeJsonLd } from "@/lib/business";
-import { getContactPhone, getCheckTimes, getPricing, getAggregateRating } from "@/lib/settings";
+import { getContactPhone, getCheckTimes, getPricing, getAggregateRating, getColorScheme } from "@/lib/settings";
 import Toaster from "@/components/Toaster";
 import { OG_IMAGE } from "@/lib/images";
-import SchemePicker from "@/components/SchemePicker";
-import { DEFAULT_SCHEME, SCHEME_COOKIE, findScheme, schemeVars } from "@/lib/colorSchemes";
+import { schemeVars } from "@/lib/colorSchemes";
 
 export async function generateMetadata({
   params,
@@ -62,9 +60,10 @@ export default async function LocaleLayout({
   const t = getTranslations(lang);
   const contactPhone = await getContactPhone();
   const { checkin: checkinTime, checkout: checkoutTime } = await getCheckTimes();
-  const [pricing, aggregateRating] = await Promise.all([
+  const [pricing, aggregateRating, scheme] = await Promise.all([
     getPricing(),
     getAggregateRating(),
+    getColorScheme(),
   ]);
 
   const lodgingSchema = buildLodgingSchema({
@@ -81,13 +80,8 @@ export default async function LocaleLayout({
     aggregateRating,
   });
 
-  // The choice of colours is offered on previews and locally, never on the public domain.
-  const host = ((await headers()).get("host") ?? "").split(":")[0];
-  const choosing = host === "localhost" || host.endsWith(".workers.dev");
-  const scheme = choosing ? findScheme((await cookies()).get(SCHEME_COOKIE)?.value) : undefined;
-
   return (
-    <html lang={lang} style={scheme && schemeVars(scheme)}>
+    <html lang={lang} style={schemeVars(scheme)}>
       <body className="bg-white text-stone-900 font-sans min-h-screen flex flex-col">
         {/* Server-rendered on purpose: JSON-LD injected after hydration is invisible
             to crawlers that do not run JS. */}
@@ -108,7 +102,6 @@ export default async function LocaleLayout({
         <Footer lang={lang} phone={contactPhone} />
         <Toaster />
         <WebMCP />
-        {choosing && <SchemePicker initial={scheme?.id ?? DEFAULT_SCHEME} />}
       </body>
     </html>
   );

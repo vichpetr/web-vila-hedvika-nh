@@ -143,10 +143,13 @@ export default function Reviews({ lang }: { lang: string }) {
   if (!mounted) return null;
   if (status !== 'loading' && reviews.length === 0 && summaryBadges.length === 0) return null;
 
-  // Ratings without a comment count in the summary only. The newest longer review gets the large tile.
-  const written = reviews.filter((r) => r.text.trim()).sort((a, b) => b.date.localeCompare(a.date));
+  // The newest longer review leads; ratings without a comment come last.
+  const byDate = [...reviews].sort((a, b) => b.date.localeCompare(a.date));
+  const written = byDate.filter((r) => r.text.trim());
   const featured = written.find((r) => r.text.length >= 80) ?? written[0];
-  const [second, ...rest] = written.filter((r) => r !== featured);
+  const others = [...written, ...byDate.filter((r) => !r.text.trim())].filter((r) => r !== featured);
+  const beside = others.slice(0, 2);
+  const rest = others.slice(2);
 
   const months = t('reviews.months').split(',');
   const formatDate = (dateStr: string) => {
@@ -162,7 +165,7 @@ export default function Reviews({ lang }: { lang: string }) {
       ? `${SOURCE_LABEL[review.source]} + ${SOURCE_LABEL[review.alsoOn]}`
       : SOURCE_LABEL[review.source];
     return (
-      <div className="mt-auto pt-6">
+      <div className="mt-auto pt-3">
         <p className="font-semibold">{review.author}</p>
         <p className={`mt-0.5 ${muted}`}>
           {formatDate(review.date)},{' '}
@@ -175,17 +178,20 @@ export default function Reviews({ lang }: { lang: string }) {
   };
 
   const tile = (review: Review) => (
-    <article key={review.id} className="flex grow flex-col rounded-xl bg-white p-6 text-stone-900 sm:p-8">
+    <article key={review.id} className="flex grow flex-col rounded-xl bg-white p-5 text-stone-900 sm:px-6">
       <Stars rating={review.rating} />
-      <div className="mt-3">
-        <ExpandableText
-          text={review.text}
-          clampLines={8}
-          className={review.text.length < 80 ? 'text-2xl font-medium leading-snug' : 'text-lg leading-relaxed'}
-          buttonClassName="min-h-11 text-brand underline underline-offset-4"
-          moreLabel={t('reviews.showMore')}
-          lessLabel={t('reviews.showLess')}
-        />
+      <div className="mt-2">
+        {review.text.trim() ? (
+          <ExpandableText
+            text={review.text}
+            clampLines={5}
+            charThreshold={200}
+            className="leading-relaxed"
+            buttonClassName="min-h-11 text-brand underline underline-offset-4"
+            moreLabel={t('reviews.showMore')}
+            lessLabel={t('reviews.showLess')}
+          />
+        ) : <p className="text-stone-600">{t('reviews.ratingOnly')}</p>}
       </div>
       {byline(review, 'text-stone-600')}
     </article>
@@ -193,10 +199,10 @@ export default function Reviews({ lang }: { lang: string }) {
 
   return (
     <div id="reviews">
-      <section className="scroll-mt-20 bg-tint py-14 lg:py-20">
+      <section className="scroll-mt-20 bg-tint py-12 lg:py-14">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-            <h2 className="text-3xl font-bold leading-tight tracking-tight text-stone-900 lg:text-[2.75rem]">{t('reviews.title')}</h2>
+            <h2 className="text-3xl font-bold leading-tight tracking-tight text-stone-900 lg:text-4xl">{t('reviews.title')}</h2>
             {summaryBadges.length > 0 && (
               <ul className="flex flex-wrap gap-x-8 text-lg text-stone-600">
                 {summaryBadges.map(({ key, data }) => {
@@ -222,16 +228,16 @@ export default function Reviews({ lang }: { lang: string }) {
             <div className="mt-8 h-96 animate-pulse rounded-xl bg-stone-100" />
           ) : (
             <>
-              <div className={`mt-8 grid gap-4 lg:gap-5 ${featured ? 'lg:grid-cols-[7fr_5fr]' : ''}`}>
+              <div className={`mt-6 grid gap-4 ${featured && beside.length > 0 ? 'lg:grid-cols-2' : ''}`}>
                 {featured && (
-                  <article className="on-surface flex flex-col rounded-xl bg-surface p-6 text-on-surface sm:p-8 lg:p-11">
+                  <article className="on-surface flex flex-col rounded-xl bg-surface p-5 text-on-surface sm:px-6">
                     <Stars rating={featured.rating} className="text-surface-btn" />
-                    <div className="mt-4">
+                    <div className="mt-3">
                       <ExpandableText
                         text={featured.text}
-                        clampLines={10}
+                        clampLines={8}
                         charThreshold={450}
-                        className="text-xl font-medium leading-normal lg:text-[1.625rem]"
+                        className="leading-relaxed"
                         buttonClassName="min-h-11 text-surface-btn underline underline-offset-4"
                         moreLabel={t('reviews.showMore')}
                         lessLabel={t('reviews.showLess')}
@@ -240,26 +246,27 @@ export default function Reviews({ lang }: { lang: string }) {
                     {byline(featured, 'text-surface-text')}
                   </article>
                 )}
-                <div className="flex flex-col gap-4 lg:gap-5">
-                  {second && tile(second)}
-                  {(writeUrls.google || writeUrls.mapy) && (
-                    <div className="flex grow flex-col items-center justify-center rounded-xl bg-brand p-6 text-center text-white sm:p-8 [&_:focus-visible]:outline-white">
-                      <h3 className="text-2xl font-semibold">{t('reviews.beenHere')}</h3>
-                      <p className="mb-5 mt-1.5">{t('reviews.beenHereText')}</p>
-                      <div className="flex w-full max-w-sm gap-3">
-                        {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white bg-white text-lg text-brand hover:bg-tint">Google</a>}
-                        {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white text-lg text-white hover:bg-brand-deep">Mapy.cz</a>}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                {beside.length > 0 && <div className="grid gap-4 sm:grid-cols-2">{beside.map(tile)}</div>}
               </div>
 
-              {showAll && <div className="mt-4 grid gap-4 md:grid-cols-2 lg:mt-5 lg:grid-cols-3 lg:gap-5">{rest.map(tile)}</div>}
+              {showAll && <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{rest.map(tile)}</div>}
               {rest.length > 0 && (
-                <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="btn btn-outline mt-8">
+                <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="btn btn-outline mt-4">
                   {showAll ? t('reviews.showFewer') : t('reviews.showMoreReviews')}
                 </button>
+              )}
+
+              {(writeUrls.google || writeUrls.mapy) && (
+                <div className="mt-4 flex flex-col items-center justify-center gap-x-10 gap-y-4 rounded-xl bg-brand px-5 py-4 text-center text-white md:flex-row md:text-left [&_:focus-visible]:outline-white">
+                  <div>
+                    <h3 className="text-xl font-semibold">{t('reviews.beenHere')}</h3>
+                    <p className="mt-0.5">{t('reviews.beenHereText')}</p>
+                  </div>
+                  <div className="flex w-full max-w-sm gap-3">
+                    {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white bg-white text-lg text-brand hover:bg-tint">Google</a>}
+                    {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white text-lg text-white hover:bg-brand-deep">Mapy.cz</a>}
+                  </div>
+                </div>
               )}
             </>
           )}

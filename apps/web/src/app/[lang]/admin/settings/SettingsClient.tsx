@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
+import { COLOR_SCHEMES, findScheme, schemeVars } from '@/lib/colorSchemes';
 import { toast } from '@/components/Toaster';
 import { isValidCzechBankAccount } from '@vila-hedvika/shared';
 
@@ -27,7 +29,11 @@ function Group({ title, note, children }: { title: string; note?: string; childr
   );
 }
 
-const TABS = ['price', 'payments', 'house', 'arrival'] as const;
+const TABS = ['price', 'payments', 'house', 'arrival', 'look'] as const;
+
+const previewScheme = (id: string) => {
+  for (const [name, value] of Object.entries(schemeVars(findScheme(id)))) document.documentElement.style.setProperty(name, value);
+};
 
 /** Season is stored as MM-DD (the year is irrelevant); date inputs need a full date. */
 const SEASON_YEAR = new Date().getFullYear();
@@ -39,6 +45,7 @@ const toMonthDay = (value: FormDataEntryValue | null) => {
 
 export default function SettingsClient({ settingsMap, lang }: { settingsMap: Record<string, string>, lang: string }) {
   const t = getTranslations(lang as any);
+  const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const [bankAccountValue, setBankAccountValue] = useState(settingsMap['bank_account'] || "");
@@ -65,6 +72,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const paidEmailInfoCs = settingsMap['paid_email_info_cs'] || "";
   const paidEmailInfoEn = settingsMap['paid_email_info_en'] || "";
 
+  const colorScheme = findScheme(settingsMap['color_scheme']).id;
+
   const [tab, setTab] = useState<typeof TABS[number]>('price');
   const [changes, setChanges] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
@@ -77,8 +86,17 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
     setChanges(Object.keys(current).filter(key => current[key] !== saved.current[key]).length);
   };
 
+  // Not onChange on the radios: React skips it for a scheme picked again after discard().
+  const handleInput = (e: React.FormEvent<HTMLFormElement>) => {
+    const field = e.target as HTMLInputElement;
+    if (field.name === 'color_scheme') previewScheme(field.value);
+    countChanges();
+  };
+
   useEffect(() => {
     saved.current = readForm();
+    // A scheme tried out but not saved must not stay on when the admin leaves the page.
+    return () => previewScheme(saved.current.color_scheme);
   }, []);
 
   // Leaving with unsaved edits loses them silently otherwise.
@@ -97,6 +115,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
     setBankAccountValue(saved.current.bank_account);
     setIsBankValid(!saved.current.bank_account || isValidCzechBankAccount(saved.current.bank_account));
     setFioTokenValue(saved.current.fio_api_token);
+    previewScheme(saved.current.color_scheme);
     setSaveMessage(null);
     setChanges(0);
   };
@@ -138,6 +157,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'house_rules_en', value: formData.get('house_rules_en') },
       { key: 'equipment_included_cs', value: formData.get('equipment_included_cs') },
       { key: 'equipment_included_en', value: formData.get('equipment_included_en') },
+      { key: 'color_scheme', value: formData.get('color_scheme') },
       { key: 'email_template', value: formData.get('email_template') },
       { key: 'email_template_en', value: formData.get('email_template_en') },
     ].filter(item => item.value !== undefined);
@@ -154,6 +174,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         saved.current = Object.fromEntries([...formData.entries()].map(([key, value]) => [key, String(value)]));
         if (saved.current.fio_api_token) saved.current.fio_api_token = '********';
         setChanges(0);
+        router.refresh();
         if (fioTokenValue !== "********" && fioTokenValue !== "") {
            setFioTokenValue("********");
         }
@@ -173,7 +194,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   };
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} onInput={countChanges} className="pb-24">
+    <form ref={formRef} onSubmit={handleSubmit} onInput={handleInput} className="pb-24">
       <div role="tablist" className="mb-5 flex gap-2 overflow-x-auto p-1 -m-1">
         {TABS.map(key => (
           <button key={key} type="button" role="tab" id={`settings-tab-${key}`} aria-selected={tab === key} aria-controls={`settings-${key}`} onClick={() => setTab(key)} className={`btn shrink-0 px-4 ${tab === key ? 'btn-primary' : 'btn-outline'}`}>
@@ -298,6 +319,25 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
                 <textarea name="email_template_en" rows={14} defaultValue={emailTemplateEn} className="field" />
               </Field>
             </div>
+        </Group>
+      </div>
+
+      <div role="tabpanel" id="settings-look" aria-labelledby="settings-tab-look" hidden={tab !== 'look'} className="space-y-5">
+        <Group title={t('admin.settings.group.colors')} note={t('admin.settings.group.colorsNote')}>
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="sr-only">{t('admin.settings.group.colors')}</legend>
+            {COLOR_SCHEMES.map(({ id, colors }) => (
+              <label key={id} className="flex min-h-16 cursor-pointer items-center gap-4 rounded-md border border-stone-200 px-4 py-3 hover:bg-stone-50 has-[:checked]:border-brand has-[:checked]:bg-tint has-[:checked]:font-semibold">
+                <input type="radio" name="color_scheme" value={id} defaultChecked={id === colorScheme} className="size-5 shrink-0 accent-brand" />
+                <span aria-hidden="true" className="flex h-9 w-20 shrink-0 overflow-hidden rounded-[3px] border border-stone-300">
+                  <span className="flex-[2]" style={{ background: colors.surface }} />
+                  <span className="flex-1" style={{ background: colors.tint }} />
+                  <span className="flex-1" style={{ background: colors.brand }} />
+                </span>
+                <span className="leading-tight text-stone-900">{t(`colorScheme.${id}`)}</span>
+              </label>
+            ))}
+          </fieldset>
         </Group>
       </div>
 
