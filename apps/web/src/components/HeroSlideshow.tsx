@@ -59,7 +59,6 @@ export default function HeroSlideshow({ lang }: { lang: string }) {
       role="region"
       aria-roledescription={t('hero.slideshow.role')}
       aria-label={t('hero.slideshow.label')}
-      className="relative aspect-[5/4] w-full overflow-hidden bg-brand-deep lg:aspect-[4/3]"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
@@ -69,33 +68,36 @@ export default function HeroSlideshow({ lang }: { lang: string }) {
         if (Math.abs(moved) > 40) show(index + (moved < 0 ? 1 : -1));
       }}
     >
-      {/* next/image under images.unoptimized emits no srcset, so a plain img carries the WebP variants. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        ref={el => { images.current[0] = el; }}
-        src={HERO_SRC}
-        srcSet={HERO_SRCSET}
-        sizes={HERO_SIZES}
-        alt={alts[0]}
-        aria-hidden={index !== 0}
-        fetchPriority="high"
-        decoding="async"
-        className={photoClass(0)}
-      />
-      {loadRest && MORE_PHOTOS.map((id, i) => (
-        // eslint-disable-next-line @next/next/no-img-element
+      <div className="relative aspect-[5/4] w-full overflow-hidden bg-surface-deep lg:aspect-[4/3]">
+        {/* next/image under images.unoptimized emits no srcset, so a plain img carries the WebP variants. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          key={id}
-          ref={el => { images.current[i + 1] = el; }}
-          src={`/images/${id}.jpg`}
-          alt={alts[i + 1]}
-          aria-hidden={index !== i + 1}
+          ref={el => { images.current[0] = el; }}
+          src={HERO_SRC}
+          srcSet={HERO_SRCSET}
+          sizes={HERO_SIZES}
+          alt={alts[0]}
+          aria-hidden={index !== 0}
+          fetchPriority="high"
           decoding="async"
-          className={photoClass(i + 1)}
+          className={photoClass(0)}
         />
-      ))}
+        {loadRest && MORE_PHOTOS.map((id, i) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={id}
+            ref={el => { images.current[i + 1] = el; }}
+            src={`/images/${id}.jpg`}
+            alt={alts[i + 1]}
+            aria-hidden={index !== i + 1}
+            decoding="async"
+            className={photoClass(i + 1)}
+          />
+        ))}
+      </div>
 
-      <div className="absolute bottom-3 right-3 on-brand flex items-center rounded-md bg-brand pl-2 text-white">
+      {/* Sits in the white surround, over its bottom border, so nothing covers the photo. */}
+      <div className="-mb-3 flex items-center justify-center text-brand sm:-mb-4">
         {alts.map((alt, i) => (
           <button
             key={alt}
@@ -103,16 +105,16 @@ export default function HeroSlideshow({ lang }: { lang: string }) {
             onClick={() => show(i)}
             aria-label={t('hero.slideshow.show').replace('{n}', String(i + 1)).replace('{title}', alt)}
             aria-current={i === index}
-            className="group flex h-11 w-7 items-center justify-center"
+            className="group flex h-11 w-7 items-center justify-center focus-visible:outline-brand!"
           >
-            <span className={`h-2.5 w-2.5 rounded-full border border-white ${i === index ? 'bg-white' : 'group-hover:bg-white/50'}`} />
+            <span className={`h-2.5 w-2.5 rounded-full border border-brand ${i === index ? 'bg-brand' : 'group-hover:bg-brand/30'}`} />
           </button>
         ))}
         <button
           type="button"
           onClick={() => setPlaying(p => !p)}
           aria-label={t(playing ? 'hero.slideshow.pause' : 'hero.slideshow.play')}
-          className="flex h-11 w-11 items-center justify-center"
+          className="flex h-11 w-11 items-center justify-center focus-visible:outline-brand!"
         >
           {playing ? <Pause aria-hidden="true" className="h-5 w-5" /> : <Play aria-hidden="true" className="h-5 w-5" />}
         </button>

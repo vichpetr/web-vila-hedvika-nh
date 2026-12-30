@@ -75,10 +75,6 @@
   .on-surface :focus-visible {
     outline-color: var(--color-on-surface);
   }
-
-  .on-brand :focus-visible {
-    outline-color: #fff;
-  }
 }
 
 @layer components {
