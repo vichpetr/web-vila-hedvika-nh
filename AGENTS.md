@@ -26,7 +26,7 @@
   `api.vila-hedvika.net` (recenze) a `auth.vila-hedvika.net` (návrat z Google přihlášení do preview).
   Ruční spouštění úloh jde jen přes adresu `workers.dev`. Nasazuje se automaticky z GitHubu:
   `main` → produkce (`www.vila-hedvika.net`), ostatní větve → Worker Preview nad
-  preview databází. Přechod z Pages a rollback: `documentation/dev/pages-to-workers.md`.
+  preview databází. Rollback a obnova: `documentation/dev/worker-obnova.md`.
   Každá stránka i route musí mít `export const dynamic = "force-dynamic"`, jinak se
   nastavení z databáze zapeče do buildu.
   Cron worker ručně `npm run deploy --workspace=apps/cron`.

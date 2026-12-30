@@ -122,8 +122,8 @@ Web i cron nasazuje Cloudflare Workers Builds přímo z GitHubu:
 - Ostatní větve vytvářejí preview (`npx wrangler preview`) s testovací databází a R2.
 
 Nastavení buildu webu: root `apps/web`, build command `npm run build:worker`.
-Přechod z Pages a návrat zpět popisuje
-[documentation/dev/pages-to-workers.md](documentation/dev/pages-to-workers.md).
+Rollback a obnovu smazaného Workeru popisuje
+[documentation/dev/worker-obnova.md](documentation/dev/worker-obnova.md).
 
 ## Údržba repozitáře
 
