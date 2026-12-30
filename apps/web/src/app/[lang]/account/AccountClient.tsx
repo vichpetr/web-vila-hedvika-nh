@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Trash2 } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
+import EmailLanguage from './EmailLanguage';
 import StatusBadge from '@/components/StatusBadge';
 import { toast } from '@/components/Toaster';
 
@@ -11,13 +12,18 @@ export default function AccountClient({
   initialReservations, 
   user,
   lang,
-  settingsMap,
+  freeCancelDays,
+  emailLang = null,
   hideHeader = false
 }: { 
   initialReservations: any[], 
   user: any,
   lang: string,
-  settingsMap: Record<string, string>,
+  /** Free-cancellation cutoff = the payment deadline (single "point of no return"):
+      before it the guest can still cancel freely, after it unpaid reservations are
+      auto-cancelled anyway. Same setting drives the payment lifecycle. */
+  freeCancelDays: number,
+  emailLang?: string | null,
   hideHeader?: boolean
 }) {
   const t = getTranslations(lang as any);
@@ -25,11 +31,6 @@ export default function AccountClient({
   const [activeReservationId, setActiveReservationId] = useState<string | null>(null);
   const [modalType, setModalType] = useState<'free' | 'fee' | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-
-  // Free-cancellation cutoff = the payment deadline (single "point of no return"):
-  // before it the guest can still cancel freely, after it unpaid reservations are
-  // auto-cancelled anyway. Same setting drives the payment lifecycle.
-  const freeCancelDays = parseInt(settingsMap['payment_due_days_before_arrival'] || '10');
 
   const now = new Date();
 
@@ -71,6 +72,7 @@ export default function AccountClient({
           <p className="text-stone-500">{t('admin.loggedInAs')}: <strong>{user.email}</strong></p>
         </div>
       )}
+      {!hideHeader && <EmailLanguage lang={lang} initial={emailLang} />}
 
       {initialReservations.length === 0 ? (
         <div className="bg-white p-12 rounded-2xl border border-stone-200 text-center shadow-sm">

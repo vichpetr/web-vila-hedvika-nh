@@ -1,6 +1,7 @@
 import { validateRequest } from "@/lib/auth-next";
 import { redirect } from "next/navigation";
 import { getDB } from "@/lib/cloudflare";
+import { getPaymentDueDays } from "@/lib/settings";
 import AccountClient from "../../account/AccountClient";
 import AdminHeading from "../AdminHeading";
 import { getTranslations } from "@/i18n/utils";
@@ -25,8 +26,7 @@ export default async function AdminMyReservationsPage({
     "SELECT * FROM reservations WHERE email = ? ORDER BY date_from DESC"
   ).bind(user.email).all() : { results: [] };
 
-  const { results: allSettings } = db ? await db.prepare("SELECT * FROM settings").all() : { results: [] };
-  const settingsMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
+  const freeCancelDays = await getPaymentDueDays();
 
   return (
     <>
@@ -35,7 +35,7 @@ export default async function AdminMyReservationsPage({
         initialReservations={reservations} 
         user={user} 
         lang={lang} 
-        settingsMap={settingsMap} 
+        freeCancelDays={freeCancelDays}
         hideHeader={true}
       />
     </>

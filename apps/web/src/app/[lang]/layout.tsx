@@ -10,7 +10,7 @@ import { buildLodgingSchema, serializeJsonLd } from "@/lib/business";
 import { getContactPhone, getCheckTimes, getPricing, getAggregateRating, getColorScheme } from "@/lib/settings";
 import Toaster from "@/components/Toaster";
 import { OG_IMAGE } from "@/lib/images";
-import { schemeVars } from "@/lib/colorSchemes";
+import { schemeVars } from "@vila-hedvika/shared/color-schemes";
 
 export async function generateMetadata({
   params,

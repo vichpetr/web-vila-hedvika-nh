@@ -5,14 +5,13 @@ import {
   calculatePrice,
   parsePercentSetting,
   DEFAULT_SINGLE_NIGHT_SURCHARGE_PCT,
-  getClientEmailHtml,
   toDateOnly,
   daysBetween,
   getPaymentDeadline,
   parseDaysSetting,
   DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
 } from "@vila-hedvika/shared";
-import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
+import { sendReservationEmail } from "@vila-hedvika/shared/reservation-email";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +43,7 @@ export async function POST(request: Request) {
     if (!result.success) {
       return Response.json({ message: result.error.issues[0].message }, { status: 400 });
     }
-    const { firstName, lastName, email, phone, guests, dateFrom, dateTo } = result.data;
+    const { firstName, lastName, email, phone, guests, dateFrom, dateTo, lang } = result.data;
 
     const runtime = getRuntime();
     const db = runtime.env.DB;
@@ -102,7 +101,7 @@ export async function POST(request: Request) {
     const exemptFromAutoCancel = daysBetween(today, paymentDueDate) <= 0;
     if (exemptFromAutoCancel) paymentDueDate = arrival;
 
-    // Bank account for QR + email.
+    // Bank account for the QR code.
     const bankAccountSetting = await db.prepare("SELECT value FROM settings WHERE key = 'bank_account'").first() as { value: string } | null;
     const bankAccount = bankAccountSetting?.value || '';
 
@@ -143,41 +142,17 @@ export async function POST(request: Request) {
     await db.prepare(
       `UPDATE reservations
        SET first_name = ?, last_name = ?, email = ?, phone = ?, guests = ?, date_from = ?, date_to = ?,
-           price = ?, google_event_id = ?, exempt_from_auto_cancel = ?, payment_reminder_sent = 0
+           price = ?, google_event_id = ?, exempt_from_auto_cancel = ?, lang = ?, payment_reminder_sent = 0
        WHERE id = ?`
     ).bind(
       firstName, lastName, email, phone, guests, dateFrom, dateTo,
-      totalPrice, googleEventId, exemptFromAutoCancel ? 1 : 0, id,
+      totalPrice, googleEventId, exemptFromAutoCancel ? 1 : 0, lang ?? null, id,
     ).run();
 
     // Optionally re-send the confirmation e-mail with the updated payment details.
-    if (notify && isMailerConfigured(runtime.env)) {
-      try {
-        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
-
-        const { results: allSettings } = await db.prepare(
-          "SELECT key, value FROM settings WHERE key IN ('email_template', 'email_template_en', 'contact_phone')"
-        ).all();
-        const sMap = Object.fromEntries((allSettings || []).map((s: any) => [s.key, s.value]));
-
-        const emailResponse = await getClientEmailHtml({
-          firstName, lastName, email, phone, guests, dateFrom, dateTo,
-          totalPrice, variableSymbol, baseUrl, bankAccount,
-          templateCs: sMap['email_template'] || '',
-          templateEn: sMap['email_template_en'] || '',
-          paymentDueDate,
-          contactPhone: (sMap['contact_phone'] || '').trim() || undefined,
-        });
-
-        await sendEmailLogged(runtime.env, db, 'Updated booking confirmation', {
-          to: [email],
-          subject: `Aktualizace rezervace: Vila Hedvika`,
-          html: emailResponse.html,
-          attachments: emailResponse.attachments,
-        });
-      } catch (e) {
-        console.error('Edit confirmation email error:', e);
-      }
+    if (notify) {
+      const updated = await db.prepare("SELECT * FROM reservations WHERE id = ?").bind(id).first();
+      await sendReservationEmail(runtime.env, db, 'booking-updated', 'guest', updated, { paymentDueDate });
     }
 
     return Response.json({ success: true, totalPrice });

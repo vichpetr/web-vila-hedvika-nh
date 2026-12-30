@@ -3,7 +3,8 @@ CREATE TABLE IF NOT EXISTS users (
   google_id TEXT UNIQUE,
   email TEXT NOT NULL UNIQUE,
   name TEXT,
-  role TEXT NOT NULL DEFAULT 'user'
+  role TEXT NOT NULL DEFAULT 'user',
+  lang TEXT
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -30,6 +31,8 @@ CREATE TABLE IF NOT EXISTS reservations (
   source TEXT NOT NULL DEFAULT 'web',
   exempt_from_auto_cancel INTEGER NOT NULL DEFAULT 0,
   payment_reminder_sent INTEGER NOT NULL DEFAULT 0,
+  lang TEXT,
+  open_tracking_consent_at TEXT,
   created_at TEXT NOT NULL
 );
 
@@ -68,3 +71,23 @@ CREATE TABLE IF NOT EXISTS reviews_cache (
   payload TEXT NOT NULL,
   fetched_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS email_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  audience TEXT NOT NULL,
+  recipient TEXT NOT NULL,
+  subject TEXT NOT NULL,
+  lang TEXT,
+  reservation_id INTEGER REFERENCES reservations(id),
+  status TEXT NOT NULL,
+  status_at TEXT NOT NULL,
+  error TEXT,
+  message_id TEXT NOT NULL UNIQUE,
+  open_token TEXT UNIQUE,
+  opened_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_log_created_at ON email_log(created_at);
+CREATE INDEX IF NOT EXISTS idx_email_log_reservation ON email_log(reservation_id);

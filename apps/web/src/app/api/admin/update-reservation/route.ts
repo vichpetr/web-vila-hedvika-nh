@@ -1,6 +1,6 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { isMailerConfigured, sendEmailLogged } from "@vila-hedvika/shared/mailer";
+import { sendToGuestAndAdmins } from "@vila-hedvika/shared/reservation-email";
 
 export const dynamic = "force-dynamic";
 
@@ -47,60 +47,8 @@ export async function POST(request: Request) {
 
     await db.prepare("UPDATE reservations SET status = ? WHERE id = ?").bind(status, id).run();
 
-    // Email notification if status is 'paid'
-    if (status === 'paid' && isMailerConfigured(runtime.env)) {
-      try {
-        const { getPaidEmailHtml } = await import('@vila-hedvika/shared');
-        const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
-
-        const { results: infoRows } = await db.prepare(
-          "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
-        ).all();
-        const infoMap = Object.fromEntries((infoRows || []).map((s: any) => [s.key, s.value]));
-
-        const emailData = {
-          firstName: reservation.first_name,
-          lastName: reservation.last_name,
-          email: reservation.email,
-          phone: reservation.phone,
-          guests: reservation.guests,
-          dateFrom: reservation.date_from,
-          dateTo: reservation.date_to,
-          totalPrice: reservation.price || 0,
-          variableSymbol: reservation.variable_symbol || '',
-          baseUrl,
-          paidInfoCs: infoMap['paid_email_info_cs'] || '',
-          paidInfoEn: infoMap['paid_email_info_en'] || '',
-          contactPhone: (infoMap['contact_phone'] || '').trim() || undefined
-        };
-
-        const emailResponse = await getPaidEmailHtml(emailData);
-
-        // Send to client
-        await sendEmailLogged(runtime.env, db, 'Payment confirmation', {
-          to: [reservation.email],
-          subject: `Platba přijata: Vila Hedvika`,
-          html: emailResponse.html,
-          attachments: emailResponse.attachments,
-        });
-
-        // Send to admins
-        if (db) {
-          const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
-          const adminEmails = (admins || []).map(a => a.email);
-
-          if (adminEmails.length > 0) {
-            await sendEmailLogged(runtime.env, db, 'Payment notice', {
-              to: adminEmails,
-              subject: `PLATBA PŘIJATA: ${reservation.first_name} ${reservation.last_name}`,
-              html: emailResponse.html,
-              attachments: emailResponse.attachments,
-            });
-          }
-        }
-      } catch (e) {
-        console.error('Email notification error:', e);
-      }
+    if (status === 'paid') {
+      await sendToGuestAndAdmins(runtime.env, db, 'paid', reservation);
     }
 
     return Response.json({ success: true });

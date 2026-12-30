@@ -39,6 +39,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
     phone: '',
     // Kept as a string so the select starts empty — the guest has to pick a count.
     guests: '',
+    openTrackingConsent: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsLoading] = useState(false);
@@ -82,6 +83,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          lang,
           guests: Number(formData.guests),
           dateFrom: startDate,
           dateTo: endDate,
@@ -271,7 +273,21 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-4 border-t border-stone-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-6 flex items-start gap-3 border-t border-stone-200 pt-6">
+            <input
+              type="checkbox"
+              id="openTrackingConsent"
+              checked={formData.openTrackingConsent}
+              onChange={e => setFormData(prev => ({ ...prev, openTrackingConsent: e.target.checked }))}
+              className="mt-0.5 h-6 w-6 shrink-0 accent-brand"
+            />
+            <div className="text-[15px] leading-relaxed text-stone-700">
+              <label htmlFor="openTrackingConsent" className="cursor-pointer">{t('booking.trackingConsent')}</label>{' '}
+              <a href={`/${lang}/rules#emails`} target="_blank" className="whitespace-nowrap text-brand underline underline-offset-4">{t('booking.trackingMore')}</a>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             {TURNSTILE_SITE_KEY && (
               <div>
                 <Turnstile

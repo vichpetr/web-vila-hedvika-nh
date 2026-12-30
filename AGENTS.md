@@ -45,7 +45,10 @@
   `apps/web/src/i18n/ui.ts` s každým textem (obě jazykové verze, žádné inline
   `lang === 'cs' ? …`); `src/lib/llms.ts` při změně toho, co web o sobě tvrdí agentům;
   `README.md` při změně secretů nebo cron triggerů; `SEO.md`, `REVIEWS.md` a tabulka
-  v Agent discovery níže při změně jejich oblasti. Právní texty (zásady ochrany údajů,
+  v Agent discovery níže při změně jejich oblasti. odstavec
+  `rules.emailsText` při změně toho, co se o e-mailech ukládá, jak dlouho a s jakým souhlasem;
+  `node scripts/render-email-logos.mjs` při změně loga nebo barevných schémat (PNG do e-mailů).
+  Právní texty (zásady ochrany údajů,
   cookies) web zatím nemá — pokud nějaký vznikne, doplň ho sem.
 - **Delivery:** hybrid — oddělená stage neexistuje, `main` = produkce.
   Malé změny projdou po cross-review SAFE; změny ze `Consult before` čekají na konzultaci

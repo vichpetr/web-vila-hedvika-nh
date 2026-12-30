@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { COLOR_SCHEMES, DEFAULT_SCHEME, findScheme, schemeVars } from '../../src/lib/colorSchemes';
+import { COLOR_SCHEMES, DEFAULT_SCHEME, findScheme, schemeVars } from '../../../packages/shared/src/colorSchemes';
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {

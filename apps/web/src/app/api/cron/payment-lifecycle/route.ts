@@ -1,7 +1,5 @@
 import { getRuntime } from "@/lib/cloudflare";
 import {
-  getPaymentReminderEmailHtml,
-  getAutoCancelEmailHtml,
   getPaymentDeadline,
   parseDaysSetting,
   toDateOnly,
@@ -11,7 +9,8 @@ import {
   DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL,
   PAYMENT_REMINDER_DAYS_BEFORE_CANCEL,
 } from "@vila-hedvika/shared";
-import { isMailerConfigured, sendEmail } from "@vila-hedvika/shared/mailer";
+import { isMailerConfigured } from "@vila-hedvika/shared/mailer";
+import { sendReservationEmail, sendToGuestAndAdmins } from "@vila-hedvika/shared/reservation-email";
 
 export const dynamic = "force-dynamic";
 
@@ -41,24 +40,16 @@ export async function GET(request: Request) {
     if (!db) return new Response('Database not available', { status: 500 });
 
     const { results: settingsRows } = await db.prepare(
-      "SELECT key, value FROM settings WHERE key IN ('payment_due_days_before_arrival', 'bank_account', 'contact_phone')"
+      "SELECT key, value FROM settings WHERE key IN ('payment_due_days_before_arrival')"
     ).all();
     const settings = Object.fromEntries((settingsRows || []).map((s: any) => [s.key, s.value]));
     const dueDays = parseDaysSetting(settings['payment_due_days_before_arrival'], DEFAULT_PAYMENT_DUE_DAYS_BEFORE_ARRIVAL);
-    const bankAccount = settings['bank_account'] || '';
-    const contactPhone = (settings['contact_phone'] as string | undefined)?.trim() || undefined;
 
     const today = toDateOnly(new Date());
-    const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
 
     const hasGoogleCreds = !!(runtime.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && runtime.env.GOOGLE_SERVICE_ACCOUNT_KEY && runtime.env.GOOGLE_CALENDAR_ID);
 
     const canSendEmail = isMailerConfigured(runtime.env);
-    let adminEmails: string[] = [];
-    if (canSendEmail) {
-      const { results: admins } = await db.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
-      adminEmails = (admins || []).map(a => a.email);
-    }
 
     const { results: unpaid } = await db.prepare(
       "SELECT * FROM reservations WHERE status = 'reserved' AND exempt_from_auto_cancel = 0 AND date_from > ?"
@@ -69,20 +60,6 @@ export async function GET(request: Request) {
 
     for (const res of unpaid || []) {
       const deadline = getPaymentDeadline(res.date_from, dueDays);
-      const emailData = {
-        firstName: res.first_name,
-        lastName: res.last_name,
-        email: res.email,
-        phone: res.phone,
-        dateFrom: res.date_from,
-        dateTo: res.date_to,
-        totalPrice: res.price || 0,
-        variableSymbol: res.variable_symbol || '',
-        baseUrl,
-        bankAccount,
-        paymentDueDate: deadline,
-        contactPhone,
-      };
 
       if (daysBetween(deadline, today) >= 0 && res.payment_reminder_sent) {
         // Deadline passed and the guest was warned -> cancel and free the dates.
@@ -103,25 +80,7 @@ export async function GET(request: Request) {
         await logAudit(db, 'system', `Auto-cancelled reservation #${res.id} (unpaid by ${deadline})`, { vs: res.variable_symbol });
 
         if (canSendEmail) {
-          try {
-            const clientEmail = await getAutoCancelEmailHtml(emailData);
-            await sendEmail(runtime.env, {
-              to: [res.email],
-              subject: 'Zrušení rezervace – neuhrazená platba / Reservation cancelled – payment not received: Vila Hedvika',
-              html: clientEmail.html,
-            });
-            if (adminEmails.length > 0) {
-              const adminEmail = await getAutoCancelEmailHtml(emailData, true);
-              await sendEmail(runtime.env, {
-                to: adminEmails,
-                subject: `AUTOMATICKÉ ZRUŠENÍ REZERVACE: ${res.first_name} ${res.last_name}`,
-                html: adminEmail.html,
-              });
-            }
-            await logAudit(db, 'email', `Sent: Auto-cancel notice to ${res.email}`, { reservationId: res.id });
-          } catch (e: any) {
-            await logAudit(db, 'email', `Failed: Auto-cancel notice to ${res.email}: ${e.message}`, { reservationId: res.id });
-          }
+          await sendToGuestAndAdmins(runtime.env, db, 'auto-cancel', res, { paymentDueDate: deadline });
         }
       } else if (
         !res.payment_reminder_sent &&
@@ -131,21 +90,12 @@ export async function GET(request: Request) {
         // before the reminder was sent, so a booking created just before its deadline
         // still gets one day's warning after this reminder.
         if (canSendEmail) {
-          try {
-            // If the deadline already passed (booking created right before it), the
-            // effective cancel moment is the next daily run — show tomorrow, not a past date.
-            const reminderDueDate = daysBetween(deadline, today) >= 0 ? addDays(today, 1) : deadline;
-            const reminder = await getPaymentReminderEmailHtml({ ...emailData, paymentDueDate: reminderDueDate });
-            await sendEmail(runtime.env, {
-              to: [res.email],
-              subject: 'Připomínka platby / Payment reminder: Vila Hedvika',
-              html: reminder.html,
-            });
+          // If the deadline already passed (booking created right before it), the
+          // effective cancel moment is the next daily run — show tomorrow, not a past date.
+          const reminderDueDate = daysBetween(deadline, today) >= 0 ? addDays(today, 1) : deadline;
+          if (await sendReservationEmail(runtime.env, db, 'payment-reminder', 'guest', res, { paymentDueDate: reminderDueDate })) {
             await db.prepare("UPDATE reservations SET payment_reminder_sent = 1 WHERE id = ?").bind(res.id).run();
             remindersSent++;
-            await logAudit(db, 'email', `Sent: Payment reminder to ${res.email} (deadline ${deadline})`, { reservationId: res.id });
-          } catch (e: any) {
-            await logAudit(db, 'email', `Failed: Payment reminder to ${res.email}: ${e.message}`, { reservationId: res.id });
           }
         }
       }

@@ -1,6 +1,7 @@
 import { getRuntime } from "@/lib/cloudflare";
-import { getThankYouEmailHtml, canSendThankYou } from "@vila-hedvika/shared";
-import { isMailerConfigured, sendEmail } from "@vila-hedvika/shared/mailer";
+import { canSendThankYou } from "@vila-hedvika/shared";
+import { isMailerConfigured } from "@vila-hedvika/shared/mailer";
+import { sendReservationEmail } from "@vila-hedvika/shared/reservation-email";
 
 export const dynamic = "force-dynamic";
 
@@ -41,9 +42,6 @@ export async function GET(request: Request) {
     }
 
     if (!isMailerConfigured(runtime.env)) return new Response('SMTP is not configured', { status: 500 });
-    const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
-    const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
-    const contactPhone = phoneRow?.value?.trim() || undefined;
 
     let successCount = 0;
     let errorCount = 0;
@@ -57,33 +55,11 @@ export async function GET(request: Request) {
       ).bind(res.id).run();
       if (!claim.meta || claim.meta.changes === 0) continue;
 
-      try {
-        const emailData = {
-          firstName: res.first_name,
-          lastName: res.last_name,
-          email: res.email,
-          phone: res.phone,
-          dateFrom: res.date_from,
-          dateTo: res.date_to,
-          totalPrice: res.price || 0,
-          variableSymbol: res.variable_symbol || '',
-          baseUrl,
-          contactPhone
-        };
-
-        const emailResponse = await getThankYouEmailHtml(emailData);
-        
-        await sendEmail(runtime.env, {
-          to: [res.email],
-          subject: `Děkujeme za Vaši návštěvu: Vila Hedvika`,
-          html: emailResponse.html,
-        });
-
+      if (await sendReservationEmail(runtime.env, db, 'thank-you', 'guest', res)) {
         successCount++;
-      } catch (e) {
+      } else {
         // Release the claim so the next run can retry.
         await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(res.id).run();
-        console.error(`Failed to send thank you to ${res.email}:`, e);
         errorCount++;
       }
     }

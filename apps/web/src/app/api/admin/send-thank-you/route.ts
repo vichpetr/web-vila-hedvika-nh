@@ -1,8 +1,8 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
-import { getContactPhone } from "@/lib/settings";
-import { getThankYouEmailHtml, canSendThankYou, thankYouEligibleFrom } from "@vila-hedvika/shared";
-import { isMailerConfigured, sendEmail } from "@vila-hedvika/shared/mailer";
+import { canSendThankYou, thankYouEligibleFrom } from "@vila-hedvika/shared";
+import { isMailerConfigured } from "@vila-hedvika/shared/mailer";
+import { sendReservationEmail } from "@vila-hedvika/shared/reservation-email";
 
 export const dynamic = "force-dynamic";
 
@@ -40,33 +40,10 @@ export async function POST(request: Request) {
       await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(id).run();
       return new Response('SMTP is not configured', { status: 500 });
     }
-    const baseUrl = runtime.env.APP_URL || 'https://www.vila-hedvika.net';
-
-    const emailData = {
-      firstName: res.first_name,
-      lastName: res.last_name,
-      email: res.email,
-      phone: res.phone,
-      dateFrom: res.date_from,
-      dateTo: res.date_to,
-      totalPrice: res.price || 0,
-      variableSymbol: res.variable_symbol || '',
-      baseUrl,
-      contactPhone: await getContactPhone()
-    };
-
-    try {
-      const emailResponse = await getThankYouEmailHtml(emailData);
-
-      await sendEmail(runtime.env, {
-        to: [res.email],
-        subject: `Děkujeme za Vaši návštěvu: Vila Hedvika`,
-        html: emailResponse.html,
-      });
-    } catch (sendError) {
+    if (!await sendReservationEmail(runtime.env, db, 'thank-you', 'guest', res)) {
       // Release the claim so the email can be retried.
       await db.prepare("UPDATE reservations SET thank_you_sent = 0 WHERE id = ?").bind(id).run();
-      throw sendError;
+      return Response.json({ message: 'E-mail se nepodařilo odeslat. Důvod najdete v přehledu odeslaných e-mailů.' }, { status: 502 });
     }
 
     return Response.json({ success: true });
