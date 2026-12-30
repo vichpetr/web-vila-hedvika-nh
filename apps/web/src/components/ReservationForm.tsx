@@ -266,7 +266,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
                   if (token) setErrors(prev => ({ ...prev, turnstile: '' }));
                 }}
               />
-              {errors.turnstile && <p role="alert" className="text-sm text-red-700 mt-1 text-center">{errors.turnstile}</p>}
+              {errors.turnstile && <p role="alert" className="text-sm text-red-700 mt-1">{errors.turnstile}</p>}
             </div>
           )}
 
