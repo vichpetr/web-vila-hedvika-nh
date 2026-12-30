@@ -9,6 +9,7 @@ export function getLangFromUrl(url: URL | string) {
 
 export function getTranslations(lang: keyof typeof ui) {
   return function t(key: keyof typeof ui[typeof defaultLang]) {
-    return ui[lang][key] || ui[defaultLang][key];
+    // An address like /foo reaches the pages as lang "foo" before the layout answers 404.
+    return ui[lang]?.[key] || ui[defaultLang][key];
   }
 }
