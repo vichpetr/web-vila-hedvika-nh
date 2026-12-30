@@ -10,7 +10,7 @@ export default function Hero({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
 
   return (
-    <section className="relative h-[calc(100vh-4rem)] flex items-center justify-center overflow-hidden">
+    <section className="relative h-[calc(100svh-4rem)] flex items-center justify-center overflow-hidden">
       <div className="absolute inset-0 z-0">
         {/* next/image under images.unoptimized emits no srcset, so a plain img carries the WebP variants. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}

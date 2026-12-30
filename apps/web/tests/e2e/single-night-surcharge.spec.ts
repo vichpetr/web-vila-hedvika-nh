@@ -25,7 +25,7 @@ async function open(page: import('@playwright/test').Page) {
   return page.locator('.calendar-month').first(); // July 2026
 }
 const cell = (cal: import('@playwright/test').Locator, n: string) =>
-  cal.locator('div', { hasText: new RegExp(`^${n}$`) }).last();
+  cal.locator('button', { hasText: new RegExp(`^${n}$`) }).last();
 
 test('one selected day = one night, surcharge + arrival/departure shown', async ({ page }) => {
   const cal = await open(page);
