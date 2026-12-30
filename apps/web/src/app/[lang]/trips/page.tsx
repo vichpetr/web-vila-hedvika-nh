@@ -17,13 +17,13 @@ export async function generateMetadata({
 
     // Bare title only — the root layout's title.template appends the brand.
     return {
-        title: t('trips.title'),
+        title: t('trips.metaTitle'),
         description: t('trips.description'),
         alternates: buildAlternates(lang, '/trips'),
         openGraph: buildOpenGraph({
             lang,
             path: '/trips',
-            title: t('trips.title'),
+            title: t('trips.metaTitle'),
             description: t('trips.description'),
             locale: t('common.locale'),
             siteName: t('hero.title'),
@@ -99,6 +99,10 @@ export default async function TripsPage({
                                 <p className="text-stone-600 leading-relaxed text-base">
                                     {t('trips.cycling.mastale.text')}
                                 </p>
+                                <Link href={`/${lang}/trips/toulovcovy-mastale`}
+                                      className="mt-3 inline-block font-semibold text-stone-800 underline underline-offset-4 hover:text-stone-600">
+                                    {t('trips.cycling.mastale.link')}
+                                </Link>
                             </div>
 
                             <div>

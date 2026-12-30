@@ -17,7 +17,7 @@ export default function Footer({ lang, phone }: { lang: string; phone?: string }
   return (
     <footer className="border-t border-stone-200 bg-white pb-24 lg:pb-0">
       <div className="mx-auto max-w-[1240px] px-5 py-10 sm:px-6 lg:px-8">
-        <div className="grid gap-6 sm:grid-cols-[2fr_1fr_auto]">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
           {/* Visible NAP: Google pairs the site with the Business Profile on an exact
               match, so this must stay identical to the JSON-LD address. */}
           <address className="contents not-italic">
@@ -33,6 +33,11 @@ export default function Footer({ lang, phone }: { lang: string; phone?: string }
           <div className="flex flex-col">
             <Link href={`/${lang}/rules`} className={linkClass}>{t('nav.rules')}</Link>
             <a href="/api/auth/login/google" className={linkClass}>{t('nav.myReservations')}</a>
+          </div>
+          <div className="flex flex-col">
+            {NAP.socialProfiles.map(({ name, url }) => (
+              <a key={name} href={url} target="_blank" rel="noopener noreferrer" className={linkClass}>{name}</a>
+            ))}
           </div>
         </div>
         <p className="mt-8 text-sm text-stone-500">

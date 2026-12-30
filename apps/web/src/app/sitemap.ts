@@ -9,6 +9,7 @@ const PATHS = [
   { path: "", priority: 1 },
   { path: "/rules", priority: 0.8 },
   { path: "/trips", priority: 0.6 },
+  { path: "/trips/toulovcovy-mastale", priority: 0.7 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

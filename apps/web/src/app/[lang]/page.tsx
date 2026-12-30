@@ -20,7 +20,7 @@ export default async function HomePage({
 
   const nearby = [
     { id: 'castle', href: null },
-    { id: 'rocks', href: null },
+    { id: 'rocks', href: `/${lang}/trips/toulovcovy-mastale` },
     { id: 'town', href: null },
   ] as const;
 
@@ -59,6 +59,7 @@ export default async function HomePage({
             <div className="max-w-[62ch] space-y-4 text-lg leading-relaxed text-navy-text">
               <p>{t('location.p1')}</p>
               <p>{t('location.p2')}</p>
+              <p>{t('location.p3')}</p>
             </div>
           </div>
           <ul className="mt-10 border-t border-navy-line lg:mt-12">

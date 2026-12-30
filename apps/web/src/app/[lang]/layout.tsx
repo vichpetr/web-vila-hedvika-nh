@@ -24,14 +24,14 @@ export async function generateMetadata({
     metadataBase: new URL(getSiteUrl()),
     title: {
       template: `%s | ${t('hero.title')}`,
-      default: `${t('hero.title')} | ${t('hero.subtitle')}`,
+      default: t('home.metaTitle'),
     },
-    description: t('about.p1'),
+    description: t('home.metaDescription'),
     alternates: buildAlternates(lang),
     openGraph: buildOpenGraph({
       lang,
-      title: t('hero.title'),
-      description: t('about.p1'),
+      title: t('home.metaTitle'),
+      description: t('home.metaDescription'),
       locale: t('common.locale'),
       siteName: t('hero.title'),
     }),

@@ -43,7 +43,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const [bankAccountValue, setBankAccountValue] = useState(settingsMap['bank_account'] || "");
   const [fioTokenValue, setFioTokenValue] = useState(settingsMap['fio_api_token'] ? "********" : "");
-  const [isBankValid, setIsBankValid] = useState(isValidCzechBankAccount(settingsMap['bank_account'] || ""));
+  const [isBankValid, setIsBankValid] = useState(!settingsMap['bank_account'] || isValidCzechBankAccount(settingsMap['bank_account']));
 
   const emailTemplate = settingsMap['email_template'] || "";
   const emailTemplateEn = settingsMap['email_template_en'] || "";
@@ -95,7 +95,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       if (field) field.value = value;
     }
     setBankAccountValue(saved.current.bank_account);
-    setIsBankValid(isValidCzechBankAccount(saved.current.bank_account));
+    setIsBankValid(!saved.current.bank_account || isValidCzechBankAccount(saved.current.bank_account));
     setFioTokenValue(saved.current.fio_api_token);
     setSaveMessage(null);
     setChanges(0);

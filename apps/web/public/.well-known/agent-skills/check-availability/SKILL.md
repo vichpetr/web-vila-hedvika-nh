@@ -27,6 +27,6 @@ Returns JSON:
 
 ## Facts
 
-- Capacity: 2 bedrooms, up to 6 guests. Whole object only.
+- Capacity: up to 6 guests, 1 bedroom (3 beds) and 3 beds in the shared kitchen and living room. Whole object only.
 - Check-in from 14:00, check-out by 10:00. No smoking, no pets.
 - Address: Nové Hrady 118, 539 45 Nové Hrady, Czech Republic.
