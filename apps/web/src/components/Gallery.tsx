@@ -8,8 +8,8 @@ import "yet-another-react-lightbox/styles.css";
 
 /** Photos shown on the page itself; the lightbox opens at the matching one. */
 const FEATURED = [
-  { key: 'pergola', id: '465810727', frame: 'lg:col-span-7', ratio: 'aspect-[3/2]' },
-  { key: 'grill', id: '465810725', frame: 'lg:col-span-5', ratio: 'aspect-[3/2] lg:aspect-square' },
+  { key: 'pergola', id: '465810727', frame: 'lg:col-span-7', ratio: 'aspect-[3/2] lg:aspect-auto lg:h-[min(36vw,450px)]' },
+  { key: 'grill', id: '465810725', frame: 'lg:col-span-5', ratio: 'aspect-[3/2] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(36vw,450px)]' },
   { key: 'kitchen', id: '456361553', frame: 'lg:col-span-4', ratio: 'aspect-[4/3]' },
   { key: 'bedroom', id: '685733522', frame: 'lg:col-span-4', ratio: 'aspect-[4/3]' },
   { key: 'living', id: '685733521', frame: 'lg:col-span-4', ratio: 'aspect-[4/3]' },
