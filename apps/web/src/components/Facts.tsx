@@ -6,13 +6,15 @@ export default function Facts({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
 
   return (
-    <dl className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-6 px-5 py-9 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:px-8">
-      {FACTS.map((fact) => (
-        <div key={fact}>
-          <dt className="text-lg font-bold text-stone-900">{t(`facts.${fact}.title`)}</dt>
-          <dd className="mt-1 text-stone-500">{t(`facts.${fact}.text`)}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="bg-sky">
+      <dl className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-6 px-5 py-8 sm:grid-cols-3 sm:px-6 lg:grid-cols-5 lg:gap-x-0 lg:px-8">
+        {FACTS.map((fact) => (
+          <div key={fact} className="border-l-2 border-navy pl-4 lg:pr-4">
+            <dt className="text-lg font-bold text-navy">{t(`facts.${fact}.title`)}</dt>
+            <dd className="mt-1 text-stone-700">{t(`facts.${fact}.text`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

@@ -43,6 +43,25 @@ export async function getCheckTimes(): Promise<{ checkin: string; checkout: stri
   return result;
 }
 
+/** Admin-managed season as "MM-DD" (settings keys `season_start` / `season_end`), same defaults as /api/availability. */
+export async function getSeason(): Promise<{ start: string; end: string }> {
+  const season = { start: "04-01", end: "09-30" };
+  const db = getDB();
+  if (db) {
+    try {
+      const { results } = await db.prepare(
+        "SELECT key, value FROM settings WHERE key IN ('season_start', 'season_end')",
+      ).all();
+      const map = Object.fromEntries((results || []).map((r: any) => [r.key, r.value]));
+      if (map['season_start']) season.start = map['season_start'];
+      if (map['season_end']) season.end = map['season_end'];
+    } catch (e) {
+      console.error("Failed to read season settings:", e);
+    }
+  }
+  return season;
+}
+
 /**
  * Admin-managed nightly price for the structured data: both the `priceRange` text
  * hint (e.g. "1700 Kč") and the raw number for a proper `Offer`. Returns null when

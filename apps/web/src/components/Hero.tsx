@@ -3,14 +3,22 @@ import Link from 'next/link';
 import { getTranslations } from '@/i18n/utils';
 import HeroReviewBadge from './HeroReviewBadge';
 import HeroSlideshow from './HeroSlideshow';
+import SeasonNote from './SeasonNote';
 
-export default function Hero({ lang, nightlyPrice }: { lang: string; nightlyPrice: number | null }) {
+interface Props {
+  lang: string;
+  nightlyPrice: number | null;
+  season: { start: string; end: string };
+  phone: string;
+}
+
+export default function Hero({ lang, nightlyPrice, season, phone }: Props) {
   const t = getTranslations(lang as any);
 
   return (
     <section className="on-navy bg-navy text-white">
-      <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-5 pb-10 pt-8 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-14 lg:px-8 lg:py-20">
-        <div className="order-2 lg:order-1">
+      <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-5 pb-10 pt-8 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-x-14 lg:gap-y-7 lg:px-8 lg:py-16">
+        <div className="order-2 lg:order-1 lg:row-span-2">
           {/* The subtitle lives inside the H1 so the heading itself carries the location
               ("…Nových Hradech u Litomyšle") — geo-anchors the brand against the same-named
               villa in Rožnov, without changing the visual hierarchy. */}
@@ -37,7 +45,7 @@ export default function Hero({ lang, nightlyPrice }: { lang: string; nightlyPric
         </div>
 
         {/* White surround with a keystone and a sill, borrowed from the windows of the house. */}
-        <div className="order-1 px-3.5 pt-3.5 lg:order-2">
+        <div className="order-1 px-3.5 pt-3.5 lg:order-2 lg:self-end">
           <div className="relative border-[12px] border-white bg-white sm:border-[16px]">
             <span
               aria-hidden="true"
@@ -46,6 +54,10 @@ export default function Hero({ lang, nightlyPrice }: { lang: string; nightlyPric
             <HeroSlideshow lang={lang} />
           </div>
           <div aria-hidden="true" className="-mx-3.5 h-[18px] bg-white" />
+        </div>
+
+        <div className="order-3 lg:self-start">
+          <SeasonNote lang={lang} season={season} phone={phone} />
         </div>
       </div>
     </section>

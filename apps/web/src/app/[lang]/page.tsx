@@ -4,7 +4,7 @@ import Gallery from "@/components/Gallery";
 import Reviews from "@/components/Reviews";
 import BookingSection from "@/components/BookingSection";
 import { getTranslations } from "@/i18n/utils";
-import { getPricing } from "@/lib/settings";
+import { getContactPhone, getPricing, getSeason } from "@/lib/settings";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,8 @@ export default async function HomePage({
 }) {
   const { lang } = await params;
   const t = getTranslations(lang as any);
-  const nightlyPrice = (await getPricing())?.nightlyPrice ?? null;
+  const [pricing, season, phone] = await Promise.all([getPricing(), getSeason(), getContactPhone()]);
+  const nightlyPrice = pricing?.nightlyPrice ?? null;
 
   const nearby = [
     { id: 'castle', href: null },
@@ -27,11 +28,11 @@ export default async function HomePage({
   return (
     <>
       <div id="home">
-        <Hero lang={lang} nightlyPrice={nightlyPrice} />
+        <Hero lang={lang} nightlyPrice={nightlyPrice} season={season} phone={phone} />
       </div>
       <Facts lang={lang} />
 
-      <section id="about" className="bg-white pt-8 lg:pt-14">
+      <section id="about" className="bg-white pt-14 lg:pt-20">
         <div className="mx-auto grid max-w-[1240px] gap-6 px-5 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8">
           <h2 className="text-3xl font-bold leading-tight tracking-tight text-stone-900 lg:text-[2.75rem]">{t('home.house.title')}</h2>
           <div className="max-w-[62ch] space-y-4 text-lg leading-relaxed text-stone-700">

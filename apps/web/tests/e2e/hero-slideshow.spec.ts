@@ -27,3 +27,12 @@ test('hero photos do not move on their own with reduced motion', async ({ page }
   await gallery(page).getByRole('button', { name: /^Fotka 3:/ }).click();
   await expect(current(page)).toHaveAccessibleName(/^Fotka 3:/);
 });
+
+test('hero shows the season from the settings and the phone for other dates', async ({ page }) => {
+  const { season, contactPhone } = await (await page.request.get('/api/availability')).json();
+  const date = (day: string) =>
+    new Date(`2024-${day}T00:00:00Z`).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  await page.goto('/cs');
+  await expect(page.locator('#home')).toContainText(`od ${date(season.start)} do ${date(season.end)}`);
+  await expect(page.locator('#home').getByRole('link', { name: contactPhone })).toBeVisible();
+});
