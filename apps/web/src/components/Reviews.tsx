@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Star, ChevronDown, ChevronUp, ExternalLink } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
 import ExpandableText from './ExpandableText';
 import staticReviews from '@/data/reviews.json';
@@ -28,6 +28,8 @@ interface SourceSummary {
 
 interface ReviewsApiResponse {
   reviews?: unknown[];
+  writeReviewUrl?: string | null;
+  mapyReviewUrl?: string | null;
   sources?: {
     google?: SourceSummary;
     firmy?: SourceSummary;
@@ -58,7 +60,7 @@ function normalizeReview(r: unknown): Review | null {
   };
 }
 
-function Stars({ rating, className = 'text-amber-400' }: { rating: number; className?: string }) {
+function Stars({ rating, className = 'text-brand' }: { rating: number; className?: string }) {
   return (
     <div className={`flex items-center gap-0.5 ${className}`}>
       {[...Array(5)].map((_, i) => {
@@ -67,14 +69,14 @@ function Stars({ rating, className = 'text-amber-400' }: { rating: number; class
         if (fill > 0) {
           return (
             <div key={i} className="relative w-4 h-4">
-              <Star className="absolute inset-0 w-4 h-4 text-white/15" />
+              <Star className="absolute inset-0 w-4 h-4 text-stone-300" />
               <div className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
                 <Star className="w-4 h-4 fill-current" />
               </div>
             </div>
           );
         }
-        return <Star key={i} className="w-4 h-4 text-white/15" />;
+        return <Star key={i} className="w-4 h-4 text-stone-300" />;
       })}
     </div>
   );
@@ -88,6 +90,7 @@ export default function Reviews({ lang }: { lang: string }) {
     firmy: null,
   });
   const [status, setStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
+  const [writeUrls, setWriteUrls] = useState<{ google: string | null; mapy: string | null }>({ google: null, mapy: null });
   const [showAll, setShowAll] = useState(false);
   // Reviews are client-fetched, so the server has no data. Render nothing until mount
   // to keep an empty skeleton out of the initial HTML when reviews aren't configured yet.
@@ -117,6 +120,7 @@ export default function Reviews({ lang }: { lang: string }) {
         if (cancelled) return;
         setReviews(mapped);
         setSources(nextSources);
+        setWriteUrls({ google: data.writeReviewUrl ?? null, mapy: data.mapyReviewUrl ?? null });
         setStatus('live');
       } catch {
         if (cancelled) return;
@@ -139,8 +143,13 @@ export default function Reviews({ lang }: { lang: string }) {
   if (!mounted) return null;
   if (status !== 'loading' && reviews.length === 0 && summaryBadges.length === 0) return null;
 
-  const sorted = [...reviews].sort((a, b) => b.date.localeCompare(a.date));
-  const visible = showAll ? sorted : sorted.slice(0, 3);
+  // The newest longer review leads; ratings without a comment come last.
+  const byDate = [...reviews].sort((a, b) => b.date.localeCompare(a.date));
+  const written = byDate.filter((r) => r.text.trim());
+  const featured = written.find((r) => r.text.length >= 80) ?? written[0];
+  const others = [...written, ...byDate.filter((r) => !r.text.trim())].filter((r) => r !== featured);
+  const beside = others.slice(0, 2);
+  const rest = others.slice(2);
 
   const months = t('reviews.months').split(',');
   const formatDate = (dateStr: string) => {
@@ -150,112 +159,113 @@ export default function Reviews({ lang }: { lang: string }) {
     return `${months[mi] ?? ''} ${parts[0]}`.trim();
   };
 
+  const byline = (review: Review, muted: string) => {
+    // Cross-posted review → name both platforms.
+    const label = review.alsoOn
+      ? `${SOURCE_LABEL[review.source]} + ${SOURCE_LABEL[review.alsoOn]}`
+      : SOURCE_LABEL[review.source];
+    return (
+      <div className="mt-auto pt-3">
+        <p className="font-semibold">{review.author}</p>
+        <p className={`mt-0.5 ${muted}`}>
+          {formatDate(review.date)},{' '}
+          {review.sourceUrl ? (
+            <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:decoration-2">{label}</a>
+          ) : label}
+        </p>
+      </div>
+    );
+  };
+
+  const tile = (review: Review) => (
+    <article key={review.id} className="flex grow flex-col rounded-xl bg-white p-5 text-stone-900 sm:px-6">
+      <Stars rating={review.rating} />
+      <div className="mt-2">
+        {review.text.trim() ? (
+          <ExpandableText
+            text={review.text}
+            clampLines={5}
+            charThreshold={200}
+            className="leading-relaxed"
+            buttonClassName="min-h-11 text-brand underline underline-offset-4"
+            moreLabel={t('reviews.showMore')}
+            lessLabel={t('reviews.showLess')}
+          />
+        ) : <p className="text-stone-600">{t('reviews.ratingOnly')}</p>}
+      </div>
+      {byline(review, 'text-stone-600')}
+    </article>
+  );
+
   return (
     <div id="reviews">
-      <section className="py-16 md:py-24 bg-stone-900 text-white scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12 md:mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">{t('reviews.title')}</h2>
-            <p className="text-stone-400 max-w-2xl mx-auto">{t('reviews.subtitle')}</p>
-
+      <section className="scroll-mt-20 bg-tint py-12 lg:py-14">
+        <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+            <h2 className="text-3xl font-bold leading-tight tracking-tight text-stone-900 lg:text-4xl">{t('reviews.title')}</h2>
             {summaryBadges.length > 0 && (
-              <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
+              <ul className="flex flex-wrap gap-x-8 text-lg text-stone-600">
                 {summaryBadges.map(({ key, data }) => {
                   const content = (
                     <>
-                      <Stars rating={data.rating as number} />
-                      <span className="font-bold">{(data.rating as number).toFixed(1)}</span>
-                      <span className="text-stone-400 text-sm">
-                        {data.count} {t('reviews.ratingsOn')} {SOURCE_LABEL[key]}
-                      </span>
+                      <strong className="font-bold text-stone-900">{(data.rating as number).toLocaleString(t('common.locale'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+                      {' '}{t('reviews.outOf')} {data.count} {t('reviews.ratingsOn')} {SOURCE_LABEL[key]}
                     </>
                   );
-                  return data.sourceUrl ? (
-                    <a
-                      key={key}
-                      href={data.sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 hover:border-amber-400/50 transition-colors"
-                    >
-                      {content}
-                    </a>
-                  ) : (
-                    <div key={key} className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2">
-                      {content}
-                    </div>
+                  return (
+                    <li key={key} className="flex min-h-11 items-center">
+                      {data.sourceUrl ? (
+                        <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-stone-300 underline-offset-4 hover:decoration-brand">{content}</a>
+                      ) : <span>{content}</span>}
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             )}
           </div>
 
           {status === 'loading' ? (
-            <div className="grid md:grid-cols-3 gap-6">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="bg-white/5 border border-white/10 p-8 rounded-2xl h-56 animate-pulse" />
-              ))}
-            </div>
+            <div className="mt-8 h-96 animate-pulse rounded-xl bg-stone-100" />
           ) : (
             <>
-              {visible.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {visible.map((review) => (
-                  <div
-                    key={review.id}
-                    className="bg-white/5 backdrop-blur-sm p-8 rounded-2xl border border-white/10 flex flex-col relative hover:bg-white/[0.07] transition-colors"
-                  >
-                    <div className="flex items-center justify-between mb-6">
-                      <Stars rating={review.rating} />
-                      {(() => {
-                        // Cross-posted review → show both platforms on one card.
-                        const label = review.alsoOn
-                          ? `${SOURCE_LABEL[review.source]} · ${SOURCE_LABEL[review.alsoOn]}`
-                          : SOURCE_LABEL[review.source];
-                        const cls = "text-[10px] font-semibold uppercase tracking-[0.2em] text-stone-400";
-                        return review.sourceUrl ? (
-                          <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className={`${cls} hover:text-amber-400 transition-colors`}>
-                            {label}
-                          </a>
-                        ) : (
-                          <span className={cls}>{label}</span>
-                        );
-                      })()}
+              <div className={`mt-6 grid gap-4 ${featured && beside.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+                {featured && (
+                  <article className="on-surface flex flex-col rounded-xl bg-surface p-5 text-on-surface sm:px-6">
+                    <Stars rating={featured.rating} className="text-surface-btn" />
+                    <div className="mt-3">
+                      <ExpandableText
+                        text={featured.text}
+                        clampLines={8}
+                        charThreshold={450}
+                        className="leading-relaxed"
+                        buttonClassName="min-h-11 text-surface-btn underline underline-offset-4"
+                        moreLabel={t('reviews.showMore')}
+                        lessLabel={t('reviews.showLess')}
+                      />
                     </div>
-                    <div className="mb-8 flex-grow">
-                      {review.text.trim().length > 0 ? (
-                        <ExpandableText
-                          text={review.text}
-                          clampLines={8}
-                          className="text-stone-200 italic leading-relaxed"
-                          buttonClassName="text-[11px] text-amber-400 hover:text-white"
-                          moreLabel={t('reviews.showMore')}
-                          lessLabel={t('reviews.showLess')}
-                        />
-                      ) : (
-                        <p className="text-stone-500 italic">{t('reviews.ratingOnly')}</p>
-                      )}
-                    </div>
-                    <div className="pt-6 border-t border-white/10 mt-auto">
-                      <div className="font-bold">{review.author}</div>
-                      <div className="text-[10px] font-medium text-stone-400 uppercase tracking-[0.2em] mt-1">
-                        {formatDate(review.date)}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                    {byline(featured, 'text-surface-text')}
+                  </article>
+                )}
+                {beside.length > 0 && <div className="grid gap-4 sm:grid-cols-2">{beside.map(tile)}</div>}
               </div>
+
+              {showAll && <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{rest.map(tile)}</div>}
+              {rest.length > 0 && (
+                <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="btn btn-outline mt-4">
+                  {showAll ? t('reviews.showFewer') : t('reviews.showMoreReviews')}
+                </button>
               )}
 
-              {sorted.length > 3 && (
-                <div className="mt-12 text-center">
-                  <button
-                    onClick={() => setShowAll((v) => !v)}
-                    className="inline-flex items-center gap-2 border border-white/20 text-stone-200 px-8 py-3 rounded-full font-semibold hover:border-amber-400 hover:text-amber-400 transition-colors"
-                  >
-                    {showAll ? t('reviews.showFewer') : t('reviews.showMoreReviews')}
-                    {showAll ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                  </button>
+              {(writeUrls.google || writeUrls.mapy) && (
+                <div className="mt-4 flex flex-col items-center justify-center gap-x-10 gap-y-4 rounded-xl bg-brand px-5 py-4 text-center text-white md:flex-row md:text-left [&_:focus-visible]:outline-white">
+                  <div>
+                    <h3 className="text-xl font-semibold">{t('reviews.beenHere')}</h3>
+                    <p className="mt-0.5">{t('reviews.beenHereText')}</p>
+                  </div>
+                  <div className="flex w-full max-w-sm gap-3">
+                    {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white bg-white text-lg text-brand hover:bg-tint">Google</a>}
+                    {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white text-lg text-white hover:bg-brand-deep">Mapy.cz</a>}
+                  </div>
                 </div>
               )}
             </>

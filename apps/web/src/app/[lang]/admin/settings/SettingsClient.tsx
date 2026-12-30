@@ -1,23 +1,39 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
+import { COLOR_SCHEMES, findScheme, schemeVars } from '@/lib/colorSchemes';
 import { toast } from '@/components/Toaster';
 import { isValidCzechBankAccount } from '@vila-hedvika/shared';
 
-/** Short label; the full explanation lives in a native tooltip on hover. */
-function FieldLabel({ text, hint }: { text: string; hint?: string }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
-    <label className="block text-sm font-medium text-stone-700 mb-2">
-      <span
-        title={hint}
-        className={hint ? 'cursor-help underline decoration-dotted decoration-stone-400 underline-offset-4' : undefined}
-      >
-        {text}
-      </span>
+    <label className="block">
+      <span className="mb-1.5 block font-semibold text-stone-900">{label}</span>
+      {children}
+      {hint && <span className="mt-1.5 block text-sm leading-snug text-stone-500">{hint}</span>}
     </label>
   );
 }
+
+function Group({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="panel grid gap-x-10 gap-y-5 p-5 sm:p-6 xl:grid-cols-[260px_minmax(0,1fr)]">
+      <div>
+        <h2 className="text-xl font-bold text-stone-900">{title}</h2>
+        {note && <p className="mt-1.5 text-stone-500">{note}</p>}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+const TABS = ['price', 'payments', 'house', 'arrival', 'look'] as const;
+
+const previewScheme = (id: string) => {
+  for (const [name, value] of Object.entries(schemeVars(findScheme(id)))) document.documentElement.style.setProperty(name, value);
+};
 
 /** Season is stored as MM-DD (the year is irrelevant); date inputs need a full date. */
 const SEASON_YEAR = new Date().getFullYear();
@@ -29,11 +45,12 @@ const toMonthDay = (value: FormDataEntryValue | null) => {
 
 export default function SettingsClient({ settingsMap, lang }: { settingsMap: Record<string, string>, lang: string }) {
   const t = getTranslations(lang as any);
+  const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const [bankAccountValue, setBankAccountValue] = useState(settingsMap['bank_account'] || "");
   const [fioTokenValue, setFioTokenValue] = useState(settingsMap['fio_api_token'] ? "********" : "");
-  const [isBankValid, setIsBankValid] = useState(isValidCzechBankAccount(settingsMap['bank_account'] || ""));
+  const [isBankValid, setIsBankValid] = useState(!settingsMap['bank_account'] || isValidCzechBankAccount(settingsMap['bank_account']));
 
   const emailTemplate = settingsMap['email_template'] || "";
   const emailTemplateEn = settingsMap['email_template_en'] || "";
@@ -55,6 +72,54 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const paidEmailInfoCs = settingsMap['paid_email_info_cs'] || "";
   const paidEmailInfoEn = settingsMap['paid_email_info_en'] || "";
 
+  const colorScheme = findScheme(settingsMap['color_scheme']).id;
+
+  const [tab, setTab] = useState<typeof TABS[number]>('price');
+  const [changes, setChanges] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+  const saved = useRef<Record<string, string>>({});
+
+  const readForm = () =>
+    Object.fromEntries(new FormData(formRef.current!).entries()) as Record<string, string>;
+  const countChanges = () => {
+    const current = readForm();
+    setChanges(Object.keys(current).filter(key => current[key] !== saved.current[key]).length);
+  };
+
+  // Not onChange on the radios: React skips it for a scheme picked again after discard().
+  const handleInput = (e: React.FormEvent<HTMLFormElement>) => {
+    const field = e.target as HTMLInputElement;
+    if (field.name === 'color_scheme') previewScheme(field.value);
+    countChanges();
+  };
+
+  useEffect(() => {
+    saved.current = readForm();
+    // A scheme tried out but not saved must not stay on when the admin leaves the page.
+    return () => previewScheme(saved.current.color_scheme);
+  }, []);
+
+  // Leaving with unsaved edits loses them silently otherwise.
+  useEffect(() => {
+    if (!changes) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [changes]);
+
+  const discard = () => {
+    for (const [name, value] of Object.entries(saved.current)) {
+      const field = formRef.current?.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
+      if (field) field.value = value;
+    }
+    setBankAccountValue(saved.current.bank_account);
+    setIsBankValid(!saved.current.bank_account || isValidCzechBankAccount(saved.current.bank_account));
+    setFioTokenValue(saved.current.fio_api_token);
+    previewScheme(saved.current.color_scheme);
+    setSaveMessage(null);
+    setChanges(0);
+  };
+
   const handleBankChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setBankAccountValue(val);
@@ -65,7 +130,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
     e.preventDefault();
     
     if (!isBankValid) {
-      setSaveMessage({ text: 'Opravte prosím chyby ve formuláři.', type: 'error' });
+      setTab('payments');
+      setSaveMessage({ text: t('admin.settings.fixErrors'), type: 'error' });
       return;
     }
 
@@ -91,6 +157,7 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'house_rules_en', value: formData.get('house_rules_en') },
       { key: 'equipment_included_cs', value: formData.get('equipment_included_cs') },
       { key: 'equipment_included_en', value: formData.get('equipment_included_en') },
+      { key: 'color_scheme', value: formData.get('color_scheme') },
       { key: 'email_template', value: formData.get('email_template') },
       { key: 'email_template_en', value: formData.get('email_template_en') },
     ].filter(item => item.value !== undefined);
@@ -104,8 +171,14 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
 
       if (response.ok) {
         setSaveMessage({ text: t('admin.settings.saveSuccess'), type: 'success' });
+        saved.current = Object.fromEntries([...formData.entries()].map(([key, value]) => [key, String(value)]));
+        if (saved.current.fio_api_token) saved.current.fio_api_token = '********';
+        // Fields stay editable while saving, so keep counting what was typed meanwhile.
+        const current = readForm();
+        setChanges(Object.keys(current).filter(key => current[key] !== String(formData.get(key))).length);
+        router.refresh();
         if (fioTokenValue !== "********" && fioTokenValue !== "") {
-           setFioTokenValue("********");
+           setFioTokenValue(value => value === fioTokenValue ? "********" : value);
         }
         setTimeout(() => setSaveMessage(null), 3000);
       } else {
@@ -116,173 +189,173 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
         });
       }
     } catch (err) {
-      toast('Chyba spojení.', 'error');
+      toast(t('admin.connectionError'), 'error');
     } finally {
       setIsSaving(false);
     }
   };
 
   return (
-    <div className="bg-white p-4 sm:p-8 rounded-xl shadow-sm border border-stone-200 w-full">
-      <form onSubmit={handleSubmit} className="space-y-8">
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.general')}</h2>
-          <div className="space-y-6">
-            {/* Row 1: (price + single-night surcharge) | bank account | phone */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <FieldLabel text={t('admin.settings.pricePerNight')} hint={t('admin.settings.pricePerNightHint')} />
-                  <input type="number" name="price_per_night" defaultValue={pricePerNight} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-                </div>
-                <div>
-                  <FieldLabel text={t('admin.settings.singleNightSurcharge')} hint={t('admin.settings.singleNightSurchargeHint')} />
-                  <input type="number" min="0" name="single_night_surcharge_pct" defaultValue={singleNightSurchargePct} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-                </div>
-              </div>
-              <div>
-                <FieldLabel text={t('admin.settings.bankAccount')} hint={t('admin.settings.bankAccountHint')} />
+    <form ref={formRef} onSubmit={handleSubmit} onInput={handleInput} className="pb-24">
+      <div role="tablist" className="mb-5 flex gap-2 overflow-x-auto p-1 -m-1">
+        {TABS.map(key => (
+          <button key={key} type="button" role="tab" id={`settings-tab-${key}`} aria-selected={tab === key} aria-controls={`settings-${key}`} onClick={() => setTab(key)} className={`btn shrink-0 px-4 ${tab === key ? 'btn-primary' : 'btn-outline'}`}>
+            {t(`admin.settings.tab.${key}`)}
+          </button>
+        ))}
+      </div>
+
+      {/* Hidden tabs stay mounted: one save always sends the whole form. */}
+      <div role="tabpanel" id="settings-price" aria-labelledby="settings-tab-price" hidden={tab !== 'price'} className="space-y-5">
+        <Group title={t('admin.settings.group.price')} note={t('admin.settings.group.priceNote')}>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label={t('admin.settings.pricePerNight')} hint={t('admin.settings.pricePerNightHint')}>
+                <input type="number" name="price_per_night" defaultValue={pricePerNight} className="field" />
+              </Field>
+              <Field label={t('admin.settings.singleNightSurcharge')} hint={t('admin.settings.singleNightSurchargeHint')}>
+                <input type="number" name="single_night_surcharge_pct" defaultValue={singleNightSurchargePct} min="0" className="field" />
+              </Field>
+            </div>
+        </Group>
+        <Group title={t('admin.settings.group.season')} note={t('admin.settings.group.seasonNote')}>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label={t('admin.settings.seasonStart')} hint={t('admin.settings.seasonStartHint')}>
+                <input type="date" name="season_start" defaultValue={toSeasonDate(seasonStart)} className="field" />
+              </Field>
+              <Field label={t('admin.settings.seasonEnd')} hint={t('admin.settings.seasonEndHint')}>
+                <input type="date" name="season_end" defaultValue={toSeasonDate(seasonEnd)} className="field" />
+              </Field>
+              <Field label={t('admin.settings.bookingMinDays')} hint={t('admin.settings.bookingMinDaysHint')}>
+                <input type="number" name="booking_min_days_before_arrival" defaultValue={bookingMinDays} min="0" className="field" />
+              </Field>
+            </div>
+        </Group>
+        <Group title={t('admin.settings.group.stay')} note={t('admin.settings.group.stayNote')}>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <Field label={t('admin.settings.checkinTime')} hint={t('admin.settings.checkinTimeHint')}>
+                <input type="time" name="checkin_time" defaultValue={checkinTime} className="field" />
+              </Field>
+              <Field label={t('admin.settings.checkoutTime')} hint={t('admin.settings.checkoutTimeHint')}>
+                <input type="time" name="checkout_time" defaultValue={checkoutTime} className="field" />
+              </Field>
+              <Field label={t('admin.settings.contactPhone')} hint={t('admin.settings.contactPhoneHint')}>
+                <input type="tel" name="contact_phone" defaultValue={contactPhone} placeholder="+420 733 571 927" className="field" />
+              </Field>
+            </div>
+        </Group>
+      </div>
+
+      <div role="tabpanel" id="settings-payments" aria-labelledby="settings-tab-payments" hidden={tab !== 'payments'} className="space-y-5">
+        <Group title={t('admin.settings.group.bank')} note={t('admin.settings.group.bankNote')}>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label={t('admin.settings.bankAccount')} hint={t('admin.settings.bankAccountHint')}>
                 <input
                   type="text"
                   name="bank_account"
                   value={bankAccountValue}
                   onChange={handleBankChange}
+                  aria-invalid={!isBankValid}
                   placeholder="12-34567890/0100"
-                  className={`w-full px-4 py-2 border rounded-md focus:ring-2 outline-none transition-colors ${
-                    isBankValid
-                      ? 'border-stone-300 focus:ring-stone-500'
-                      : 'border-red-500 focus:ring-red-500 bg-red-50 text-red-900'
-                  }`}
+                  className={`field ${isBankValid ? '' : 'border-red-700'}`}
                 />
-                {!isBankValid && (
-                  <p className="text-[10px] text-red-600 mt-1 font-bold">
-                    {t('admin.settings.invalidAccount')}
-                  </p>
-                )}
-              </div>
-              <div>
-                <FieldLabel text={t('admin.settings.contactPhone')} hint={t('admin.settings.contactPhoneHint')} />
-                <input type="tel" name="contact_phone" defaultValue={contactPhone} placeholder="+420 733 571 927" className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
-            </div>
-
-            {/* Row 2: Fio token | season start | season end */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <FieldLabel text={t('admin.settings.fioApiToken')} hint={t('admin.settings.fioApiTokenHint')} />
+                {!isBankValid && <span role="alert" className="mt-1.5 block text-sm font-semibold text-red-700">{t('admin.settings.invalidAccount')}</span>}
+              </Field>
+              <Field label={t('admin.settings.paymentDueDays')} hint={t('admin.settings.paymentDueDaysHint')}>
+                <input type="number" name="payment_due_days_before_arrival" defaultValue={paymentDueDays} min="0" className="field" />
+              </Field>
+              <Field label={t('admin.settings.fioApiToken')} hint={t('admin.settings.fioApiTokenHint')}>
                 <input
                   type="password"
+                  name="fio_api_token"
                   autoComplete="new-password"
                   value={fioTokenValue}
                   onChange={(e) => setFioTokenValue(e.target.value)}
-                  placeholder="Vložte API token z Fio banky"
-                  className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none"
+                  placeholder={t('admin.settings.fioPlaceholder')}
+                  className="field"
                 />
-              </div>
-              <div>
-                <FieldLabel text={t('admin.settings.seasonStart')} hint={t('admin.settings.seasonStartHint')} />
-                <input type="date" name="season_start" defaultValue={toSeasonDate(seasonStart)} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
-              <div>
-                <FieldLabel text={t('admin.settings.seasonEnd')} hint={t('admin.settings.seasonEndHint')} />
-                <input type="date" name="season_end" defaultValue={toSeasonDate(seasonEnd)} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
+              </Field>
             </div>
+        </Group>
+      </div>
 
-            {/* Row 3: web booking cutoff | payment due | check-in time | check-out time */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              <div>
-                <FieldLabel text={t('admin.settings.bookingMinDays')} hint={t('admin.settings.bookingMinDaysHint')} />
-                <input type="number" min="0" name="booking_min_days_before_arrival" defaultValue={bookingMinDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
-              <div>
-                <FieldLabel text={t('admin.settings.paymentDueDays')} hint={t('admin.settings.paymentDueDaysHint')} />
-                <input type="number" min="0" name="payment_due_days_before_arrival" defaultValue={paymentDueDays} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
-              <div>
-                <FieldLabel text={t('admin.settings.checkinTime')} hint={t('admin.settings.checkinTimeHint')} />
-                <input type="time" name="checkin_time" defaultValue={checkinTime} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
-              <div>
-                <FieldLabel text={t('admin.settings.checkoutTime')} hint={t('admin.settings.checkoutTimeHint')} />
-                <input type="time" name="checkout_time" defaultValue={checkoutTime} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
-              </div>
+      <div role="tabpanel" id="settings-house" aria-labelledby="settings-tab-house" hidden={tab !== 'house'} className="space-y-5">
+        <Group title={t('admin.settings.equipment')} note={`${t('admin.settings.included')} (${t('admin.settings.langNote')})`}>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Field label={t('admin.settings.langCs')}>
+                <textarea name="equipment_included_cs" rows={7} defaultValue={equipmentIncludedCs} className="field" />
+              </Field>
+              <Field label={t('admin.settings.langEn')}>
+                <textarea name="equipment_included_en" rows={7} defaultValue={equipmentIncludedEn} className="field" />
+              </Field>
             </div>
-          </div>
-        </div>
+        </Group>
+        <Group title={t('admin.settings.rules')}>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Field label={t('admin.settings.langCs')}>
+                <textarea name="house_rules_cs" rows={10} defaultValue={houseRulesCs} className="field" />
+              </Field>
+              <Field label={t('admin.settings.langEn')}>
+                <textarea name="house_rules_en" rows={10} defaultValue={houseRulesEn} className="field" />
+              </Field>
+            </div>
+        </Group>
+      </div>
 
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.paidInfo')}</h2>
-          <p className="text-xs text-stone-500 mb-4">{t('admin.settings.paidInfoNote')}</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langCs')}</label>
-              <textarea name="paid_email_info_cs" rows={5} defaultValue={paidEmailInfoCs} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
+      <div role="tabpanel" id="settings-arrival" aria-labelledby="settings-tab-arrival" hidden={tab !== 'arrival'} className="space-y-5">
+        <Group title={t('admin.settings.paidInfo')} note={t('admin.settings.paidInfoNote')}>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Field label={t('admin.settings.langCs')}>
+                <textarea name="paid_email_info_cs" rows={6} defaultValue={paidEmailInfoCs} className="field" />
+              </Field>
+              <Field label={t('admin.settings.langEn')}>
+                <textarea name="paid_email_info_en" rows={6} defaultValue={paidEmailInfoEn} className="field" />
+              </Field>
             </div>
-            <div>
-              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langEn')}</label>
-              <textarea name="paid_email_info_en" rows={5} defaultValue={paidEmailInfoEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
+        </Group>
+        <Group title={t('admin.settings.email')} note={t('admin.settings.emailNote')}>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <Field label={t('admin.settings.langCs')}>
+                <textarea name="email_template" rows={14} defaultValue={emailTemplate} className="field" />
+              </Field>
+              <Field label={t('admin.settings.langEn')}>
+                <textarea name="email_template_en" rows={14} defaultValue={emailTemplateEn} className="field" />
+              </Field>
             </div>
-          </div>
-        </div>
+        </Group>
+      </div>
 
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.equipment')}</h2>
-          <div className="space-y-4">
-            <h3 className="font-medium text-stone-900">{t('admin.settings.included')}</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-xs text-stone-400 mb-2">{t('admin.settings.langCs')} ({t('admin.settings.langNote')})</label>
-                <textarea name="equipment_included_cs" rows={6} defaultValue={equipmentIncludedCs} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
-              </div>
-              <div>
-                <label className="block text-xs text-stone-400 mb-2">{t('admin.settings.langEn')}</label>
-                <textarea name="equipment_included_en" rows={6} defaultValue={equipmentIncludedEn} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm" />
-              </div>
-            </div>
-          </div>
-        </div>
+      <div role="tabpanel" id="settings-look" aria-labelledby="settings-tab-look" hidden={tab !== 'look'} className="space-y-5">
+        <Group title={t('admin.settings.group.colors')} note={t('admin.settings.group.colorsNote')}>
+          <fieldset className="grid gap-3 sm:grid-cols-2">
+            <legend className="sr-only">{t('admin.settings.group.colors')}</legend>
+            {COLOR_SCHEMES.map(({ id, colors }) => (
+              <label key={id} className="flex min-h-16 cursor-pointer items-center gap-4 rounded-md border border-stone-200 px-4 py-3 hover:bg-stone-50 has-[:checked]:border-brand has-[:checked]:bg-tint has-[:checked]:font-semibold">
+                <input type="radio" name="color_scheme" value={id} defaultChecked={id === colorScheme} className="size-5 shrink-0 accent-brand" />
+                <span aria-hidden="true" className="flex h-9 w-20 shrink-0 overflow-hidden rounded-[3px] border border-stone-300">
+                  <span className="flex-[2]" style={{ background: colors.surface }} />
+                  <span className="flex-1" style={{ background: colors.tint }} />
+                  <span className="flex-1" style={{ background: colors.brand }} />
+                </span>
+                <span className="leading-tight text-stone-900">{t(`colorScheme.${id}`)}</span>
+              </label>
+            ))}
+          </fieldset>
+        </Group>
+      </div>
 
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.rules')}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langCs')}</label>
-              <textarea name="house_rules_cs" rows={8} defaultValue={houseRulesCs} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
-            </div>
-            <div>
-              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langEn')}</label>
-              <textarea name="house_rules_en" rows={8} defaultValue={houseRulesEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-sans text-sm" />
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <h2 className="text-xl font-semibold text-stone-800 border-b pb-2">{t('admin.settings.email')}</h2>
-          <p className="text-xs text-stone-500 mb-4">{t('admin.settings.emailNote')}</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langCs')}</label>
-              <textarea name="email_template" rows={12} defaultValue={emailTemplate} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-mono text-sm" />
-            </div>
-            <div>
-              <label className="block text-xs text-stone-400 mb-1">{t('admin.settings.langEn')}</label>
-              <textarea name="email_template_en" rows={12} defaultValue={emailTemplateEn} className="w-full px-4 py-3 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none font-mono text-sm" />
-            </div>
-          </div>
-        </div>
-        
-        <div className="flex items-center gap-4 pt-4">
-          <button type="submit" disabled={isSaving} className="bg-stone-800 text-white px-8 py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors shadow-md disabled:opacity-50">
-            {isSaving ? t('common.saving') : t('admin.settings.save')}
-          </button>
-          {saveMessage && (
-            <div className={`px-4 py-2 rounded-md text-sm font-medium ${saveMessage.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
-              {saveMessage.text}
+      {(changes > 0 || saveMessage) && (
+        <div className="fixed inset-x-0 bottom-16 z-30 flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 bg-white px-4 py-3 sm:px-6 lg:bottom-0 lg:left-[232px] lg:px-9">
+          <p role="status" className={saveMessage?.type === 'error' ? 'font-semibold text-red-700' : 'text-stone-900'}>
+            {saveMessage ? saveMessage.text : t('admin.settings.unsaved').replace('{count}', String(changes))}
+          </p>
+          {changes > 0 && (
+            <div className="flex gap-2.5">
+              <button type="button" onClick={discard} disabled={isSaving} className="btn btn-outline">{t('admin.settings.discard')}</button>
+              <button type="submit" disabled={isSaving} className="btn btn-primary">{isSaving ? t('common.saving') : t('admin.settings.saveChanges')}</button>
             </div>
           )}
         </div>
-      </form>
-    </div>
+      )}
+    </form>
   );
 }

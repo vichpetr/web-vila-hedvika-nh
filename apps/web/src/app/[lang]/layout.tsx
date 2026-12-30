@@ -7,9 +7,10 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/utils";
 import { buildAlternates, buildOpenGraph, getSiteUrl, isLang, isProductionHost } from "@/lib/site";
 import { buildLodgingSchema, serializeJsonLd } from "@/lib/business";
-import { getContactPhone, getCheckTimes, getPricing, getAggregateRating } from "@/lib/settings";
+import { getContactPhone, getCheckTimes, getPricing, getAggregateRating, getColorScheme } from "@/lib/settings";
 import Toaster from "@/components/Toaster";
 import { OG_IMAGE } from "@/lib/images";
+import { schemeVars } from "@/lib/colorSchemes";
 
 export async function generateMetadata({
   params,
@@ -59,9 +60,10 @@ export default async function LocaleLayout({
   const t = getTranslations(lang);
   const contactPhone = await getContactPhone();
   const { checkin: checkinTime, checkout: checkoutTime } = await getCheckTimes();
-  const [pricing, aggregateRating] = await Promise.all([
+  const [pricing, aggregateRating, scheme] = await Promise.all([
     getPricing(),
     getAggregateRating(),
+    getColorScheme(),
   ]);
 
   const lodgingSchema = buildLodgingSchema({
@@ -79,8 +81,8 @@ export default async function LocaleLayout({
   });
 
   return (
-    <html lang={lang}>
-      <body className="bg-stone-50 text-stone-900 font-sans min-h-screen flex flex-col">
+    <html lang={lang} style={schemeVars(scheme)}>
+      <body className="bg-white text-stone-900 font-sans min-h-screen flex flex-col">
         {/* Server-rendered on purpose: JSON-LD injected after hydration is invisible
             to crawlers that do not run JS. */}
         <script

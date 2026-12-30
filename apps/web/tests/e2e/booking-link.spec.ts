@@ -41,6 +41,7 @@ test.describe('Admin-issued booking link', () => {
     await page.waitForTimeout(1500);
     await day(page, '16').click();
     await day(page, '17').click();
+    await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
 
     const form = page.locator('form');
     await expect(form).toBeVisible();
@@ -48,7 +49,7 @@ test.describe('Admin-issued booking link', () => {
     await page.fill('#lastName', 'Novák');
     await page.fill('#email', 'jan.novak@example.com');
     await page.fill('#phone', '+420 777 666 555');
-    await page.selectOption('#guests', '4');
+    await page.getByRole('radio', { name: '4 osoby' }).check();
     await form.getByRole('button', { name: 'Potvrdit rezervaci' }).click();
 
     await expect(page.getByText('Rezervace byla úspěšně odeslána!')).toBeVisible({ timeout: 15000 });
@@ -57,7 +58,11 @@ test.describe('Admin-issued booking link', () => {
 
   test('keeps out-of-season days blocked without the link', async ({ page }) => {
     await page.goto('/cs');
-    await expect(day(page, '28')).toHaveAttribute('title', 'Mimo sezónu', { timeout: 10000 });
+    // Out of season the calendar opens on the first bookable month instead of the current one.
+    await expect(page.locator('.calendar-month h4').first()).toHaveText('Duben 2027', { timeout: 10000 });
+    await expect(day(page, '28')).toBeEnabled();
+    await page.getByRole('button', { name: 'Předchozí měsíc' }).click();
+    await expect(day(page, '28')).toHaveAttribute('title', 'Mimo sezónu');
     await expect(day(page, '28')).toBeDisabled();
     await day(page, '28').click({ force: true });
     await expect(page.locator('form')).toHaveCount(0);

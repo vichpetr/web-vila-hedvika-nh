@@ -1,6 +1,9 @@
 import {getTranslations} from "@/i18n/utils";
 import Link from "next/link";
-import {Bike, Landmark, Waves, Telescope, PawPrint, Package, ExternalLink} from "lucide-react";
+import {Bike, ExternalLink, Landmark, PawPrint, Telescope, Waves, type LucideIcon} from "lucide-react";
+import type {ReactNode} from "react";
+import {notFound} from "next/navigation";
+import Nearby from "@/components/Nearby";
 import type {Metadata} from "next";
 import {buildAlternates, buildOpenGraph, isLang} from "@/lib/site";
 
@@ -31,306 +34,151 @@ export async function generateMetadata({
     };
 }
 
+type Tip = {key: string; urls?: string[]};
+
+const CYCLING: Tip[] = [
+    {key: 'cycling.pivnicka', urls: ['https://www.kudyznudy.cz/aktivity/pivnicka-rokle-unikatni-cesky-kanon']},
+    {key: 'cycling.kupadla', urls: ['https://www.turistika.cz/mista/kupadla/detail', 'https://blog.veruce.cz/kolumbovo-vejce-a-kupadla-z-boru-u-skutce/']},
+    {key: 'cycling.kolumbus', urls: ['https://www.kudyznudy.cz/aktivity/kolumbovo-vejce-nedaleko-boru-u-skutce']},
+    {key: 'cycling.stul', urls: ['http://www.toulovcovymastale.cz/pansky-stul-unikatne-upraveny-piskovcovy-balvan/']},
+    {key: 'cycling.silink', urls: ['https://www.kudyznudy.cz/aktivity/silinkuv-dul-via-ferrata']},
+];
+const HISTORY: Tip[] = [
+    {key: 'history.policka', urls: ['https://www.policka.org/']},
+    {key: 'history.kosumberk', urls: ['https://www.hradkosumberk.cz/']},
+    {key: 'history.rychmburk', urls: ['https://rychmburk.cz/']},
+    {key: 'history.chrudim', urls: ['https://www.chrudim.eu/']},
+    {key: 'history.kunetice', urls: ['https://www.kudyznudy.cz/aktivity/kuneticka-hora-se-probouzi-vitejte-na-kunce']},
+];
+const SWIMMING: Tip[] = [{key: 'swimming.roudna'}, {key: 'swimming.myto'}, {key: 'swimming.litomysl'}];
+const LOOKOUTS: Tip[] = [
+    {key: 'lookout.toulovec', urls: ['https://www.kudyznudy.cz/aktivity/toulovcova-rozhledna']},
+    {key: 'lookout.boruvka', urls: ['https://www.kudyznudy.cz/aktivity/rozhledna-boruvka-u-hluboe-na-pardubicku']},
+    {key: 'lookout.terezka', urls: ['https://www.mastale.cz/cs/terezka']},
+];
+const OTHER: Tip[] = [{key: 'other.kopec'}, {key: 'other.slatiny'}, {key: 'other.peklo'}];
+
+const CONTAINER = 'mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8';
+
+function GroupTitle({icon: Icon, children}: {icon: LucideIcon; children: ReactNode}) {
+    return (
+        <h2 className="flex items-center gap-4 text-2xl font-bold leading-tight tracking-tight text-stone-900 lg:text-3xl">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-surface text-surface-btn">
+                <Icon aria-hidden="true" className="size-6"/>
+            </span>
+            {children}
+        </h2>
+    );
+}
+
+function Tips({lang, tips, className = ''}: {lang: string; tips: Tip[]; className?: string}) {
+    const t = getTranslations(lang as any);
+    return (
+        <ul className={`grid gap-x-10 gap-y-8 ${className}`}>
+            {tips.map(({key, urls}) => (
+                <li key={key} className="border-l-2 border-brand pl-5">
+                    <h3 className="text-lg font-bold text-stone-900">{t(`trips.${key}.title` as any)}</h3>
+                    <p className="mt-1.5 leading-relaxed text-stone-700">{t(`trips.${key}.text` as any)}</p>
+                    {urls && (
+                        <p className="mt-1 flex flex-wrap gap-x-5">
+                            {urls.map((url) => (
+                                <a key={url} href={url} target="_blank" rel="noopener noreferrer"
+                                   className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand underline underline-offset-4 hover:decoration-2">
+                                    {new URL(url).hostname.replace('www.', '')}
+                                    <ExternalLink aria-hidden="true" className="size-4"/>
+                                </a>
+                            ))}
+                        </p>
+                    )}
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 export default async function TripsPage({
                                             params,
                                         }: {
     params: Promise<{ lang: string }>;
 }) {
     const {lang} = await params;
-    const t = getTranslations(lang as any);
+    if (!isLang(lang)) notFound();
+    const t = getTranslations(lang);
 
     return (
-        <div className="py-24 bg-stone-50 min-h-screen">
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-                {/* Header Section */}
-                <div className="text-center mb-16">
-                    <h1 className="text-4xl md:text-6xl font-bold text-stone-900 mb-4 tracking-tight">
-                        {t('trips.title')}
-                    </h1>
-                    <h2 className="text-2xl md:text-3xl text-stone-700 mb-8 font-light italic">
-                        {t('trips.subtitle')}
-                    </h2>
-                    <div className="w-24 h-1.5 bg-stone-800 mx-auto mb-10"></div>
-                    <p className="text-lg md:text-xl text-stone-600 max-w-4xl mx-auto leading-relaxed">
-                        {t('trips.intro')}
-                    </p>
-</div>
-
-{/* Partner Logos */}
-                  <div className="text-stone-600 pb-10 sm:col-span-2 rounded-[3rem]">
-                      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                          <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
-                             <a href="https://www.kudyznudy.cz/" target="_blank" rel="noopener noreferrer"
-                                className="flex items-center gap-3 text-stone-300 hover:text-white transition-colors">
-                                 <img src="/partners/kudy-z-nudy.svg" alt="Kudy z nudy"
-                                      className="h-10 object-contain"/>
-                             </a>
-                             <div>
-                                 <a href="https://mastale.cz" target="_blank" rel="noopener noreferrer"
-                                    className="flex items-center gap-3 text-black hover:text-indigo-900 transition-colors">
-                                     <img src="/partners/mastale.png" alt="Mastale" className="h-10 object-contain"/>
-                                     <div className="text-sm font-medium">Mikroregion Maštale</div>
-                                 </a>
-                             </div>
-                         </div>
-                     </div>
-                 </div>
-
-                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-12 items-stretch">
-                    {/* Cycling Section */}
-                    <div
-                        className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
-                        <div className="flex items-center gap-4 mb-8">
-                            <div className="bg-stone-100 p-3 rounded-2xl">
-                                <Bike className="h-8 w-8 text-stone-800"/>
-                            </div>
-                            <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.cycling.title')}</h3>
-                        </div>
-
-                        <div className="space-y-8 flex-1">
-                            <div>
-                                <div className="flex items-center justify-between gap-4 mb-2">
-                                    <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.mastale.title')}</h4>
-                                    <a href="https://www.kudyznudy.cz/aktivity/toulovcovy-mastale-za-prirodou-na-kole"
-                                       target="_blank" rel="noopener noreferrer"
-                                       className="text-stone-400 hover:text-stone-800 transition-colors">
-                                        <ExternalLink className="h-4 w-4"/>
-                                    </a>
-                                </div>
-                                <p className="text-stone-600 leading-relaxed text-base">
-                                    {t('trips.cycling.mastale.text')}
-                                </p>
-                                <Link href={`/${lang}/trips/toulovcovy-mastale`}
-                                      className="mt-3 inline-block font-semibold text-stone-800 underline underline-offset-4 hover:text-stone-600">
-                                    {t('trips.cycling.mastale.link')}
-                                </Link>
-                            </div>
-
-                            <div>
-                                <div className="flex items-center justify-between gap-4 mb-2">
-                                    <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.pivnicka.title')}</h4>
-                                    <a href="https://www.kudyznudy.cz/aktivity/pivnicka-rokle-unikatni-cesky-kanon"
-                                       target="_blank" rel="noopener noreferrer"
-                                       className="text-stone-400 hover:text-stone-800 transition-colors">
-                                        <ExternalLink className="h-4 w-4"/>
-                                    </a>
-                                </div>
-                                <p className="text-stone-600 leading-relaxed text-base">
-                                    {t('trips.cycling.pivnicka.text')}
-                                </p>
-                            </div>
-
-                            <div>
-                                <div className="flex items-center justify-between gap-4 mb-2">
-                                    <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.kupadla.title')}</h4>
-                                    <div className="flex gap-2">
-                                        <a href="https://www.turistika.cz/mista/kupadla/detail" target="_blank"
-                                           rel="noopener noreferrer"
-                                           className="text-stone-400 hover:text-stone-800 transition-colors">
-                                            <ExternalLink className="h-4 w-4"/>
-                                        </a>
-                                        <a href="https://blog.veruce.cz/kolumbovo-vejce-a-kupadla-z-boru-u-skutce/"
-                                           target="_blank" rel="noopener noreferrer"
-                                           className="text-stone-400 hover:text-stone-800 transition-colors">
-                                            <ExternalLink className="h-4 w-4"/>
-                                        </a>
-                                    </div>
-                                </div>
-                                <p className="text-stone-600 leading-relaxed text-base">
-                                    {t('trips.cycling.kupadla.text')}
-                                </p>
-                            </div>
-
-                            <div className="grid grid-cols-1 gap-6">
-                                <div>
-                                    <div className="flex items-center justify-between gap-4 mb-2">
-                                        <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.kolumbus.title')}</h4>
-                                        <a href="https://www.kudyznudy.cz/aktivity/kolumbovo-vejce-nedaleko-boru-u-skutce"
-                                           target="_blank" rel="noopener noreferrer"
-                                           className="text-stone-400 hover:text-stone-800 transition-colors">
-                                            <ExternalLink className="h-4 w-4"/>
-                                        </a>
-                                    </div>
-                                    <p className="text-stone-600 leading-relaxed text-base">
-                                        {t('trips.cycling.kolumbus.text')}
-                                    </p>
-                                </div>
-
-                                <div>
-                                    <div className="flex items-center justify-between gap-4 mb-2">
-                                        <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.stul.title')}</h4>
-                                        <a href="http://www.toulovcovymastale.cz/pansky-stul-unikatne-upraveny-piskovcovy-balvan/"
-                                           target="_blank" rel="noopener noreferrer"
-                                           className="text-stone-400 hover:text-stone-800 transition-colors">
-                                            <ExternalLink className="h-4 w-4"/>
-                                        </a>
-                                    </div>
-                                    <p className="text-stone-600 leading-relaxed text-base">
-                                        {t('trips.cycling.stul.text')}
-                                    </p>
-                                </div>
-
-                                <div>
-                                    <div className="flex items-center justify-between gap-4 mb-2">
-                                        <h4 className="text-xl font-bold text-stone-800">{t('trips.cycling.silink.title')}</h4>
-                                        <a href="https://www.kudyznudy.cz/aktivity/silinkuv-dul-via-ferrata"
-                                           target="_blank" rel="noopener noreferrer"
-                                           className="text-stone-400 hover:text-stone-800 transition-colors">
-                                            <ExternalLink className="h-4 w-4"/>
-                                        </a>
-                                    </div>
-                                    <p className="text-stone-600 leading-relaxed text-base">
-                                        {t('trips.cycling.silink.text')}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div
-                                className="bg-stone-50 p-6 rounded-2xl border border-stone-100 italic text-stone-500 text-sm">
-                                <div className="flex items-start gap-3">
-                                    <ExternalLink className="h-4 w-4 shrink-0 mt-0.5"/>
-                                    <p>
-                                        {t('trips.cycling.moreInfoPrefix')}
-                                        <a href="https://www.mastale.cz" target="_blank" rel="noopener noreferrer"
-                                           className="text-stone-800 font-bold hover:underline">www.mastale.cz</a>
-                                        {t('trips.cycling.moreInfoSuffix')}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
+        <>
+            <section className="on-surface bg-surface py-12 text-on-surface lg:py-16">
+                <div className={CONTAINER}>
+                    <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
+                        <h1 className="text-4xl font-bold leading-[1.1] tracking-tight lg:text-5xl">{t('trips.title')}</h1>
+                        <p className="max-w-[62ch] text-lg leading-relaxed text-surface-text">{t('trips.intro')}</p>
                     </div>
+                    <h2 className="sr-only">{t('trips.subtitle')}</h2>
+                    <Nearby lang={lang}/>
+                </div>
+            </section>
 
-                    {/* History Section */}
-                    <div
-                        className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
-                        <div className="flex items-center gap-4 mb-10">
-                            <div className="bg-stone-100 p-3 rounded-2xl">
-                                <Landmark className="h-8 w-8 text-stone-800"/>
-                            </div>
-                            <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.history.title')}</h3>
-                        </div>
+            <section className="bg-white py-14 lg:py-20">
+                <div className={CONTAINER}>
+                    <GroupTitle icon={Bike}>{t('trips.cycling.title')}</GroupTitle>
+                    <Tips lang={lang} tips={CYCLING} className="mt-8 md:grid-cols-2 lg:grid-cols-3"/>
+                </div>
+            </section>
 
-                        <div className="grid grid-cols-1 gap-8 flex-1 text-base">
-                            {[
-                                {key: 'nh', url: 'https://www.nove-hrady.cz/'},
-                                {key: 'litomysl', url: 'https://www.unesco-czech.cz/litomysl/predstaveni/'},
-                                {key: 'policka', url: 'https://www.policka.org/'},
-                                {key: 'kosumberk', url: 'https://www.hradkosumberk.cz/'},
-                                {key: 'rychmburk', url: 'https://rychmburk.cz/'},
-                                {key: 'chrudim', url: 'https://www.chrudim.eu/'},
-                                {
-                                    key: 'kunetice',
-                                    url: 'https://www.kudyznudy.cz/aktivity/kuneticka-hora-se-probouzi-vitejte-na-kunce'
-                                }
-                            ].map(item => (
-                                <div key={item.key} className="border-l-4 border-stone-100 pl-6 py-1">
-                                    <div className="flex items-center justify-between gap-4 mb-2">
-                                        <h4 className="text-lg font-bold text-stone-800">{t(`trips.history.${item.key}.title` as any)}</h4>
-                                        {item.url && (
-                                            <a href={item.url} target="_blank" rel="noopener noreferrer"
-                                               className="text-stone-400 hover:text-stone-800 transition-colors">
-                                                <ExternalLink className="h-4 w-4"/>
-                                            </a>
-                                        )}
-                                    </div>
-                                    <p className="text-stone-600 leading-relaxed line-clamp-3">{t(`trips.history.${item.key}.text` as any)}</p>
-                                </div>
-                            ))}
-                        </div>
+            <section className="bg-tint py-14 lg:py-20">
+                <div className={CONTAINER}>
+                    <GroupTitle icon={Landmark}>{t('trips.history.title')}</GroupTitle>
+                    <Tips lang={lang} tips={HISTORY} className="mt-8 md:grid-cols-2 lg:grid-cols-3"/>
+                </div>
+            </section>
+
+            <section className="bg-white py-14 lg:py-20">
+                <div className={`${CONTAINER} grid gap-14 lg:grid-cols-2 lg:gap-16`}>
+                    <div>
+                        <GroupTitle icon={Waves}>{t('trips.swimming.title')}</GroupTitle>
+                        <p className="mb-8 mt-5 leading-relaxed text-stone-700">{t('trips.swimming.subtitle')}</p>
+                        <Tips lang={lang} tips={SWIMMING}/>
                     </div>
-
-                    {/* Swimming Section */}
-                    <div
-                        className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
-                        <div className="flex items-center gap-4 mb-8">
-                            <div className="bg-stone-100 p-3 rounded-2xl">
-                                <Waves className="h-8 w-8 text-stone-800"/>
-                            </div>
-                            <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.swimming.title')}</h3>
-                        </div>
-
-                        <p className="text-stone-500 mb-8 font-medium text-base">{t('trips.swimming.subtitle')}</p>
-
-                        <div className="grid grid-cols-1 gap-8 flex-1 text-base">
-                            {['roudna', 'myto', 'litomysl'].map(key => (
-                                <div key={key}>
-                                    <h4 className="text-lg font-bold text-stone-800 mb-2">{t(`trips.swimming.${key}.title` as any)}</h4>
-                                    <p className="text-stone-600 leading-relaxed">{t(`trips.swimming.${key}.text` as any)}</p>
-                                </div>
-                            ))}
-                        </div>
+                    <div>
+                        <GroupTitle icon={Telescope}>{t('trips.lookout.title')}</GroupTitle>
+                        <p className="mb-8 mt-5 leading-relaxed text-stone-700">{t('trips.lookout.subtitle')}</p>
+                        <Tips lang={lang} tips={LOOKOUTS}/>
                     </div>
+                </div>
+            </section>
 
-                    {/* Lookout Towers */}
-                    <div
-                        className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full">
-                        <div className="flex items-center gap-4 mb-8">
-                            <div className="bg-stone-100 p-3 rounded-2xl">
-                                <Telescope className="h-8 w-8 text-stone-800"/>
-                            </div>
-                            <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.lookout.title')}</h3>
-                        </div>
-
-                        <p className="text-stone-500 mb-8 font-medium text-base">{t('trips.lookout.subtitle')}</p>
-
-                        <div className="grid grid-cols-1 gap-4 flex-1">
-                            {[
-                                {key: 'toulovec', url: 'https://www.kudyznudy.cz/aktivity/toulovcova-rozhledna'},
-                                {
-                                    key: 'boruvka',
-                                    url: 'https://www.kudyznudy.cz/aktivity/rozhledna-boruvka-u-hluboe-na-pardubicku'
-                                },
-                                {key: 'terezka', url: 'https://www.mastale.cz/cs/terezka'}
-                            ].map(item => (
-                                <div key={item.key}
-                                     className="bg-stone-50 p-6 rounded-2xl border border-stone-100 hover:border-stone-300 transition-colors">
-                                    <div className="flex items-center justify-between gap-4 mb-3">
-                                        <h4 className="text-base font-bold text-stone-800">{t(`trips.lookout.${item.key}.title` as any)}</h4>
-                                        <a href={item.url} target="_blank" rel="noopener noreferrer"
-                                           className="text-stone-400 hover:text-stone-800 transition-colors">
-                                            <ExternalLink className="h-4 w-4"/>
-                                        </a>
-                                    </div>
-                                    <p className="text-sm text-stone-600 line-clamp-3">{t(`trips.lookout.${item.key}.text` as any)}</p>
-                                </div>
-                            ))}
-                        </div>
+            <section className="bg-tint py-14 lg:py-20">
+                <div className={CONTAINER}>
+                    <h2 className="text-2xl font-bold leading-tight tracking-tight text-stone-900 lg:text-3xl">{t('trips.other.title')}</h2>
+                    <Tips lang={lang} tips={OTHER} className="mt-8 md:grid-cols-3"/>
+                    <div className="on-surface mt-12 grid gap-4 rounded-md bg-surface p-6 text-on-surface sm:p-8 lg:grid-cols-[1fr_2fr] lg:gap-10">
+                        <h2 className="flex items-start gap-4 text-2xl font-bold leading-tight tracking-tight">
+                            <PawPrint aria-hidden="true" className="size-8 shrink-0 text-surface-btn"/>
+                            {t('trips.pasicka.title')}
+                        </h2>
+                        <p className="leading-relaxed text-surface-text">{t('trips.pasicka.text')}</p>
                     </div>
+                </div>
+            </section>
 
-                    {/* Pasicka Section */}
-                    <div
-                        className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-8">
-                            <div className="bg-stone-100 p-3 rounded-2xl w-fit">
-                                <PawPrint className="h-8 w-8 text-stone-800"/>
-                            </div>
-                            <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.pasicka.title')}</h3>
-                        </div>
-                        <p className="text-stone-600 leading-relaxed flex-1 text-sm md:text-base">{t('trips.pasicka.text')}</p>
+            <section className="bg-white py-12">
+                <div className={`${CONTAINER} flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between`}>
+                    <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+                        <a href="https://www.kudyznudy.cz/" target="_blank" rel="noopener noreferrer">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/partners/kudy-z-nudy.svg" alt="Kudy z nudy" className="h-10 object-contain"/>
+                        </a>
+                        <a href="https://www.mastale.cz" target="_blank" rel="noopener noreferrer"
+                           className="flex items-center gap-3 font-medium text-stone-900 underline-offset-4 hover:underline">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/partners/mastale.png" alt="" className="h-10 object-contain"/>
+                            Mikroregion Maštale
+                        </a>
+                        <p className="max-w-[42ch] text-stone-700">{t('trips.moreInfo')}</p>
                     </div>
-
-                    {/* Other Tips */}
-                    <div
-                        className="bg-white rounded-3xl p-5 sm:p-10 shadow-sm border border-stone-200 flex flex-col w-full sm:col-span-2">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-10">
-                            <div className="bg-stone-100 p-3 rounded-2xl w-fit">
-                                <Package className="h-8 w-8 text-stone-800"/>
-                            </div>
-                            <h3 className="text-2xl md:text-3xl font-bold text-stone-900">{t('trips.other.title')}</h3>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 text-base flex-1">
-                            {['kopec', 'slatiny', 'peklo'].map(key => (
-                                <div key={key}>
-                                    <h4 className="text-xl font-bold text-stone-800 mb-4">{t(`trips.other.${key}.title` as any)}</h4>
-                                    <p className="text-stone-600 leading-relaxed">{t(`trips.other.${key}.text` as any)}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-</div>
-            </div>
-        </div>
+                    <Link href={`/${lang}#booking`} className="btn btn-primary min-h-14 shrink-0 px-8 text-lg">{t('nav.selectDates')}</Link>
+                </div>
+            </section>
+        </>
     );
 }

@@ -2,7 +2,8 @@ import { validateRequest } from "@/lib/auth-next";
 import { redirect } from "next/navigation";
 import { getDB } from "@/lib/cloudflare";
 import AccountClient from "../../account/AccountClient";
-import AdminDashboardHeader from "../AdminDashboardHeader";
+import AdminHeading from "../AdminHeading";
+import { getTranslations } from "@/i18n/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,7 @@ export default async function AdminMyReservationsPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
+  const t = getTranslations(lang as any);
   const { user } = await validateRequest();
   
   if (!user || user.role !== 'admin') {
@@ -27,17 +29,15 @@ export default async function AdminMyReservationsPage({
   const settingsMap = Object.fromEntries(allSettings.map((s: any) => [s.key, s.value]));
 
   return (
-    <div className="py-12 bg-stone-50 min-h-screen">
-      <AdminDashboardHeader email={user.email} lang={lang as 'cs' | 'en'} />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <AccountClient 
-          initialReservations={reservations} 
-          user={user} 
-          lang={lang} 
-          settingsMap={settingsMap} 
-          hideHeader={true}
-        />
-      </div>
-    </div>
+    <>
+      <AdminHeading title={t('admin.tabs.myReservations')} />
+      <AccountClient 
+        initialReservations={reservations} 
+        user={user} 
+        lang={lang} 
+        settingsMap={settingsMap} 
+        hideHeader={true}
+      />
+    </>
   );
 }

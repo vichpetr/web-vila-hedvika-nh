@@ -21,7 +21,7 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <div className="">
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Sidebar */}
         <div className="w-full lg:w-72 flex-shrink-0">
@@ -42,7 +42,7 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
                     onClick={() => setSelectedType(type.id)}
                     className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
                       isSelected 
-                        ? 'bg-stone-900 text-white shadow-md' 
+                        ? 'bg-brand text-white' 
                         : 'text-stone-600 hover:bg-stone-100'
                     }`}
                   >
@@ -55,11 +55,11 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
           </div>
 
           <div className="mt-6 bg-stone-100 p-4 rounded-xl border border-stone-200">
-            <h4 className="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">{t('admin.emails.previewDevice')}</h4>
+            <h4 className="text-sm font-bold text-stone-500 mb-2">{t('admin.emails.previewDevice')}</h4>
             <div className="flex gap-2">
               <button 
                 onClick={() => setViewMode('desktop')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all ${
                   viewMode === 'desktop' ? 'bg-white text-stone-900 shadow-sm border border-stone-200' : 'text-stone-500 hover:bg-stone-200'
                 }`}
               >
@@ -68,7 +68,7 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
               </button>
               <button 
                 onClick={() => setViewMode('mobile')}
-                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-xs font-bold transition-all ${
+                className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-bold transition-all ${
                   viewMode === 'mobile' ? 'bg-white text-stone-900 shadow-sm border border-stone-200' : 'text-stone-500 hover:bg-stone-200'
                 }`}
               >
@@ -81,7 +81,7 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
 
         {/* Preview Area */}
         <div className="flex-grow">
-          <div className="bg-stone-200 rounded-3xl p-4 sm:p-8 flex justify-center items-center h-[900px] border border-stone-300">
+          <div className="bg-stone-200 rounded-xl p-2 sm:p-6 flex justify-center items-center h-[70dvh] min-h-[560px] border border-stone-300">
             <div 
               className={`bg-white shadow-2xl transition-all duration-300 overflow-hidden ${
                 viewMode === 'desktop' ? 'w-full h-full rounded-xl' : 'w-[375px] h-[667px] rounded-[3rem] border-[12px] border-stone-900 shadow-stone-400'
@@ -94,7 +94,7 @@ export default function EmailPreviewClient({ lang }: { lang: string }) {
               />
             </div>
           </div>
-          <p className="mt-4 text-center text-xs text-stone-500">
+          <p className="mt-4 text-center text-sm text-stone-500">
             {t('admin.emails.note')}
           </p>
         </div>

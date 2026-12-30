@@ -84,5 +84,5 @@ export default function Turnstile({ siteKey, lang, onToken, resetSignal = 0 }: P
     }
   }, [resetSignal]);
 
-  return <div ref={containerRef} className="flex justify-center" />;
+  return <div ref={containerRef} className="flex justify-start" />;
 }

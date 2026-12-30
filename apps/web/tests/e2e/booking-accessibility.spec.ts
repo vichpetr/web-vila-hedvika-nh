@@ -43,6 +43,10 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await page.keyboard.press('Enter');
   await expect(day(page, 11)).toHaveAttribute('aria-pressed', 'true');
 
+  await tabTo(page, page.getByRole('button', { name: 'Pokračovat ke kontaktu' }));
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Na koho rezervaci napíšeme?' })).toBeFocused();
+  await expect(page.locator('.calendar-month:visible')).toHaveCount(0);
   await tabTo(page, page.getByLabel('Jméno', { exact: false }));
   await page.keyboard.type('Jan');
   await page.keyboard.press('Tab');
@@ -52,9 +56,9 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await page.keyboard.press('Tab');
   await page.keyboard.type('+420 777 666 555');
   await page.keyboard.press('Tab');
-  await expect(page.locator('#guests')).toBeFocused();
-  // The native <select> popup is not drivable from Playwright, so only its value is set.
-  await page.selectOption('#guests', '2');
+  await expect(page.getByRole('radio', { name: '1 osoba' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: '2 osoby' })).toBeChecked();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Potvrdit rezervaci' })).toBeFocused();
   const request = page.waitForRequest('**/api/booking');
@@ -79,13 +83,15 @@ test('completes a reservation using only the keyboard and keeps its summary', as
   await expect(confirmation).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Ověřit dostupnost' })).toBeFocused();
   await day(page, 10).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
   await expect(page.locator('#firstName')).toHaveValue('');
-  await expect(page.locator('#guests')).toHaveValue('');
+  await expect(page.locator('#guests input:checked')).toHaveCount(0);
 });
 
 test('announces field errors and focuses the first invalid field', async ({ page }) => {
   await page.goto('/cs');
   await day(page, 10).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
   await page.getByRole('button', { name: 'Potvrdit rezervaci' }).click();
   await expect(page.locator('#firstName')).toBeFocused();
   for (const field of ['firstName', 'lastName', 'email', 'phone', 'guests']) {
@@ -135,8 +141,10 @@ test('shows one month on mobile with 44px day targets and respects reduced motio
   expect(box!.width).toBeGreaterThanOrEqual(44);
   expect(box!.height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('.calendar-month').first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  for (const selector of ['.animate-fade-in', '.animate-bounce']) {
-    expect(await page.locator(selector).first().evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  await day(page, 10).click(); // the summary fades in only without reduced motion
+  await expect(page.locator('.animate-fade-in')).toHaveCount(1);
+  for (const el of await page.locator('.animate-fade-in').all()) {
+    expect(await el.evaluate(node => getComputedStyle(node).animationName)).toBe('none');
   }
   await page.setViewportSize({ width: 767, height: 844 });
   await expect(page.locator('.calendar-month:visible')).toHaveCount(1);
@@ -144,4 +152,54 @@ test('shows one month on mobile with 44px day targets and respects reduced motio
   await expect(page.locator('.calendar-month:visible')).toHaveCount(2);
   const desktopBox = await day(page, 10).boundingBox();
   expect(desktopBox!.width).toBeGreaterThanOrEqual(44);
+});
+
+test('keeps the contact details when the guest goes back to change the dates', async ({ page }) => {
+  await page.goto('/cs');
+  await day(page, 10).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
+  await page.fill('#firstName', 'Jan');
+  await page.getByRole('button', { name: 'Změnit termín' }).filter({ visible: true }).click();
+  await expect(page.locator('form')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Ověřit dostupnost' })).toBeFocused();
+  await expect(day(page, 10)).toHaveAttribute('aria-pressed', 'true');
+  await day(page, 13).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
+  await expect(page.locator('#firstName')).toHaveValue('Jan');
+  await expect(page.getByText('14. 7. 2026').filter({ visible: true })).toBeVisible();
+});
+
+test('keeps the chosen number of guests readable under the cursor', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover needs a mouse');
+  await page.goto('/cs');
+  await day(page, 10).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
+  const five = page.getByRole('radio', { name: '5 osob' });
+  await five.check();
+  await five.hover();
+  const cell = page.locator('#guests span', { hasText: '5' });
+  await expect(cell).toHaveCSS('background-color', 'rgb(143, 63, 21)');
+  await expect(cell).toHaveCSS('color', 'rgb(255, 255, 255)');
+});
+
+test('shows the confirmation even when the guest returns to the calendar while sending', async ({ page }) => {
+  let finish = () => {};
+  const waiting = new Promise<void>(resolve => { finish = resolve; });
+  await page.route('**/api/booking', async route => {
+    await waiting;
+    await route.fulfill({ json: { success: true } });
+  });
+  await page.goto('/cs');
+  await day(page, 10).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
+  await page.fill('#firstName', 'Jan');
+  await page.fill('#lastName', 'Novák');
+  await page.fill('#email', 'jan@example.com');
+  await page.fill('#phone', '+420 777 123 456');
+  await page.getByRole('radio', { name: '2 osoby' }).check({ force: true });
+  await page.getByRole('button', { name: 'Potvrdit rezervaci' }).click();
+  await page.getByRole('button', { name: 'Změnit termín' }).filter({ visible: true }).click();
+  await expect(page.locator('form')).toBeHidden();
+  finish();
+  await expect(page.getByRole('region', { name: /Rezervace byla úspěšně odeslána/ })).toBeVisible();
 });

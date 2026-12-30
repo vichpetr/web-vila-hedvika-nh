@@ -54,7 +54,7 @@ for (const lang of languages) {
       await expect(page).toHaveURL(new RegExp(`#gallery$`));
 
       // Click on Booking link
-      const bookingLink = navbar.getByRole('link', { name: lang === 'cs' ? 'Rezervace' : 'Booking' });
+      const bookingLink = navbar.getByRole('link', { name: lang === 'cs' ? 'Vybrat termín' : 'Choose dates' });
       await bookingLink.click();
       await expect(page).toHaveURL(new RegExp(`#booking$`));
     });

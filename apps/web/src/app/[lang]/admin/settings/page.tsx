@@ -1,7 +1,8 @@
 import { validateRequest } from "@/lib/auth-next";
 import { redirect } from "next/navigation";
 import { getDB } from "@/lib/cloudflare";
-import AdminDashboardHeader from "../AdminDashboardHeader";
+import AdminHeading from "../AdminHeading";
+import { getTranslations } from "@/i18n/utils";
 import SettingsClient from "./SettingsClient";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,7 @@ export default async function SettingsPage({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
+  const t = getTranslations(lang as any);
 	const { user } = await validateRequest();
 	if (!user || user.role !== "admin") {
 		return redirect(`/api/auth/login/google`);
@@ -26,11 +28,9 @@ export default async function SettingsPage({
   }
 
 	return (
-    <div className="py-12 bg-stone-50 min-h-screen">
-      <AdminDashboardHeader email={user.email} lang={lang as any} />
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <SettingsClient settingsMap={settingsMap} lang={lang} />
-      </div>
-    </div>
+    <>
+      <AdminHeading title={t('admin.nav.settings')} />
+      <SettingsClient settingsMap={settingsMap} lang={lang} />
+    </>
 	);
 }

@@ -1,39 +1,111 @@
 @import "tailwindcss";
+@import "@fontsource-variable/figtree";
 
+/* --color-surface is the large coloured area (hero, stay summary) with its own text and button
+   colours, so it can be light or dark. --color-brand is the button and selection colour, always
+   dark enough for white text, and --color-tint the pale band. */
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  
-  --color-stone-50: #fafaf9;
-  --color-stone-100: #f5f5f4;
-  --color-stone-200: #e7e5e4;
-  --color-stone-300: #d6d3d1;
-  --color-stone-400: #a8a29e;
-  --color-stone-500: #78716c;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+
+  --color-surface: #f6d9be;
+  --color-surface-deep: #ecc4a0;
+  --color-surface-line: #d39f74;
+  --color-surface-text: #5a3a22;
+  --color-on-surface: #2b1a0e;
+  --color-surface-btn: #8f3f15;
+  --color-surface-btn-hover: #702f0d;
+  --color-on-surface-btn: #ffffff;
+  --color-brand: #8f3f15;
+  --color-brand-deep: #702f0d;
+  --color-tint: #fcf1e6;
+
+  --color-paid: #2f5d3a;
+  --color-paid-soft: #e3eee0;
+  --color-due: #6b4200;
+  --color-due-soft: #fbe9c4;
+  --color-due-line: #8a5a00;
+
+  --color-stone-50: #faf9f7;
+  --color-stone-100: #f4f1ee;
+  --color-stone-200: #ded8d2;
+  --color-stone-300: #cbc4bd;
+  --color-stone-400: #706963;
+  --color-stone-500: #67605b;
   --color-stone-600: #57534e;
   --color-stone-700: #44403c;
   --color-stone-800: #292524;
   --color-stone-900: #1c1917;
   --color-stone-950: #0c0a09;
+
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
 
   body {
-    @apply bg-stone-50 text-stone-900 font-sans;
+    @apply bg-white text-stone-900 font-sans;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  .on-surface :focus-visible {
+    outline-color: var(--color-on-surface);
   }
 }
 
-/* Custom animations */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-5 py-2.5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-brand bg-brand text-white hover:border-brand-deep hover:bg-brand-deep;
+  }
+  .btn-outline {
+    @apply border-brand bg-white text-brand hover:bg-tint;
+  }
+  .btn-surface {
+    @apply border-surface-btn bg-surface-btn text-on-surface-btn hover:border-surface-btn-hover hover:bg-surface-btn-hover;
+  }
+  .field {
+    @apply w-full min-h-11 rounded-md border border-stone-400 bg-white px-3 py-2 text-base text-stone-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand;
+  }
+  .panel {
+    @apply rounded-xl border border-stone-200 bg-white;
+  }
+}
+
+/* Only for content that appears as an answer to the guest's action (booking form, toasts). */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
-  animation: fadeIn 1s ease-out forwards;
+  animation: fadeIn 0.25s ease-out;
 }
 
 @layer utilities {
@@ -51,8 +123,7 @@
     scroll-behavior: auto;
   }
 
-  .animate-fade-in,
-  .animate-bounce {
+  .animate-fade-in {
     animation: none;
   }
 }

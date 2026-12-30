@@ -87,15 +87,15 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
         )}
       </AnimatePresence>
 
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">{t('admin.payments.title')}</h1>
-          <p className="text-stone-500 text-sm">{t('admin.payments.description')}</p>
+          <h1 className="text-3xl font-bold tracking-tight text-stone-900">{t('admin.payments.title')}</h1>
+          <p className="mt-1 text-stone-500">{t('admin.payments.description')}</p>
         </div>
         <button 
           onClick={handleSync}
           disabled={isSyncing}
-          className="flex items-center gap-2 bg-stone-800 text-white px-4 py-2 rounded-lg hover:bg-stone-700 transition-colors disabled:opacity-50"
+          className="btn btn-primary"
         >
           <RefreshCw className={`h-4 w-4 ${isSyncing ? 'animate-spin' : ''}`} />
           {t('admin.payments.syncBtn')}
@@ -103,15 +103,15 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
-        <div className="overflow-x-auto no-scrollbar">
+        <div className="overflow-x-auto">
           <table className="min-w-[800px] md:w-full divide-y divide-stone-200">
             <thead className="bg-stone-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('admin.createdAt')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('admin.payments.sender')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('admin.variableSymbol')}</th>
-                <th className="px-6 py-3 text-right text-xs font-medium text-stone-500 uppercase tracking-wider">{t('admin.price')}</th>
-                <th className="px-6 py-3 text-center text-xs font-medium text-stone-500 uppercase tracking-wider">{t('admin.payments.mapped')}</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-stone-500">{t('admin.createdAt')}</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-stone-500">{t('admin.payments.sender')}</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-stone-500">{t('admin.variableSymbol')}</th>
+                <th className="px-6 py-3 text-right text-sm font-medium text-stone-500">{t('admin.price')}</th>
+                <th className="px-6 py-3 text-center text-sm font-medium text-stone-500">{t('admin.payments.mapped')}</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-stone-200">
@@ -129,7 +129,7 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-medium text-stone-900">{p.sender_name || 'Neznámý'}</div>
-                      <div className="text-xs text-stone-400">{p.sender_account}/{p.sender_bank}</div>
+                      <div className="text-sm text-stone-400">{p.sender_account}/{p.sender_bank}</div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-stone-600">
                       {p.variable_symbol}
@@ -141,7 +141,7 @@ export default function PaymentsClient({ initialPayments, lang }: { initialPayme
                       {p.reservation_id ? (
                         <div className="flex flex-col items-center gap-1 group">
                           <CheckCircle2 className="h-5 w-5 text-green-500" />
-                          <span className="text-[10px] text-green-600 font-medium">
+                          <span className="text-sm text-green-600 font-medium">
                             {p.first_name} {p.last_name}
                           </span>
                         </div>

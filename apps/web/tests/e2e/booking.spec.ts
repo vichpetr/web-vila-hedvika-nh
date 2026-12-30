@@ -34,6 +34,8 @@ test.describe('Booking Flow', () => {
     await expect(cal).toBeVisible({ timeout: 10000 });
     await cell(cal, '10').click();
     await cell(cal, '12').click();
+    await expect(page.locator('form')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
   };
 
   test('should show validation errors for empty form', async ({ page }) => {
@@ -70,7 +72,7 @@ test.describe('Booking Flow', () => {
     await page.fill('#lastName', 'Novák');
     await page.fill('#email', 'jan.novak@example.com');
     await page.fill('#phone', '+420 777 666 555');
-    await page.selectOption('#guests', '4');
+    await page.getByRole('radio', { name: '4 osoby' }).check();
 
     const submitBtn = form.getByRole('button', { name: 'Potvrdit rezervaci' });
     await expect(submitBtn).toBeEnabled({ timeout: 10000 });

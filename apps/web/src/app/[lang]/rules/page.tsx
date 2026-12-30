@@ -1,7 +1,7 @@
 import { getDB } from "@/lib/cloudflare";
 import { getTranslations } from "@/i18n/utils";
 import Link from "next/link";
-import { Check, AlertTriangle, Phone } from "lucide-react";
+import { Check, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { buildAlternates, buildOpenGraph, isLang } from "@/lib/site";
 import { NAP } from "@/lib/business";
@@ -68,94 +68,77 @@ export default async function RulesPage({
   const includedRaw = settingsMap[`equipment_included_${lang}`];
   const included = includedRaw ? includedRaw.split('\n').filter((i: string) => i.trim()) : t('rules.includedItems').split('\n');
 
+  const facts = [
+    {
+      label: t('rules.pricingUnit'),
+      value: pricePerNight ? `${Number(pricePerNight).toLocaleString(t('common.locale'))} ${t('common.currency')}` : t('rules.priceOnRequest'),
+    },
+    { label: t('calendar.arrival'), value: `${t('calendar.after')} ${checkinTime}` },
+    { label: t('calendar.departure'), value: `${t('calendar.until')} ${checkoutTime}` },
+    { label: t('rules.pricingCapacity'), value: t('rules.pricingCapacityValue') },
+  ];
+  const phoneLink = `tel:${contactPhone.replace(/\s/g, '')}`;
+  const container = 'mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8';
+
   return (
-    <div className="py-24 bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-stone-900 mb-4">{t('rules.title')}</h1>
-          <div className="w-20 h-1 bg-stone-800 mx-auto"></div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          <div className="md:col-span-2 space-y-12">
-            <section>
-              <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.included')}</h2>
-              <ul className="grid grid-cols-1 gap-4">
-                {included.map((item: string, idx: number) => (
-                  <li key={idx} className="flex items-start">
-                    <Check className="h-5 w-5 text-green-500 mr-2 shrink-0" />
-                    <span className="text-stone-600 text-base">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section>
-              <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.houseRulesTitle')}</h2>
-              <div className="mb-6 grid grid-cols-2 gap-4">
-                <div className="bg-stone-50 border border-stone-200 rounded-xl p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-stone-400 mb-1">{t('calendar.arrival')}</p>
-                  <p className="text-lg font-bold text-stone-900">{t('calendar.after')} {checkinTime}</p>
-                </div>
-                <div className="bg-stone-50 border border-stone-200 rounded-xl p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-stone-400 mb-1">{t('calendar.departure')}</p>
-                  <p className="text-lg font-bold text-stone-900">{t('calendar.until')} {checkoutTime}</p>
-                </div>
+    <>
+      <section className="on-surface bg-surface py-12 text-on-surface lg:py-16">
+        <div className={container}>
+          <h1 className="text-4xl font-bold leading-[1.1] tracking-tight lg:text-5xl">{t('rules.title')}</h1>
+          <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.2fr_1fr_1fr_1.8fr]">
+            {facts.map(({ label, value }, i) => (
+              <div key={label} className={`border-l-2 border-surface-btn pl-4 lg:pr-4 ${i === 0 || i === 3 ? 'col-span-2 lg:col-span-1' : ''}`}>
+                <dt className="text-surface-text">{label}</dt>
+                <dd className={`mt-1 font-bold ${i === 0 ? 'text-4xl text-surface-btn' : i === 3 ? 'text-lg leading-snug' : 'text-2xl'}`}>{value}</dd>
               </div>
-              <div className="prose prose-stone max-w-none text-stone-600 leading-relaxed whitespace-pre-wrap text-base">
-                {houseRules}
-              </div>
-              <div className="mt-6 flex items-start bg-stone-50 border border-stone-200 rounded-xl p-4">
-                <AlertTriangle className="h-5 w-5 text-amber-500 mr-3 shrink-0 mt-0.5" />
-                <p className="text-stone-600 text-sm">
-                  {shortNoticeParts[0]}
-                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-stone-800 hover:underline whitespace-nowrap">{contactPhone}</a>
-                  {shortNoticeParts[1] || ''}
-                </p>
-              </div>
-            </section>
-          </div>
-
-          <div className="space-y-8">
-            <section className="bg-stone-50 p-5 sm:p-8 rounded-2xl border border-stone-100 shadow-sm">
-              <h2 className="text-xl font-bold text-stone-800 mb-6 text-center">{t('rules.pricingTitle')}</h2>
-              <div className="space-y-4">
-                <div className="border-b border-stone-200 pb-4">
-                  <span className="block text-sm text-stone-500">{t('rules.pricingUnit')}</span>
-                  {pricePerNight ? (
-                    <span className="block text-2xl font-bold text-stone-900 mt-1">{pricePerNight} {t('common.currency')}</span>
-                  ) : (
-                    <span className="block text-base font-semibold text-stone-700 mt-1">{t('rules.priceOnRequest')}</span>
-                  )}
-                </div>
-                <div className="border-b border-stone-200 pb-4">
-                  <span className="block text-sm text-stone-500">{t('rules.pricingCapacity')}</span>
-                  <span className="block text-lg font-semibold text-stone-900 mt-1">{t('rules.pricingCapacityValue')}</span>
-                </div>
-                <p className="text-xs text-stone-500 italic mt-4 text-center">
-                  {t('rules.pricingNote')}
-                </p>
-              </div>
-            </section>
-
-            <section className="bg-stone-800 text-white p-5 sm:p-8 rounded-2xl shadow-lg">
-              <h2 className="text-xl font-bold mb-4">{t('rules.questionTitle')}</h2>
-              <p className="text-stone-300 text-sm mb-4">
-                {t('rules.questionText')}
-              </p>
-              <p className="text-stone-300 text-sm mb-6 flex items-center">
-                <Phone className="h-4 w-4 mr-2 shrink-0" />
-                <span>{t('rules.callUs')}:{' '}
-                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-white hover:underline whitespace-nowrap">{contactPhone}</a>
-                </span>
-              </p>
-              <Link href={`/${lang}#booking`} className="block w-full text-center bg-white text-stone-900 py-3 rounded-md font-bold hover:bg-stone-100 transition-colors">
-                {t('rules.goToBooking')}
-              </Link>
-            </section>
+            ))}
+          </dl>
+          <div className="mt-10 flex flex-col items-start gap-x-10 gap-y-6 lg:flex-row lg:items-center">
+            <Link href={`/${lang}#booking`} className="btn btn-surface min-h-14 shrink-0 px-8 text-lg">{t('rules.goToBooking')}</Link>
+            <p className="max-w-[75ch] leading-relaxed text-surface-text">{t('rules.pricingNote')}</p>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <section className="bg-white py-14 lg:py-20">
+        <div className={`${container} grid gap-14 md:grid-cols-2 lg:gap-16`}>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-stone-900 lg:text-3xl">{t('rules.included')}</h2>
+            <ul className="mt-6 divide-y divide-stone-200 border-y border-stone-200">
+              {included.map((item: string, idx: number) => (
+                <li key={idx} className="flex items-center gap-4 py-3.5 text-lg text-stone-900">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-surface-btn">
+                    <Check aria-hidden="true" className="size-5" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-stone-900 lg:text-3xl">{t('rules.houseRulesTitle')}</h2>
+            <p className="mt-6 whitespace-pre-wrap rounded-md bg-tint p-6 text-lg leading-loose text-stone-900">{houseRules}</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-tint py-14 lg:py-16">
+        <div className={`${container} grid items-center gap-8 lg:grid-cols-[2fr_auto] lg:gap-16`}>
+          <div className="max-w-[62ch]">
+            <h2 className="text-2xl font-bold tracking-tight text-stone-900 lg:text-3xl">{t('rules.questionTitle')}</h2>
+            <p className="mt-3 text-lg leading-relaxed text-stone-700">{t('rules.questionText')}</p>
+            <p className="mt-3 leading-relaxed text-stone-700">
+              {shortNoticeParts[0]}
+              <a href={phoneLink} className="whitespace-nowrap font-semibold text-brand underline underline-offset-4">{contactPhone}</a>
+              {shortNoticeParts[1] || ''}
+            </p>
+          </div>
+          <a href={phoneLink} className="btn btn-primary min-h-14 px-8 text-lg">
+            <Phone aria-hidden="true" className="size-5" />
+            {t('rules.callUs')}
+          </a>
+        </div>
+      </section>
+    </>
   );
 }
