@@ -19,12 +19,12 @@
       ]
     },
     {
-      "anchor": "https://mcp.vila-hedvika.net/reviews",
+      "anchor": "https://api.vila-hedvika.net/reviews",
       "service-doc": [
         { "href": "https://www.vila-hedvika.net/llms.txt", "type": "text/markdown" }
       ],
       "status": [
-        { "href": "https://mcp.vila-hedvika.net/reviews", "type": "application/json" }
+        { "href": "https://api.vila-hedvika.net/reviews", "type": "application/json" }
       ]
     }
   ]

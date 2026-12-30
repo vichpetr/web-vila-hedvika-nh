@@ -14,6 +14,7 @@ import {
   PREVIEW_LOGIN_PATH,
   getPreviewCallbackUrl
 } from '@vila-hedvika/shared';
+import { routeByDomain } from './hosts';
 
 export interface Env {
   DB: D1Database;
@@ -80,6 +81,12 @@ export default {
    */
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+
+    const route = routeByDomain(url);
+    if (route === 'not-found') return new Response('Not Found', { status: 404 });
+    if (route !== 'serve') {
+      return new Response(null, { status: 308, headers: { Location: route, ...REVIEWS_CORS } });
+    }
 
     // Public reviews endpoint (Google + Mapy.cz), served from this worker so the
     // frontend has a single reviews API. No secret — reviews are public.
