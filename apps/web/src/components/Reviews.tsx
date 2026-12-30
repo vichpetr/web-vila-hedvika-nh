@@ -143,8 +143,10 @@ export default function Reviews({ lang }: { lang: string }) {
   if (!mounted) return null;
   if (status !== 'loading' && reviews.length === 0 && summaryBadges.length === 0) return null;
 
-  const sorted = [...reviews].sort((a, b) => b.date.localeCompare(a.date));
-  const visible = showAll ? sorted : sorted.slice(0, 3);
+  // Ratings without a comment count in the summary only. The newest longer review gets the large tile.
+  const written = reviews.filter((r) => r.text.trim()).sort((a, b) => b.date.localeCompare(a.date));
+  const featured = written.find((r) => r.text.length >= 80) ?? written[0];
+  const [second, ...rest] = written.filter((r) => r !== featured);
 
   const months = t('reviews.months').split(',');
   const formatDate = (dateStr: string) => {
@@ -154,94 +156,111 @@ export default function Reviews({ lang }: { lang: string }) {
     return `${months[mi] ?? ''} ${parts[0]}`.trim();
   };
 
+  const byline = (review: Review, muted: string) => {
+    // Cross-posted review → name both platforms.
+    const label = review.alsoOn
+      ? `${SOURCE_LABEL[review.source]} + ${SOURCE_LABEL[review.alsoOn]}`
+      : SOURCE_LABEL[review.source];
+    return (
+      <div className="mt-auto pt-6">
+        <p className="font-semibold">{review.author}</p>
+        <p className={`mt-0.5 ${muted}`}>
+          {formatDate(review.date)},{' '}
+          {review.sourceUrl ? (
+            <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:decoration-2">{label}</a>
+          ) : label}
+        </p>
+      </div>
+    );
+  };
+
+  const tile = (review: Review) => (
+    <article key={review.id} className="flex grow flex-col rounded-xl bg-white p-6 text-stone-900 sm:p-8">
+      <Stars rating={review.rating} />
+      <div className="mt-3">
+        <ExpandableText
+          text={review.text}
+          clampLines={8}
+          className={review.text.length < 80 ? 'text-2xl font-medium leading-snug' : 'text-lg leading-relaxed'}
+          buttonClassName="min-h-11 text-brand underline underline-offset-4"
+          moreLabel={t('reviews.showMore')}
+          lessLabel={t('reviews.showLess')}
+        />
+      </div>
+      {byline(review, 'text-stone-600')}
+    </article>
+  );
+
   return (
     <div id="reviews">
-      <section className="scroll-mt-20 bg-stone-50 py-14 lg:py-20">
+      <section className="scroll-mt-20 bg-tint py-14 lg:py-20">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-stone-900 lg:text-[2.75rem]">{t('reviews.title')}</h2>
-
-          {summaryBadges.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
-              {summaryBadges.map(({ key, data }) => {
-                const content = (
-                  <>
-                    <Stars rating={data.rating as number} />
-                    <strong className="font-bold text-stone-900">{(data.rating as number).toLocaleString(t('common.locale'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
-                    <span className="text-stone-600">
-                      {data.count} {t('reviews.ratingsOn')} {SOURCE_LABEL[key]}
-                    </span>
-                  </>
-                );
-                return (
-                  <li key={key}>
-                    {data.sourceUrl ? (
-                      <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 underline decoration-stone-300 underline-offset-4 hover:decoration-brand">
-                        {content}
-                      </a>
-                    ) : (
-                      <span className="inline-flex min-h-11 items-center gap-2">{content}</span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+            <h2 className="text-3xl font-bold leading-tight tracking-tight text-stone-900 lg:text-[2.75rem]">{t('reviews.title')}</h2>
+            {summaryBadges.length > 0 && (
+              <ul className="flex flex-wrap gap-x-8 text-lg text-stone-600">
+                {summaryBadges.map(({ key, data }) => {
+                  const content = (
+                    <>
+                      <strong className="font-bold text-stone-900">{(data.rating as number).toLocaleString(t('common.locale'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+                      {' '}{t('reviews.outOf')} {data.count} {t('reviews.ratingsOn')} {SOURCE_LABEL[key]}
+                    </>
+                  );
+                  return (
+                    <li key={key} className="flex min-h-11 items-center">
+                      {data.sourceUrl ? (
+                        <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-stone-300 underline-offset-4 hover:decoration-brand">{content}</a>
+                      ) : <span>{content}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
 
           {status === 'loading' ? (
-            <div className="mt-10 h-56 animate-pulse rounded-xl bg-stone-100" />
+            <div className="mt-8 h-96 animate-pulse rounded-xl bg-stone-100" />
           ) : (
             <>
-              {visible.length > 0 && (
-                <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-                  {visible.map((review) => (
-                    <li key={review.id} className="flex flex-col border-t-2 border-brand pt-5">
-                      <Stars rating={review.rating} />
-                      <div className="mt-4 grow">
-                        {review.text.trim().length > 0 ? (
-                          <ExpandableText
-                            text={review.text}
-                            clampLines={8}
-                            className="text-lg leading-relaxed text-stone-900"
-                            buttonClassName="min-h-11 text-brand underline underline-offset-4"
-                            moreLabel={t('reviews.showMore')}
-                            lessLabel={t('reviews.showLess')}
-                          />
-                        ) : (
-                          <p className="text-stone-500">{t('reviews.ratingOnly')}</p>
-                        )}
+              <div className={`mt-8 grid gap-4 lg:gap-5 ${featured ? 'lg:grid-cols-[7fr_5fr]' : ''}`}>
+                {featured && (
+                  <article className="on-surface flex flex-col rounded-xl bg-surface p-6 text-on-surface sm:p-8 lg:p-11">
+                    <Stars rating={featured.rating} className="text-surface-btn" />
+                    <div className="mt-4">
+                      <ExpandableText
+                        text={featured.text}
+                        clampLines={10}
+                        charThreshold={450}
+                        className="text-xl font-medium leading-normal lg:text-[1.625rem]"
+                        buttonClassName="min-h-11 text-surface-btn underline underline-offset-4"
+                        moreLabel={t('reviews.showMore')}
+                        lessLabel={t('reviews.showLess')}
+                      />
+                    </div>
+                    {byline(featured, 'text-surface-text')}
+                  </article>
+                )}
+                <div className="flex flex-col gap-4 lg:gap-5">
+                  {second && tile(second)}
+                  {(writeUrls.google || writeUrls.mapy) && (
+                    <div className="flex grow flex-col items-center justify-center rounded-xl bg-brand p-6 text-center text-white sm:p-8 [&_:focus-visible]:outline-white">
+                      <h3 className="text-2xl font-semibold">{t('reviews.beenHere')}</h3>
+                      <p className="mb-5 mt-1.5">{t('reviews.beenHereText')}</p>
+                      <div className="flex w-full max-w-sm gap-3">
+                        {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white bg-white text-lg text-brand hover:bg-tint">Google</a>}
+                        {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white text-lg text-white hover:bg-brand-deep">Mapy.cz</a>}
                       </div>
-                      <p className="mt-5 font-semibold text-stone-900">{review.author}</p>
-                      <p className="mt-0.5 text-stone-500">
-                        {formatDate(review.date)},{' '}
-                        {(() => {
-                          // Cross-posted review → name both platforms.
-                          const label = review.alsoOn
-                            ? `${SOURCE_LABEL[review.source]} + ${SOURCE_LABEL[review.alsoOn]}`
-                            : SOURCE_LABEL[review.source];
-                          return review.sourceUrl ? (
-                            <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-brand">{label}</a>
-                          ) : label;
-                        })()}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-                {sorted.length > 3 && (
-                  <button type="button" onClick={() => setShowAll((v) => !v)} className="btn btn-outline">
-                    {showAll ? t('reviews.showFewer') : t('reviews.showMoreReviews')}
-                  </button>
-                )}
-                {(writeUrls.google || writeUrls.mapy) && (
-                  <p className="text-stone-600">
-                    {t('reviews.rateUs')}:{' '}
-                    {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-1 font-semibold text-brand underline underline-offset-4">Google</a>}{' '}
-                    {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-1 font-semibold text-brand underline underline-offset-4">Mapy.cz</a>}
-                  </p>
-                )}
+                    </div>
+                  )}
+                </div>
               </div>
+
+              {showAll && <div className="mt-4 grid gap-4 md:grid-cols-2 lg:mt-5 lg:grid-cols-3 lg:gap-5">{rest.map(tile)}</div>}
+              {rest.length > 0 && (
+                <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="btn btn-outline mt-8">
+                  {showAll ? t('reviews.showFewer') : t('reviews.showMoreReviews')}
+                </button>
+              )}
             </>
           )}
         </div>

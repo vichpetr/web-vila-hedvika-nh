@@ -211,8 +211,8 @@ export default async function TripsPage({
 
                         <div className="grid grid-cols-1 gap-8 flex-1 text-base">
                             {[
-                                {key: 'nh', url: 'https://www.nove-hrady.cz/'},
-                                {key: 'litomysl', url: 'https://www.unesco-czech.cz/litomysl/predstaveni/'},
+                                {key: 'nh', page: 'castlePage', path: '/trips/zamek-nove-hrady', url: 'https://www.nove-hrady.cz/'},
+                                {key: 'litomysl', page: 'townPage', path: '/trips/litomysl', url: 'https://www.unesco-czech.cz/litomysl/predstaveni/'},
                                 {key: 'policka', url: 'https://www.policka.org/'},
                                 {key: 'kosumberk', url: 'https://www.hradkosumberk.cz/'},
                                 {key: 'rychmburk', url: 'https://rychmburk.cz/'},
@@ -233,6 +233,12 @@ export default async function TripsPage({
                                         )}
                                     </div>
                                     <p className="text-stone-600 leading-relaxed line-clamp-3">{t(`trips.history.${item.key}.text` as any)}</p>
+                                    {item.path && (
+                                        <Link href={`/${lang}${item.path}`}
+                                              className="mt-3 inline-block font-semibold text-stone-800 underline underline-offset-4 hover:text-stone-600">
+                                            {t(`${item.page}.title` as any)}
+                                        </Link>
+                                    )}
                                 </div>
                             ))}
                         </div>

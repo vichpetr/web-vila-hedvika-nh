@@ -28,6 +28,9 @@ jobs:
       run: npx playwright install chromium firefox webkit
     - name: Build web project
       run: npm run build:web
+      env:
+        # Bez adresy se sekce recenzí nevykreslí. Doména neexistuje, odpověď dodávají testy.
+        NEXT_PUBLIC_REVIEWS_API_URL: https://reviews.invalid/reviews
     - name: Initialize local database
       run: npm run db:init:local --workspace=apps/web
     - name: Run Playwright tests
