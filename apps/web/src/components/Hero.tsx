@@ -1,8 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { getTranslations } from '@/i18n/utils';
-import { HERO_SRC, HERO_SIZES, HERO_SRCSET } from '@/lib/images';
 import HeroReviewBadge from './HeroReviewBadge';
+import HeroSlideshow from './HeroSlideshow';
 
 export default function Hero({ lang, nightlyPrice }: { lang: string; nightlyPrice: number | null }) {
   const t = getTranslations(lang as any);
@@ -43,17 +43,7 @@ export default function Hero({ lang, nightlyPrice }: { lang: string; nightlyPric
               aria-hidden="true"
               className="absolute -top-[30px] left-1/2 h-[30px] w-[58px] -translate-x-1/2 bg-white [clip-path:polygon(0_0,100%_0,82%_100%,18%_100%)]"
             />
-            {/* next/image under images.unoptimized emits no srcset, so a plain img carries the WebP variants. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={HERO_SRC}
-              srcSet={HERO_SRCSET}
-              sizes={HERO_SIZES}
-              alt={t('hero.photoAlt')}
-              fetchPriority="high"
-              decoding="async"
-              className="block aspect-[5/4] w-full object-cover lg:aspect-[4/3]"
-            />
+            <HeroSlideshow lang={lang} />
           </div>
           <div aria-hidden="true" className="-mx-3.5 h-[18px] bg-white" />
         </div>

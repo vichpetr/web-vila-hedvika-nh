@@ -34,6 +34,8 @@ test.describe('Booking Flow', () => {
     await expect(cal).toBeVisible({ timeout: 10000 });
     await cell(cal, '10').click();
     await cell(cal, '12').click();
+    await expect(page.locator('form')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
   };
 
   test('should show validation errors for empty form', async ({ page }) => {

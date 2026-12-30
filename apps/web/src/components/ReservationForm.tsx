@@ -26,9 +26,10 @@ interface Props {
   bookingToken?: string | null;
   onSuccess: () => void;
   onNewReservation: () => void;
+  onChangeDates: () => void;
 }
 
-export default function ReservationForm({ lang, startDate, endDate, quote, bookingToken, onSuccess, onNewReservation }: Props) {
+export default function ReservationForm({ lang, startDate, endDate, quote, bookingToken, onSuccess, onNewReservation, onChangeDates }: Props) {
   const t = getTranslations(lang as any);
 
   const [formData, setFormData] = useState({
@@ -107,19 +108,33 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
 
   if (!startDate) return null;
 
+  const date = (d: string) => new Date(d).toLocaleDateString(t('common.locale'));
+  const nightsLabel = (n: number) => `${n} ${t(`common.night.${n === 1 ? '1' : n < 5 ? '2_4' : '5_plus'}` as any)}`;
+  const priceLabel = (total: number | null) =>
+    total != null ? `${total.toLocaleString(t('common.locale'))} ${t('common.currency')}` : t('rules.priceOnRequest');
+
   return (
     <div className="animate-fade-in rounded-xl bg-white p-5 sm:p-8">
-      {!success && <h3 className="mb-6 text-2xl font-bold text-stone-900">{t('booking.contact.title')}</h3>}
+      {/* Wide screens show the full summary next to the form (StaySummary). */}
+      {!success && endDate && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-stone-200 pb-5 xl:hidden">
+          <p className="text-stone-900">
+            <strong className="block text-lg">{date(startDate)} – {date(endDate)}</strong>
+            {nightsLabel(quote.nights)}, {priceLabel(quote.total)}
+          </p>
+          <button type="button" onClick={onChangeDates} className="btn btn-outline">{t('booking.stay.change')}</button>
+        </div>
+      )}
 
       {success ? (
         <div ref={successRef} tabIndex={-1} role="region" aria-labelledby="booking-confirmed" className="space-y-4 text-center">
           <CheckCircle2 aria-hidden="true" className="h-12 w-12 mx-auto text-paid" />
           <p id="booking-confirmed" className="text-xl font-bold text-stone-900">{t('booking.confirmed')}</p>
           <div className="space-y-2 text-stone-700">
-            <p>{t('calendar.arrival')}: {new Date(success.start).toLocaleDateString(t('common.locale'))}</p>
-            <p>{t('calendar.departure')}: {new Date(success.end).toLocaleDateString(t('common.locale'))}</p>
-            <p>{success.nights} {t(`common.night.${success.nights === 1 ? '1' : (success.nights < 5 ? '2_4' : '5_plus')}` as any)}</p>
-            <p>{t('booking.totalPrice')}: {success.total != null ? `${success.total.toLocaleString(t('common.locale'))} ${t('common.currency')}` : t('rules.priceOnRequest')}</p>
+            <p>{t('calendar.arrival')}: {date(success.start)}</p>
+            <p>{t('calendar.departure')}: {date(success.end)}</p>
+            <p>{nightsLabel(success.nights)}</p>
+            <p>{t('booking.totalPrice')}: {priceLabel(success.total)}</p>
           </div>
           <button type="button" onClick={onNewReservation} className="btn btn-primary">{t('booking.newReservation')}</button>
         </div>
@@ -166,7 +181,6 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
               />
               {errors.lastName && <p id="lastName-error" className="text-sm text-red-700 mt-1">{errors.lastName}</p>}
             </div>
-          </div>
           
           <div>
             <label htmlFor="email" className="mb-1.5 block font-semibold text-stone-900">{t('booking.email')} *</label>
@@ -238,6 +252,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
               ))}
             </select>
             {errors.guests && <p id="guests-error" className="text-sm text-red-700 mt-1">{errors.guests}</p>}
+          </div>
           </div>
 
           {TURNSTILE_SITE_KEY && (

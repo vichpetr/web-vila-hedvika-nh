@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { getTranslations } from '@/i18n/utils';
+import type { BookingStep } from './BookingSteps';
 import type { BookingQuote } from '@/lib/useBookingQuote';
 
 interface Props {
@@ -9,13 +10,12 @@ interface Props {
   nightlyPrice: number | null;
   end: string | null;
   quote: BookingQuote;
-  /** Changes whenever the reservation form appears or disappears. */
-  formShown: boolean;
+  step: BookingStep;
   onContinue: () => void;
 }
 
 /** Phone-only bar pinned to the bottom edge: offers the calendar first, then the picked stay. */
-export default function BookingBar({ lang, nightlyPrice, end, quote, formShown, onContinue }: Props) {
+export default function BookingBar({ lang, nightlyPrice, end, quote, step, onContinue }: Props) {
   const t = getTranslations(lang as any);
   const locale = t('common.locale');
   const [visible, setVisible] = useState<Record<string, boolean>>({});
@@ -24,16 +24,16 @@ export default function BookingBar({ lang, nightlyPrice, end, quote, formShown, 
     const observer = new IntersectionObserver((entries) => {
       setVisible(prev => ({ ...prev, ...Object.fromEntries(entries.map(e => [e.target.id, e.isIntersecting])) }));
     });
-    for (const id of ['booking', 'reservation-form-anchor']) {
+    for (const id of ['booking', 'stay-summary']) {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
-      else setVisible(prev => ({ ...prev, [id]: false }));
     }
     return () => observer.disconnect();
-  }, [formShown]);
+  }, []);
 
-  const picked = formShown && end;
-  if (picked ? visible['reservation-form-anchor'] : visible.booking) return null;
+  // While the guest picks nights the bar steps aside only for the summary, which has the same button.
+  const picked = end != null;
+  if (picked && step === 'dates' ? visible['stay-summary'] : visible.booking) return null;
 
   const { nights, total } = quote;
   const nightsLabel = t(`common.night.${nights === 1 ? '1' : nights < 5 ? '2_4' : '5_plus'}` as any);

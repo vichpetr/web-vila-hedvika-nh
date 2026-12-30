@@ -30,7 +30,7 @@ const cell = (cal: import('@playwright/test').Locator, n: string) =>
 test('one selected day = one night, surcharge + arrival/departure shown', async ({ page }) => {
   const cal = await open(page);
   await cell(cal, '10').click(); // single day → one night (arrive 10, depart 11)
-  await expect(page.locator('form')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pokračovat ke kontaktu' })).toBeVisible();
   await expect(page.getByText(/Příplatek za 1 noc/)).toBeVisible();
   await expect(page.getByText(/Odjezd/)).toBeVisible();          // arrival/departure box
   await expect(page.getByText(/11\. 7\. 2026/).first()).toBeVisible(); // departure = day after the night
@@ -40,6 +40,6 @@ test('two selected days = two nights, no surcharge', async ({ page }) => {
   const cal = await open(page);
   await cell(cal, '10').click();
   await cell(cal, '11').click(); // two days → two nights
-  await expect(page.locator('form')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pokračovat ke kontaktu' })).toBeVisible();
   await expect(page.getByText(/Příplatek za 1 noc/)).toHaveCount(0);
 });

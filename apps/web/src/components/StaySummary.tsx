@@ -1,5 +1,6 @@
 import React from 'react';
 import { getTranslations } from '@/i18n/utils';
+import type { BookingStep } from './BookingSteps';
 import type { BookingQuote } from '@/lib/useBookingQuote';
 
 interface Props {
@@ -7,10 +8,12 @@ interface Props {
   start: string | null;
   end: string | null;
   quote: BookingQuote;
+  step: BookingStep;
   onContinue: () => void;
+  onChangeDates: () => void;
 }
 
-export default function StaySummary({ lang, start, end, quote, onContinue }: Props) {
+export default function StaySummary({ lang, start, end, quote, step, onContinue, onChangeDates }: Props) {
   const t = getTranslations(lang as any);
   const locale = t('common.locale');
   const money = (n: number) => `${n.toLocaleString(locale)} ${t('common.currency')}`;
@@ -19,7 +22,7 @@ export default function StaySummary({ lang, start, end, quote, onContinue }: Pro
   const nightsLabel = `${nights} ${t(`common.night.${nights === 1 ? '1' : nights < 5 ? '2_4' : '5_plus'}` as any)}`;
 
   return (
-    <aside aria-labelledby="stay-summary" className="-mx-5 rounded-xl bg-white p-5 sm:mx-0 sm:p-7">
+    <aside aria-labelledby="stay-summary" className={`-mx-5 rounded-xl bg-white p-5 sm:mx-0 sm:p-7 ${step === 'contact' ? 'hidden xl:block' : ''}`}>
       <h3 id="stay-summary" className="text-2xl font-bold text-stone-900">{t('booking.stay.title')}</h3>
       {start && end ? (
         <div className="animate-fade-in">
@@ -56,9 +59,15 @@ export default function StaySummary({ lang, start, end, quote, onContinue }: Pro
               </dd>
             </div>
           </dl>
-          <button type="button" onClick={onContinue} className="btn btn-primary mt-6 min-h-14 w-full text-lg">
-            {t('booking.stay.continue')}
-          </button>
+          {step === 'dates' ? (
+            <button type="button" onClick={onContinue} className="btn btn-primary mt-6 min-h-14 w-full text-lg">
+              {t('booking.stay.continue')}
+            </button>
+          ) : (
+            <button type="button" onClick={onChangeDates} className="btn btn-outline mt-6 w-full">
+              {t('booking.stay.change')}
+            </button>
+          )}
           <p className="mt-4 text-stone-500">{t('booking.stay.payment')}</p>
         </div>
       ) : (

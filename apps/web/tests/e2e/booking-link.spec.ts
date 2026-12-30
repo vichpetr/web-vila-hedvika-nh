@@ -41,6 +41,7 @@ test.describe('Admin-issued booking link', () => {
     await page.waitForTimeout(1500);
     await day(page, '16').click();
     await day(page, '17').click();
+    await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
 
     const form = page.locator('form');
     await expect(form).toBeVisible();
