@@ -92,7 +92,19 @@ URL (formát `…?widget&limit=150`).
 
 ---
 
-## 3) Lokální vývoj
+## 3) Booking.com (jen známka, zadává se ručně)
+
+Známka a počet hodnocení se vyplňují v administraci (Nastavení, klíče `booking_com_rating`
+a `booking_com_count`) a zobrazí se v sekci recenzí s odkazem na profil. Nezapočítávají se
+do průměru v úvodu ani do JSON-LD. Když jedno z polí chybí, nezobrazí se nic.
+
+**Automatické stahování záměrně není.** Podmínky Booking.com (A15) zakazují číst jejich
+stránky roboty, scrapery i AI asistenty a dokumentace Review API uvádí, že recenze z API se
+nesmí použít na veřejné stránce. Texty recenzí proto na web nepřebíráme.
+
+---
+
+## 4) Lokální vývoj
 
 Endpoint běží v cron workeru. Spusť ho s vyplněnými proměnnými:
 
@@ -111,7 +123,7 @@ Pro celý web lokálně spusť web s `NEXT_PUBLIC_REVIEWS_API_URL=http://localho
 
 ---
 
-## 4) Až budou recenze naživo — doporučení
+## 5) Až budou recenze naživo — doporučení
 
 - **Ověřený Google profil + recenze je pro lokální SEO nejsilnější páka.** Po nasazení
   pošli hostům odkaz na hodnocení.
@@ -124,7 +136,7 @@ Pro celý web lokálně spusť web s `NEXT_PUBLIC_REVIEWS_API_URL=http://localho
 
 ---
 
-## 5) Náklady na Places API (proč tam je cache)
+## 6) Náklady na Places API (proč tam je cache)
 
 Google účtuje pole `rating`, `user_ratings_total` a `reviews` jako **Atmosphere Data**
 — nejdražší SKU (řádově $40 / 1000 volání) s volným limitem jen ~1000 volání měsíčně.

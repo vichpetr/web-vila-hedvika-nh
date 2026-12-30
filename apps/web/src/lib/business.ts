@@ -6,6 +6,8 @@
  * character; mismatches are what stop Google pairing the site with the map listing.
  */
 
+export const BOOKING_COM_URL = "https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html";
+
 export const NAP = {
   name: "Vila Hedvika",
   email: "info@vila-hedvika.net",
@@ -35,7 +37,7 @@ export const NAP = {
   /** Owner-confirmed listings of THIS property. sameAs tells Google they are the
       same entity — verified to be the Nové Hrady villa, not a same-named one. */
   externalProfiles: [
-    "https://www.booking.com/hotel/cz/vila-hedvika-nove-hrady.cs.html",
+    BOOKING_COM_URL,
     "https://www.mastale.cz/cs/vila-hedvika",
     "https://www.firmy.cz/detail/14041187-vila-hedvika-nove-hrady.html",
   ],

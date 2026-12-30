@@ -50,6 +50,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
   const contactPhone = settingsMap['contact_phone'] || "";
   const bookingMinDays = settingsMap['booking_min_days_before_arrival'] || "5";
   const paymentDueDays = settingsMap['payment_due_days_before_arrival'] || "10";
+  const bookingComRating = settingsMap['booking_com_rating'] || "";
+  const bookingComCount = settingsMap['booking_com_count'] || "";
   const checkinTime = settingsMap['checkin_time'] || "16:00";
   const checkoutTime = settingsMap['checkout_time'] || "10:00";
   const paidEmailInfoCs = settingsMap['paid_email_info_cs'] || "";
@@ -83,6 +85,8 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
       { key: 'contact_phone', value: formData.get('contact_phone') },
       { key: 'booking_min_days_before_arrival', value: formData.get('booking_min_days_before_arrival') },
       { key: 'payment_due_days_before_arrival', value: formData.get('payment_due_days_before_arrival') },
+      { key: 'booking_com_rating', value: formData.get('booking_com_rating') },
+      { key: 'booking_com_count', value: formData.get('booking_com_count') },
       { key: 'checkin_time', value: formData.get('checkin_time') },
       { key: 'checkout_time', value: formData.get('checkout_time') },
       { key: 'paid_email_info_cs', value: formData.get('paid_email_info_cs') },
@@ -206,6 +210,18 @@ export default function SettingsClient({ settingsMap, lang }: { settingsMap: Rec
               <div>
                 <FieldLabel text={t('admin.settings.checkoutTime')} hint={t('admin.settings.checkoutTimeHint')} />
                 <input type="time" name="checkout_time" defaultValue={checkoutTime} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+            </div>
+
+            {/* Row 4: Booking.com score | number of ratings */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              <div>
+                <FieldLabel text={t('admin.settings.bookingComRating')} hint={t('admin.settings.bookingComHint')} />
+                <input type="number" min="1" max="10" step="0.1" name="booking_com_rating" aria-label={t('admin.settings.bookingComRating')} defaultValue={bookingComRating} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
+              </div>
+              <div>
+                <FieldLabel text={t('admin.settings.bookingComCount')} hint={t('admin.settings.bookingComHint')} />
+                <input type="number" min="1" step="1" name="booking_com_count" aria-label={t('admin.settings.bookingComCount')} defaultValue={bookingComCount} className="w-full px-4 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none" />
               </div>
             </div>
           </div>

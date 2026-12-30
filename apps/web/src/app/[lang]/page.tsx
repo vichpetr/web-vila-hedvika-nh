@@ -3,6 +3,7 @@ import Gallery from "@/components/Gallery";
 import Reviews from "@/components/Reviews";
 import BookingSection from "@/components/BookingSection";
 import { getTranslations } from "@/i18n/utils";
+import { getBookingComRating } from "@/lib/settings";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ export default async function HomePage({
 }) {
   const { lang } = await params;
   const t = getTranslations(lang as any);
+  const bookingCom = await getBookingComRating();
 
   return (
     <>
@@ -84,7 +86,7 @@ export default async function HomePage({
         </div>
       </section>
 
-      <Reviews lang={lang} />
+      <Reviews lang={lang} bookingCom={bookingCom} />
 
       <BookingSection lang={lang} />
     </>

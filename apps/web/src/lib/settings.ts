@@ -65,6 +65,30 @@ export async function getPricing(): Promise<{ priceRange: string; nightlyPrice: 
   return null;
 }
 
+export type BookingComRating = { rating: number; count: number };
+
+/**
+ * Booking.com score typed in by the admin (`booking_com_rating` on Booking's 1–10 scale,
+ * `booking_com_count`). Booking forbids automated reading of its pages and public use of
+ * its review API, so this must not be replaced by a fetch. Null hides the score.
+ */
+export async function getBookingComRating(): Promise<BookingComRating | null> {
+  const db = getDB();
+  if (!db) return null;
+  try {
+    const { results } = await db.prepare(
+      "SELECT key, value FROM settings WHERE key IN ('booking_com_rating', 'booking_com_count')",
+    ).all();
+    const map = Object.fromEntries((results || []).map((r: any) => [r.key, r.value]));
+    const rating = Number(String(map['booking_com_rating'] ?? '').replace(',', '.'));
+    const count = Number(map['booking_com_count']);
+    if (rating >= 1 && rating <= 10 && Number.isInteger(count) && count > 0) return { rating, count };
+  } catch (e) {
+    console.error("Failed to read Booking.com rating settings:", e);
+  }
+  return null;
+}
+
 /**
  * Aggregate review score for JSON-LD, fetched from the same public reviews endpoint
  * the homepage renders — so the star rating in structured data always matches what

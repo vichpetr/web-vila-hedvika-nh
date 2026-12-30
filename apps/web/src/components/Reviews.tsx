@@ -6,6 +6,8 @@ import { getTranslations } from '@/i18n/utils';
 import ExpandableText from './ExpandableText';
 import staticReviews from '@/data/reviews.json';
 import { fetchReviews } from '@/lib/reviews';
+import { BOOKING_COM_URL } from '@/lib/business';
+import type { BookingComRating } from '@/lib/settings';
 
 type ReviewSource = 'google' | 'firmy';
 
@@ -80,7 +82,7 @@ function Stars({ rating, className = 'text-amber-400' }: { rating: number; class
   );
 }
 
-export default function Reviews({ lang }: { lang: string }) {
+export default function Reviews({ lang, bookingCom }: { lang: string; bookingCom: BookingComRating | null }) {
   const t = getTranslations(lang as any);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [sources, setSources] = useState<{ google: SourceSummary | null; firmy: SourceSummary | null }>({
@@ -137,7 +139,7 @@ export default function Reviews({ lang }: { lang: string }) {
   // Keep the section out of SSR/pre-fetch HTML; show it only once we have something —
   // either readable review cards or at least a rating summary.
   if (!mounted) return null;
-  if (status !== 'loading' && reviews.length === 0 && summaryBadges.length === 0) return null;
+  if (status !== 'loading' && reviews.length === 0 && summaryBadges.length === 0 && !bookingCom) return null;
 
   const sorted = [...reviews].sort((a, b) => b.date.localeCompare(a.date));
   const visible = showAll ? sorted : sorted.slice(0, 3);
@@ -158,7 +160,7 @@ export default function Reviews({ lang }: { lang: string }) {
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">{t('reviews.title')}</h2>
             <p className="text-stone-400 max-w-2xl mx-auto">{t('reviews.subtitle')}</p>
 
-            {summaryBadges.length > 0 && (
+            {(summaryBadges.length > 0 || bookingCom) && (
               <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
                 {summaryBadges.map(({ key, data }) => {
                   const content = (
@@ -186,6 +188,21 @@ export default function Reviews({ lang }: { lang: string }) {
                     </div>
                   );
                 })}
+                {bookingCom && (
+                  <a
+                    href={BOOKING_COM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 hover:border-amber-400/50 transition-colors"
+                  >
+                    <span className="font-bold">
+                      {bookingCom.rating.toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} / 10
+                    </span>
+                    <span className="text-stone-400 text-sm">
+                      {bookingCom.count} {t('reviews.ratingsOn')} Booking.com
+                    </span>
+                  </a>
+                )}
               </div>
             )}
           </div>
