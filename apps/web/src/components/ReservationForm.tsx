@@ -260,7 +260,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none relative flex min-h-12 items-center justify-center text-lg font-semibold text-stone-900 peer-hover:bg-sky peer-checked:bg-navy peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-navy peer-checked:peer-focus-visible:ring-white"
+                      className="pointer-events-none relative flex min-h-12 items-center justify-center text-lg font-semibold text-stone-900 peer-[:hover:not(:checked)]:bg-sky peer-checked:bg-navy peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-navy peer-checked:peer-focus-visible:ring-white"
                     >
                       {n}
                     </span>

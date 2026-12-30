@@ -168,3 +168,16 @@ test('keeps the contact details when the guest goes back to change the dates', a
   await expect(page.locator('#firstName')).toHaveValue('Jan');
   await expect(page.getByText('14. 7. 2026').filter({ visible: true })).toBeVisible();
 });
+
+test('keeps the chosen number of guests readable under the cursor', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Hover needs a mouse');
+  await page.goto('/cs');
+  await day(page, 10).click();
+  await page.getByRole('button', { name: 'Pokračovat ke kontaktu' }).click();
+  const five = page.getByRole('radio', { name: '5 osob' });
+  await five.check();
+  await five.hover();
+  const cell = page.locator('#guests span', { hasText: '5' });
+  await expect(cell).toHaveCSS('background-color', 'rgb(1, 50, 89)');
+  await expect(cell).toHaveCSS('color', 'rgb(255, 255, 255)');
+});
