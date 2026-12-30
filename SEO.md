@@ -24,7 +24,7 @@ Tato větev řeší část v kódu. Zbytek jsou účty a profily mimo repozitá�
 | Místo pro Bing ověření | `app/layout.tsx` (komentář) | Kam vložit `msvalidate.01`, pokud nepůjde import z GSC |
 
 `aggregateRating` a `priceRange` se do schématu vloží **jen když jsou reálná data**
-(recenze z `mcp.vila-hedvika.net/reviews`, cena z nastavení). Když chybí, schéma je prostě
+(recenze z `api.vila-hedvika.net/reviews`, cena z nastavení). Když chybí, schéma je prostě
 neuvede — nikdy se nevymýšlí.
 
 ---

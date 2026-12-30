@@ -22,8 +22,9 @@
   Podrobně `documentation/dev/db-migrations.md`.
 - **Hosting / deploy:** Cloudflare. Web je Worker `web-vila-hedvika-nh`
   (build přes `@opennextjs/cloudflare`, vstup `apps/web/worker.ts`), cron worker je `web-vila-hedvika-nh-cron`
-  s custom domains `mcp.vila-hedvika.net` (MCP, recenze)
-  a `auth.vila-hedvika.net` (návrat z Google přihlášení do preview). Nasazuje se automaticky z GitHubu:
+  s custom domains, každá má jediný účel (`apps/cron/src/hosts.ts`): `mcp.vila-hedvika.net` (MCP pro AI),
+  `api.vila-hedvika.net` (recenze) a `auth.vila-hedvika.net` (návrat z Google přihlášení do preview).
+  Ruční spouštění úloh jde jen přes adresu `workers.dev`. Nasazuje se automaticky z GitHubu:
   `main` → produkce (`www.vila-hedvika.net`), ostatní větve → Worker Preview nad
   preview databází. Přechod z Pages a rollback: `documentation/dev/pages-to-workers.md`.
   Každá stránka i route musí mít `export const dynamic = "force-dynamic"`, jinak se
