@@ -1,7 +1,7 @@
 import { getRuntime } from "@/lib/cloudflare";
 import { validateRequest } from "@/lib/auth-next";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {

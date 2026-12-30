@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { languages } from "@/i18n/ui";
 import { getSiteUrl } from "@/lib/site";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 /** Public, indexable paths only — /admin and /account are auth-gated and must stay out. */
 const PATHS = [

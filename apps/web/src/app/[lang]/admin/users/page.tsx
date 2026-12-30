@@ -4,7 +4,6 @@ import { getDB } from "@/lib/cloudflare";
 import AdminDashboardHeader from "../AdminDashboardHeader";
 import UsersClient from "./UsersClient";
 
-export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 export default async function UsersPage({

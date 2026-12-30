@@ -38,7 +38,7 @@ export async function generateMetadata({
     twitter: {
       card: 'summary_large_image',
     },
-    // Preview deploys (*.pages.dev) share this code and now carry their own canonicals;
+    // Preview deploys (*.workers.dev) share this code and now carry their own canonicals;
     // keep them out of the index so they never compete with production.
     ...(isProductionHost() ? {} : { robots: { index: false, follow: false } }),
   };
@@ -87,10 +87,8 @@ export default async function LocaleLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(lodgingSchema) }}
         />
-        {/* Agent discovery mirrored as HTML links. Cloudflare Pages drops response
-            headers on SSR pages (middleware and next.config headers() are both
-            ignored there), so the Link header itself needs a Transform Rule — see
-            AGENTS.md. These tags at least reach agents that parse the document. */}
+        {/* Agent discovery mirrored as HTML links, for agents that parse the document
+            instead of reading the Link response header (next.config.ts). */}
         <link rel="service-doc" href="/llms.txt" type="text/markdown" />
         <link rel="api-catalog" href="/.well-known/api-catalog" />
         <link rel="agent-card" href="/.well-known/agent-card.json" />

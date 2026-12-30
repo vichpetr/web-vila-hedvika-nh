@@ -1,5 +1,5 @@
 // Client-safe constants: no server-only imports, so client components may import this.
-// (lib/site.ts pulls in @cloudflare/next-on-pages and must stay server-side.)
+// (lib/site.ts pulls in @opennextjs/cloudflare and must stay server-side.)
 
 /**
  * Reviews API — the cron worker's public /reviews endpoint. Set at build time via

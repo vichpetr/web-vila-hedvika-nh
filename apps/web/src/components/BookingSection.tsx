@@ -8,7 +8,7 @@ import { getTranslations } from '@/i18n/utils';
 export default function BookingSection({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
-  // Admin-issued bypass link (?rt=...) lifts the short-notice booking restriction.
+  // Admin-issued bypass link (?rt=...) lifts the short-notice and season restrictions.
   const [bookingToken, setBookingToken] = useState<string | null>(null);
 
   useEffect(() => {

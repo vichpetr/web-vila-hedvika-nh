@@ -1,4 +1,4 @@
-import { Resend } from 'resend';
+import { isMailerConfigured, sendEmail } from '@vila-hedvika/shared/mailer';
 import {
   getThankYouEmailHtml,
   getPaidEmailHtml,
@@ -16,7 +16,10 @@ import {
 export interface Env {
   DB: D1Database;
   BUCKET: R2Bucket;
-  RESEND_API_KEY: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_USER?: string;
+  SMTP_PASSWORD?: string;
   APP_URL: string;
   CRON_SECRET: string;
   FIO_ENCRYPTION_KEY: string;
@@ -256,10 +259,9 @@ export default {
    * post-payment info, e.g. the key box code) and a copy to the admins.
    */
   async sendPaymentReceivedEmail(env: Env, res: any): Promise<void> {
-    if (!env.RESEND_API_KEY) return;
+    if (!isMailerConfigured(env)) return;
 
     try {
-      const resend = new Resend(env.RESEND_API_KEY);
 
       const { results: infoRows } = await env.DB.prepare(
         "SELECT key, value FROM settings WHERE key IN ('paid_email_info_cs', 'paid_email_info_en', 'contact_phone')"
@@ -283,8 +285,7 @@ export default {
 
       const emailResponse = await getPaidEmailHtml(emailData);
 
-      await resend.emails.send({
-        from: 'Vila Hedvika <info@vila-hedvika.net>',
+      await sendEmail(env, {
         to: [res.email],
         subject: `Platba přijata / Payment received: Vila Hedvika`,
         html: emailResponse.html,
@@ -295,8 +296,7 @@ export default {
       const { results: admins } = await env.DB.prepare("SELECT email FROM users WHERE role = 'admin'").all() as { results: { email: string }[] };
       const adminEmails = (admins || []).map(a => a.email);
       if (adminEmails.length > 0) {
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
+        await sendEmail(env, {
           to: adminEmails,
           subject: `PLATBA PŘIJATA: ${res.first_name} ${res.last_name}`,
           html: emailResponse.html,
@@ -348,9 +348,8 @@ export default {
 
     const phoneRow = await db.prepare("SELECT value FROM settings WHERE key = 'contact_phone'").first() as { value: string } | null;
     const contactPhone = phoneRow?.value?.trim() || undefined;
-    if (!env.RESEND_API_KEY) return;
+    if (!isMailerConfigured(env)) return;
 
-    const resend = new Resend(env.RESEND_API_KEY);
     for (const res of pendingThankYous) {
       // Claim the flag atomically BEFORE sending: if another trigger (web endpoint,
       // manual run, admin button) already sent or is sending, this is a no-op and
@@ -375,8 +374,7 @@ export default {
         };
 
         const emailResponse = await getThankYouEmailHtml(emailData);
-        await resend.emails.send({
-          from: 'Vila Hedvika <info@vila-hedvika.net>',
+        await sendEmail(env, {
           to: [res.email],
           subject: `Děkujeme za Vaši návštěvu / Thank you for your visit: Vila Hedvika`,
           html: emailResponse.html,

@@ -5,7 +5,7 @@ import BookingSection from "@/components/BookingSection";
 import { getTranslations } from "@/i18n/utils";
 import Link from "next/link";
 
-export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export default async function HomePage({
   params,
