@@ -21,7 +21,7 @@ const mockAvailability = (page: Page) =>
   });
 
 const day = (page: Page, n: string) =>
-  page.locator('.calendar-month').first().locator('div', { hasText: new RegExp(`^${n}$`) }).last();
+  page.locator('.calendar-month').first().locator('button', { hasText: new RegExp(`^${n}$`) }).last();
 
 test.describe('Admin-issued booking link', () => {
   test.beforeEach(async ({ page }) => {
@@ -57,8 +57,13 @@ test.describe('Admin-issued booking link', () => {
 
   test('keeps out-of-season days blocked without the link', async ({ page }) => {
     await page.goto('/cs');
-    await expect(day(page, '28')).toHaveAttribute('title', 'Mimo sezónu', { timeout: 10000 });
-    await day(page, '28').click();
+    // Out of season the calendar opens on the first bookable month instead of the current one.
+    await expect(page.locator('.calendar-month h4').first()).toHaveText('Duben 2027', { timeout: 10000 });
+    await expect(day(page, '28')).toBeEnabled();
+    await page.getByRole('button', { name: 'Předchozí měsíc' }).click();
+    await expect(day(page, '28')).toHaveAttribute('title', 'Mimo sezónu');
+    await expect(day(page, '28')).toBeDisabled();
+    await day(page, '28').click({ force: true });
     await expect(page.locator('form')).toHaveCount(0);
   });
 });

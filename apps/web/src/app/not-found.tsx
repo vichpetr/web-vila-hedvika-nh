@@ -23,7 +23,7 @@ export default function NotFound() {
           </p>
           <Link
             href={`/${defaultLang}`}
-            className="inline-block bg-stone-900 text-white px-6 py-3 rounded-xl hover:bg-stone-700 transition-colors"
+            className="inline-block bg-navy text-white px-6 py-3 rounded-md hover:bg-navy-deep transition-colors"
           >
             Zpět na úvodní stránku
           </Link>

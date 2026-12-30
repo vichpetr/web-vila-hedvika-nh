@@ -1,11 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
 import { toast } from '@/components/Toaster';
 import { canSendThankYou, getPaymentDeadline, addDays, PAYMENT_REMINDER_DAYS_BEFORE_CANCEL, MAX_GUESTS } from '@vila-hedvika/shared';
-import { Heart, Plus, Link2, Loader2, X, Pencil, Info } from 'lucide-react';
+import StatusBadge from '@/components/StatusBadge';
+import { Heart, Plus, Link2, Loader2 } from 'lucide-react';
+import AdminDialog from './AdminDialog';
+import AdminHeading from './AdminHeading';
+import SeasonGrid from './SeasonGrid';
 
 const EMPTY_NEW_RESERVATION = { firstName: '', lastName: '', email: '', phone: '', guests: '', dateFrom: '', dateTo: '' };
 
@@ -32,7 +37,23 @@ const nextDayStr = (dateStr: string) => {
   return localDateStr(d);
 };
 
-export default function AdminDashboardClient({ initialReservations, lang, paymentDueDays }: { initialReservations: any[], lang: string, paymentDueDays: number }) {
+type Filter = 'upcoming' | 'unpaid' | 'past' | 'cancelled';
+
+const OVERVIEW_ROWS = 5;
+
+interface Props {
+  /** Ordered by arrival, soonest first. */
+  reservations: any[];
+  lang: string;
+  view: 'overview' | 'list';
+  paymentDueDays: number;
+  season: { start: string; end: string };
+  checkTimes: { checkin: string; checkout: string };
+  today: string;
+  unmatchedPayments?: { id: number; amount: number; date: string }[];
+}
+
+export default function AdminDashboardClient({ reservations: initialReservations, lang, view, paymentDueDays, season, checkTimes, today, unmatchedPayments = [] }: Props) {
   const t = getTranslations(lang as any);
   const [reservations, setReservations] = useState(initialReservations);
   const [isSending, setIsSending] = useState<number | null>(null);
@@ -43,6 +64,8 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
   const [editReservation, setEditReservation] = useState<EditState | null>(null);
   const [notifyGuest, setNotifyGuest] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [filter, setFilter] = useState<Filter>('upcoming');
+  const [statusChange, setStatusChange] = useState<{ reservation: any; status: string } | null>(null);
   const router = useRouter();
 
   // Human-readable "when does this unpaid reservation get its reminder / auto-cancel"
@@ -87,7 +110,7 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
       }
     } catch (err) {
       setReservations(previousReservations); // Rollback
-      toast('Chyba spojení.', 'error');
+      toast(t('admin.connectionError'), 'error');
     }
   };
 
@@ -107,7 +130,7 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
         toast(data.message || t('admin.emailError'), 'error');
       }
     } catch (err) {
-      toast('Chyba spojení.', 'error');
+      toast(t('admin.connectionError'), 'error');
     } finally {
       setIsSending(null);
     }
@@ -132,7 +155,7 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
         toast(data.message || t('admin.settings.saveError'), 'error');
       }
     } catch (err) {
-      toast('Chyba spojení.', 'error');
+      toast(t('admin.connectionError'), 'error');
     } finally {
       setIsCreating(false);
     }
@@ -171,7 +194,7 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
         toast(data.message || t('admin.settings.saveError'), 'error');
       }
     } catch (err) {
-      toast('Chyba spojení.', 'error');
+      toast(t('admin.connectionError'), 'error');
     } finally {
       setIsEditing(false);
     }
@@ -195,267 +218,323 @@ export default function AdminDashboardClient({ initialReservations, lang, paymen
     }
   };
 
-  const inputClass = "w-full px-3 py-2 border border-stone-300 rounded-md focus:ring-2 focus:ring-stone-500 outline-none text-sm";
+  const inputClass = 'field';
+  const locale = t('common.locale');
+  const day = (value: string) => (value || '').slice(0, 10);
+  const at = (value: string) => new Date(`${day(value)}T00:00:00`);
+  const shortDate = (value: string) => at(value).toLocaleDateString(locale, { day: 'numeric', month: 'numeric', ...(day(value).slice(0, 4) !== today.slice(0, 4) ? { year: 'numeric' } : {}) });
+  const weekday = (value: string) => at(value).toLocaleDateString(locale, { weekday: 'short' });
+  const longDate = (value: string) => at(value).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const money = (value: number | null) => `${(value ?? 0).toLocaleString(locale)} ${t('common.currency')}`;
+  const plural = (word: 'night' | 'person', n: number) => `${n} ${t(`common.${word}.${n === 1 ? '1' : n < 5 ? '2_4' : '5_plus'}` as any)}`;
+  const nightsOf = (res: any) => Math.round((at(res.date_to).getTime() - at(res.date_from).getTime()) / 86400000);
+  const nameOf = (res: any) => `${res.first_name} ${res.last_name}`;
+  const termOf = (res: any) => `${day(res.date_from).slice(0, 4) === day(res.date_to).slice(0, 4) ? at(res.date_from).toLocaleDateString(locale, { day: 'numeric', month: 'numeric' }) : shortDate(res.date_from)} – ${shortDate(res.date_to)}`;
+  const telOf = (res: any) => `tel:${String(res.phone || '').replace(/\s/g, '')}`;
+
+  const active = reservations.filter(r => r.status !== 'cancelled' && day(r.date_to) >= today);
+  const lists: Record<Filter, any[]> = {
+    upcoming: active,
+    unpaid: active.filter(r => r.status === 'reserved'),
+    past: reservations.filter(r => r.status !== 'cancelled' && day(r.date_to) < today).reverse(),
+    cancelled: reservations.filter(r => r.status === 'cancelled').reverse(),
+  };
+  const next = active[0];
+  const rows = view === 'overview' ? lists[filter].slice(0, OVERVIEW_ROWS) : lists[filter];
+
+  const confirmStatusChange = () => {
+    if (!statusChange) return;
+    handleStatusChange(statusChange.reservation.id, statusChange.status);
+    setStatusChange(null);
+  };
+  const confirmTexts = statusChange && {
+    paid: [t('admin.confirm.paidTitle'), t('admin.confirm.paidText').replace('{name}', nameOf(statusChange.reservation))],
+    cancelled: [t('admin.confirm.cancelTitle'), t('admin.confirm.cancelText').replace('{dates}', termOf(statusChange.reservation))],
+    reserved: [t('admin.confirm.reservedTitle'), t('admin.confirm.reservedText')],
+  }[statusChange.status as 'paid' | 'cancelled' | 'reserved'];
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3 mb-4">
-        <button
-          onClick={() => setShowNewModal(true)}
-          className="flex items-center gap-2 bg-stone-800 text-white px-4 py-2 rounded-md text-sm font-semibold hover:bg-stone-700 transition-colors"
-        >
-          <Plus className="h-4 w-4" /> {t('admin.newReservation')}
-        </button>
-        <button
-          onClick={handleCopyBookingLink}
-          className="flex items-center gap-2 bg-white border border-stone-300 text-stone-700 px-4 py-2 rounded-md text-sm font-semibold hover:bg-stone-100 transition-colors"
-        >
-          <Link2 className="h-4 w-4" /> {t('admin.bookingLink')}
-        </button>
-        {linkMessage && <span className="text-xs text-stone-600 font-medium">{linkMessage}</span>}
-      </div>
+      <AdminHeading title={view === 'overview' ? t('admin.nav.overview') : t('admin.tabs.reservations')} note={view === 'overview' ? longDate(today) : undefined}>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button type="button" onClick={handleCopyBookingLink} className="btn btn-outline">
+            <Link2 aria-hidden="true" className="h-4 w-4" /> {t('admin.bookingLink')}
+          </button>
+          <button type="button" onClick={() => setShowNewModal(true)} className="btn btn-primary">
+            <Plus aria-hidden="true" className="h-4 w-4" /> {t('admin.newReservation')}
+          </button>
+        </div>
+      </AdminHeading>
+      {linkMessage && <p role="status" className="panel mb-5 px-4 py-3 text-stone-900">{linkMessage}</p>}
 
       {showNewModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" onClick={() => setShowNewModal(false)}></div>
-          <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full relative z-10 shadow-2xl">
-            <div className="flex justify-between items-start mb-2">
-              <h3 className="text-xl font-bold text-stone-900">{t('admin.newReservation.title')}</h3>
-              <button onClick={() => setShowNewModal(false)} aria-label={t('admin.newReservation.cancel')} className="p-1 rounded hover:bg-stone-100 text-stone-500">
-                <X className="h-5 w-5" />
-              </button>
+        <AdminDialog title={t('admin.newReservation.title')} note={t('admin.newReservation.note')} closeLabel={t('admin.newReservation.cancel')} onClose={() => setShowNewModal(false)}>
+          <form onSubmit={handleCreateReservation} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.firstName')} *</label>
+              <input type="text" required value={newReservation.firstName} onChange={e => setNewReservation(p => ({ ...p, firstName: e.target.value }))} className={inputClass} />
             </div>
-            <p className="text-xs text-stone-500 mb-6">{t('admin.newReservation.note')}</p>
-            <form onSubmit={handleCreateReservation} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.firstName')} *</label>
-                  <input type="text" required value={newReservation.firstName} onChange={e => setNewReservation(p => ({ ...p, firstName: e.target.value }))} className={inputClass} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.lastName')} *</label>
-                  <input type="text" required value={newReservation.lastName} onChange={e => setNewReservation(p => ({ ...p, lastName: e.target.value }))} className={inputClass} />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
-                <input type="email" required value={newReservation.email} onChange={e => setNewReservation(p => ({ ...p, email: e.target.value }))} className={inputClass} />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
-                  <input type="tel" required placeholder="+420 123 456 789" value={newReservation.phone} onChange={e => setNewReservation(p => ({ ...p, phone: e.target.value }))} className={inputClass} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.guests')} *</label>
-                  <select required value={newReservation.guests} onChange={e => setNewReservation(p => ({ ...p, guests: e.target.value }))} className={inputClass}>
-                    <option value="">{t('booking.guestsPlaceholder')}</option>
-                    {GUEST_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateFrom')} *</label>
-                  {/* Arrival no earlier than today; departure at least the day after arrival. */}
-                  <input type="date" required min={localDateStr()} value={newReservation.dateFrom} onChange={e => setNewReservation(p => ({ ...p, dateFrom: e.target.value }))} className={inputClass} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateTo')} *</label>
-                  <input type="date" required min={newReservation.dateFrom ? nextDayStr(newReservation.dateFrom) : nextDayStr(localDateStr())} value={newReservation.dateTo} onChange={e => setNewReservation(p => ({ ...p, dateTo: e.target.value }))} className={inputClass} />
-                </div>
-              </div>
-              <button
-                type="submit"
-                disabled={isCreating}
-                className="w-full bg-stone-800 text-white py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {isCreating && <Loader2 className="animate-spin h-4 w-4" />}
-                {isCreating ? t('admin.newReservation.creating') : t('admin.newReservation.submit')}
-              </button>
-            </form>
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.lastName')} *</label>
+              <input type="text" required value={newReservation.lastName} onChange={e => setNewReservation(p => ({ ...p, lastName: e.target.value }))} className={inputClass} />
+            </div>
           </div>
-        </div>
+          <div>
+            <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.email')} *</label>
+            <input type="email" required value={newReservation.email} onChange={e => setNewReservation(p => ({ ...p, email: e.target.value }))} className={inputClass} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.phone')} *</label>
+              <input type="tel" required placeholder="+420 123 456 789" value={newReservation.phone} onChange={e => setNewReservation(p => ({ ...p, phone: e.target.value }))} className={inputClass} />
+            </div>
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.guests')} *</label>
+              <select required value={newReservation.guests} onChange={e => setNewReservation(p => ({ ...p, guests: e.target.value }))} className={inputClass}>
+                <option value="">{t('booking.guestsPlaceholder')}</option>
+                {GUEST_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('admin.newReservation.dateFrom')} *</label>
+              {/* Arrival no earlier than today; departure at least the day after arrival. */}
+              <input type="date" required min={localDateStr()} value={newReservation.dateFrom} onChange={e => setNewReservation(p => ({ ...p, dateFrom: e.target.value }))} className={inputClass} />
+            </div>
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('admin.newReservation.dateTo')} *</label>
+              <input type="date" required min={newReservation.dateFrom ? nextDayStr(newReservation.dateFrom) : nextDayStr(localDateStr())} value={newReservation.dateTo} onChange={e => setNewReservation(p => ({ ...p, dateTo: e.target.value }))} className={inputClass} />
+            </div>
+          </div>
+          <button
+            type="submit"
+            disabled={isCreating}
+            className="btn btn-primary w-full"
+          >
+            {isCreating && <Loader2 className="animate-spin h-4 w-4" />}
+            {isCreating ? t('admin.newReservation.creating') : t('admin.newReservation.submit')}
+          </button>
+        </form>
+        </AdminDialog>
       )}
 
       {editReservation && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" onClick={() => setEditReservation(null)}></div>
-          <div className="bg-white rounded-2xl p-6 sm:p-8 max-w-lg w-full relative z-10 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-start mb-2">
-              <h3 className="text-xl font-bold text-stone-900">{t('admin.editReservation.title')}</h3>
-              <button onClick={() => setEditReservation(null)} aria-label={t('admin.newReservation.cancel')} className="p-1 rounded hover:bg-stone-100 text-stone-500">
-                <X className="h-5 w-5" />
-              </button>
+        <AdminDialog title={t('admin.editReservation.title')} note={t('admin.editReservation.note')} closeLabel={t('admin.newReservation.cancel')} onClose={() => setEditReservation(null)}>
+          <form onSubmit={handleEditReservation} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.firstName')} *</label>
+              <input type="text" required value={editReservation.firstName} onChange={e => setEditReservation(p => p && ({ ...p, firstName: e.target.value }))} className={inputClass} />
             </div>
-            <p className="text-xs text-stone-500 mb-6">{t('admin.editReservation.note')}</p>
-            <form onSubmit={handleEditReservation} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.firstName')} *</label>
-                  <input type="text" required value={editReservation.firstName} onChange={e => setEditReservation(p => p && ({ ...p, firstName: e.target.value }))} className={inputClass} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.lastName')} *</label>
-                  <input type="text" required value={editReservation.lastName} onChange={e => setEditReservation(p => p && ({ ...p, lastName: e.target.value }))} className={inputClass} />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.email')} *</label>
-                <input type="email" required value={editReservation.email} onChange={e => setEditReservation(p => p && ({ ...p, email: e.target.value }))} className={inputClass} />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.phone')} *</label>
-                  <input type="tel" required placeholder="+420 123 456 789" value={editReservation.phone} onChange={e => setEditReservation(p => p && ({ ...p, phone: e.target.value }))} className={inputClass} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('booking.guests')} *</label>
-                  <select required value={editReservation.guests} onChange={e => setEditReservation(p => p && ({ ...p, guests: e.target.value }))} className={inputClass}>
-                    <option value="">{t('booking.guestsPlaceholder')}</option>
-                    {GUEST_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateFrom')} *</label>
-                  <input type="date" required min={localDateStr()} value={editReservation.dateFrom} onChange={e => setEditReservation(p => p && ({ ...p, dateFrom: e.target.value }))} className={inputClass} />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-1">{t('admin.newReservation.dateTo')} *</label>
-                  <input type="date" required min={editReservation.dateFrom ? nextDayStr(editReservation.dateFrom) : nextDayStr(localDateStr())} value={editReservation.dateTo} onChange={e => setEditReservation(p => p && ({ ...p, dateTo: e.target.value }))} className={inputClass} />
-                </div>
-              </div>
-              <label className="flex items-center gap-2 text-sm text-stone-700 cursor-pointer">
-                <input type="checkbox" checked={notifyGuest} onChange={e => setNotifyGuest(e.target.checked)} className="rounded border-stone-300 text-stone-800 focus:ring-stone-500" />
-                {t('admin.editReservation.notify')}
-              </label>
-              <button
-                type="submit"
-                disabled={isEditing}
-                className="w-full bg-stone-800 text-white py-3 rounded-md font-semibold hover:bg-stone-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {isEditing && <Loader2 className="animate-spin h-4 w-4" />}
-                {isEditing ? t('admin.editReservation.saving') : t('admin.editReservation.submit')}
-              </button>
-            </form>
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.lastName')} *</label>
+              <input type="text" required value={editReservation.lastName} onChange={e => setEditReservation(p => p && ({ ...p, lastName: e.target.value }))} className={inputClass} />
+            </div>
           </div>
+          <div>
+            <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.email')} *</label>
+            <input type="email" required value={editReservation.email} onChange={e => setEditReservation(p => p && ({ ...p, email: e.target.value }))} className={inputClass} />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.phone')} *</label>
+              <input type="tel" required placeholder="+420 123 456 789" value={editReservation.phone} onChange={e => setEditReservation(p => p && ({ ...p, phone: e.target.value }))} className={inputClass} />
+            </div>
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('booking.guests')} *</label>
+              <select required value={editReservation.guests} onChange={e => setEditReservation(p => p && ({ ...p, guests: e.target.value }))} className={inputClass}>
+                <option value="">{t('booking.guestsPlaceholder')}</option>
+                {GUEST_OPTIONS.map(n => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('admin.newReservation.dateFrom')} *</label>
+              <input type="date" required min={localDateStr()} value={editReservation.dateFrom} onChange={e => setEditReservation(p => p && ({ ...p, dateFrom: e.target.value }))} className={inputClass} />
+            </div>
+            <div>
+              <label className="mb-1.5 block font-semibold text-stone-900">{t('admin.newReservation.dateTo')} *</label>
+              <input type="date" required min={editReservation.dateFrom ? nextDayStr(editReservation.dateFrom) : nextDayStr(localDateStr())} value={editReservation.dateTo} onChange={e => setEditReservation(p => p && ({ ...p, dateTo: e.target.value }))} className={inputClass} />
+            </div>
+          </div>
+          <label className="flex min-h-11 items-center gap-3 text-stone-900 cursor-pointer">
+            <input type="checkbox" checked={notifyGuest} onChange={e => setNotifyGuest(e.target.checked)} className="h-5 w-5 accent-navy" />
+            {t('admin.editReservation.notify')}
+          </label>
+          <button
+            type="submit"
+            disabled={isEditing}
+            className="btn btn-primary w-full"
+          >
+            {isEditing && <Loader2 className="animate-spin h-4 w-4" />}
+            {isEditing ? t('admin.editReservation.saving') : t('admin.editReservation.submit')}
+          </button>
+        </form>
+        </AdminDialog>
+      )}
+
+      {statusChange && confirmTexts && (
+        <AdminDialog title={confirmTexts[0]} note={confirmTexts[1]} closeLabel={t('admin.newReservation.cancel')} onClose={() => setStatusChange(null)}>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={confirmStatusChange} className="btn btn-primary">{t('admin.confirm.yes')}</button>
+            <button type="button" onClick={() => setStatusChange(null)} className="btn btn-outline">{t('admin.confirm.no')}</button>
+          </div>
+        </AdminDialog>
+      )}
+
+      {view === 'overview' && (
+        <div className="mb-5 space-y-5">
+          <div className="grid gap-5 lg:grid-cols-[5fr_8fr]">
+            <section className="on-navy rounded-xl bg-navy p-5 text-white sm:p-6">
+              {next ? (
+                <>
+                  <h2 className="font-semibold">{day(next.date_from) < today ? t('admin.overview.currentStay') : t('admin.overview.nextArrival')}</h2>
+                  <p className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
+                    {longDate(next.date_from)} {t('admin.overview.from').replace('{time}', checkTimes.checkin)}
+                  </p>
+                  <p className="mt-4 text-navy-text">
+                    {nameOf(next)}{next.guests != null && `, ${plural('person', next.guests)}`}, {plural('night', nightsOf(next))}
+                  </p>
+                  <p className="text-navy-text">
+                    {t('admin.overview.departure').replace('{date}', longDate(next.date_to)).replace('{time}', checkTimes.checkout)}
+                  </p>
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <a href={telOf(next)} className="btn btn-light">{t('admin.overview.call').replace('{phone}', next.phone)}</a>
+                    <StatusBadge status={next.status}>{next.status === 'paid' ? t('status.paid') : t('admin.filter.unpaid')}</StatusBadge>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="font-semibold">{t('admin.overview.nextArrival')}</h2>
+                  <p className="mt-3 text-xl">{t('admin.overview.noArrival')}</p>
+                </>
+              )}
+            </section>
+
+            <section className="panel p-5 sm:p-6">
+              <h2 className="font-semibold text-stone-900">{t('admin.overview.waiting')}</h2>
+              {lists.unpaid.length === 0 && unmatchedPayments.length === 0 ? (
+                <p className="mt-3 text-stone-500">{t('admin.overview.nothingWaiting')}</p>
+              ) : (
+                <ul className="mt-3 divide-y divide-stone-200 border-t border-stone-200">
+                  {lists.unpaid.slice(0, 2).map(res => (
+                    <li key={res.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+                      <div className="min-w-0 flex-1 basis-64">
+                        <p className="font-semibold text-stone-900">{t('admin.overview.unpaid').replace('{name}', nameOf(res)).replace('{price}', money(res.price))}</p>
+                        <p className="mt-0.5 whitespace-pre-line text-stone-500">{paymentTooltip(res)}</p>
+                      </div>
+                      <button type="button" onClick={() => setStatusChange({ reservation: res, status: 'paid' })} className="btn btn-outline">{t('admin.overview.markPaid')}</button>
+                    </li>
+                  ))}
+                  {unmatchedPayments.map(payment => (
+                    <li key={`payment-${payment.id}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
+                      <div className="min-w-0 flex-1 basis-64">
+                        <p className="font-semibold text-stone-900">{t('admin.overview.unmatched').replace('{price}', money(payment.amount))}</p>
+                        <p className="mt-0.5 text-stone-500">{t('admin.overview.unmatchedText').replace('{date}', shortDate(payment.date))}</p>
+                      </div>
+                      <Link href={`/${lang}/admin/payments`} className="btn btn-outline">{t('admin.overview.showPayment')}</Link>
+                    </li>
+                  ))}
+                  {lists.unpaid.length > 2 && (
+                    <li className="pt-4 text-stone-500">{t('admin.overview.moreUnpaid').replace('{count}', String(lists.unpaid.length - 2))}</li>
+                  )}
+                </ul>
+              )}
+            </section>
+          </div>
+          <SeasonGrid lang={lang} reservations={reservations} season={season} today={today} />
         </div>
       )}
 
-      <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
-      <div className="overflow-x-auto no-scrollbar">
-        <table className="min-w-[800px] md:w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-stone-50 border-b border-stone-200">
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.createdAt')}</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.guest')}</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.term')}</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.price')} & VS</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.status')}</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.action')}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-stone-100">
-            {reservations.map((res: any) => (
-              <tr key={res.id} className="hover:bg-stone-50/50 transition-colors">
-                <td className="px-6 py-4 text-sm text-stone-500">
-                  {new Date(res.created_at).toLocaleString(t('common.locale'))}
-                  {res.source && res.source !== 'web' && (
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-stone-400">{t(`admin.source.${res.source}` as any)}</div>
-                  )}
-                </td>
-                <td className="px-6 py-4">
-                  <div className="text-sm font-semibold text-stone-900">{res.first_name} {res.last_name}</div>
-                  <div className="text-xs text-stone-500">{res.email}</div>
-                  <div className="text-xs text-stone-500">{res.phone}</div>
-                </td>
-                <td className="px-6 py-4 text-sm text-stone-700 font-medium">
-                  {new Date(res.date_from).toLocaleDateString(t('common.locale'))} - {new Date(res.date_to).toLocaleDateString(t('common.locale'))}
-                  {/* Reservations from before the guest-count field exists have none. */}
-                  {res.guests != null && (
-                    <div className="text-xs font-normal text-stone-500">
-                      {res.guests} {t(`common.person.${res.guests === 1 ? '1' : (res.guests < 5 ? '2_4' : '5_plus')}` as any)}
-                    </div>
-                  )}
-                </td>
-                <td className="px-6 py-4">
-                  <div className="text-sm font-bold text-stone-900">{res.price?.toLocaleString(t('common.locale'))} {t('common.currency')}</div>
-                  <div className="text-[10px] text-stone-500 uppercase tracking-tighter">VS: {res.variable_symbol}</div>
-                </td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-1.5">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
-                      res.status === 'paid' ? 'bg-green-100 text-green-700' :
-                      res.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                      'bg-amber-100 text-amber-700'
-                    }`}>
-                      {t(`status.${res.status}` as any)}
-                    </span>
-                    {res.status === 'reserved' && (
-                      <span
-                        title={paymentTooltip(res)}
-                        aria-label={paymentTooltip(res)}
-                        className="cursor-help text-stone-400 hover:text-stone-600 transition-colors"
-                      >
-                        <Info className="h-3.5 w-3.5" />
-                      </span>
-                    )}
+      <section className="panel" aria-label={t('admin.tabs.reservations')}>
+        <div className="flex items-center gap-2.5 overflow-x-auto p-4">
+          {(['upcoming', 'unpaid', 'past', 'cancelled'] as const).map(key => (
+            <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={`btn shrink-0 px-4 ${filter === key ? 'btn-primary' : 'btn-outline'}`}>
+              {t(`admin.filter.${key}`)} ({lists[key].length})
+            </button>
+          ))}
+        </div>
+        {rows.length === 0 ? (
+          <p className="border-t border-stone-200 px-4 py-10 text-center text-stone-500">{t('admin.list.empty')}</p>
+        ) : (
+          <ul className="divide-y divide-stone-200 border-t border-stone-200">
+            {rows.map((res: any) => {
+              // The thank-you goes out no earlier than 24h after the stay ends
+              // and at most once, ever — the filled heart is just an indicator.
+              const alreadySent = !!res.thank_you_sent;
+              const thankYouAllowed = !alreadySent && canSendThankYou(res.date_to);
+              const payBy = res.exempt_from_auto_cancel ? day(res.date_from) : getPaymentDeadline(day(res.date_from), paymentDueDays);
+              return (
+                <li key={res.id} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-3 px-4 py-4 xl:grid-cols-[12rem_minmax(0,1fr)_6.5rem_12.5rem_15.5rem] xl:items-center">
+                  <div>
+                    <p className="font-bold text-stone-900">{termOf(res)}</p>
+                    <p className="text-stone-500">{weekday(res.date_from)} – {weekday(res.date_to)}, {plural('night', nightsOf(res))}</p>
                   </div>
-                </td>
-                <td className="px-6 py-4 text-sm">
-                  <div className="flex items-center gap-2">
+                  <div className="col-span-2 row-start-2 min-w-0 xl:col-span-1 xl:row-start-auto">
+                    <p className="text-stone-900">
+                      {nameOf(res)}
+                      {/* Reservations from before the guest-count field exists have none. */}
+                      {res.guests != null && <span className="text-stone-500">, {plural('person', res.guests)}</span>}
+                    </p>
+                    <p className="flex flex-wrap gap-x-3 text-sm text-stone-500">
+                      <a href={telOf(res)} className="py-1 underline underline-offset-4 hover:text-navy">{res.phone}</a>
+                      <a href={`mailto:${res.email}`} className="break-all py-1 underline underline-offset-4 hover:text-navy">{res.email}</a>
+                    </p>
+                    <p className="text-sm text-stone-500">
+                      {t('admin.list.created').replace('{date}', new Date(res.created_at).toLocaleDateString(locale))}
+                      {res.source && res.source !== 'web' && `, ${t(`admin.source.${res.source}` as any)}`}
+                    </p>
+                  </div>
+                  <div className="col-start-2 row-start-1 text-right xl:col-start-auto xl:row-start-auto">
+                    <p className="whitespace-nowrap font-bold text-stone-900">{money(res.price)}</p>
+                    <p className="text-sm text-stone-500">VS {res.variable_symbol}</p>
+                  </div>
+                  <div className="col-span-2 xl:col-span-1 xl:pl-6">
+                    <StatusBadge status={res.status} title={res.status === 'reserved' ? paymentTooltip(res) : undefined}>
+                      {res.status === 'reserved' ? t('admin.list.payBy').replace('{date}', shortDate(payBy)) : t(`status.${res.status}` as any)}
+                    </StatusBadge>
+                  </div>
+                  <div className="col-span-2 flex flex-wrap items-center gap-2 xl:col-span-1 xl:justify-end">
+                    {res.status === 'reserved' && (
+                      <button type="button" onClick={() => openEdit(res)} className="btn btn-outline px-4">{t('admin.list.edit')}</button>
+                    )}
+                    {res.status === 'paid' && (
+                      <button
+                        type="button"
+                        onClick={() => handleSendThankYou(res.id)}
+                        disabled={isSending === res.id || !thankYouAllowed}
+                        aria-label={alreadySent ? t('admin.thankYouAlreadySent') : t('admin.sendThankYou')}
+                        title={alreadySent ? t('admin.thankYouAlreadySent') : (!thankYouAllowed ? t('admin.thankYouTooEarly') : t('admin.sendThankYou'))}
+                        className="flex h-11 w-11 items-center justify-center rounded-md border border-stone-300 text-navy hover:bg-sky disabled:cursor-not-allowed disabled:border-stone-200 disabled:text-stone-400"
+                      >
+                        <Heart aria-hidden="true" className={`h-5 w-5 ${alreadySent ? 'fill-current' : ''}`} />
+                      </button>
+                    )}
                     <select
-                      className="status-select bg-stone-50 border border-stone-200 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-stone-500 outline-none"
+                      aria-label={`${t('admin.list.changeStatus')}: ${nameOf(res)}, ${termOf(res)}`}
+                      className="status-select field w-auto"
                       value={res.status}
-                      onChange={(e) => handleStatusChange(res.id, e.target.value)}
+                      onChange={(e) => setStatusChange({ reservation: res, status: e.target.value })}
                     >
                       <option value="reserved">{t('status.reserved')}</option>
                       <option value="paid">{t('status.paid')}</option>
                       <option value="cancelled">{t('status.cancelled')}</option>
                     </select>
-
-                    {res.status === 'reserved' && (
-                      <button
-                        onClick={() => openEdit(res)}
-                        title={t('admin.editReservation.title')}
-                        className="p-1.5 rounded bg-stone-100 text-stone-500 hover:bg-stone-200 hover:text-stone-700 transition-colors"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </button>
-                    )}
-
-                    {res.status === 'paid' && (() => {
-                      // The thank-you goes out no earlier than 24h after the stay ends
-                      // and at most once, ever — the filled heart is just an indicator.
-                      const alreadySent = !!res.thank_you_sent;
-                      const thankYouAllowed = !alreadySent && canSendThankYou(res.date_to);
-                      return (
-                        <button
-                          onClick={() => handleSendThankYou(res.id)}
-                          disabled={isSending === res.id || !thankYouAllowed}
-                          title={alreadySent ? t('admin.thankYouAlreadySent') : (!thankYouAllowed ? t('admin.thankYouTooEarly') : t('admin.sendThankYou'))}
-                          className={`p-1.5 rounded transition-colors ${
-                            alreadySent
-                              ? 'bg-purple-100 text-purple-600 cursor-default'
-                              : !thankYouAllowed
-                                ? 'bg-stone-100 text-stone-300 cursor-not-allowed'
-                                : 'bg-stone-100 text-stone-400 hover:bg-purple-50 hover:text-purple-600'
-                          } ${isSending === res.id ? 'animate-pulse opacity-50' : ''}`}
-                        >
-                          <Heart className={`h-4 w-4 ${alreadySent ? 'fill-current' : ''}`} />
-                        </button>
-                      );
-                    })()}
                   </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {view === 'overview' && (
+          <div className="border-t border-stone-200 p-4">
+            <Link href={`/${lang}/admin/reservations`} className="inline-flex min-h-11 items-center font-semibold text-navy underline underline-offset-4">{t('admin.overview.allReservations')}</Link>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

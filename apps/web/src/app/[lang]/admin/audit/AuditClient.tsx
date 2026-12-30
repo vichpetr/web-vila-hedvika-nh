@@ -72,8 +72,8 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">{t('admin.audit.title')}</h1>
-          <p className="text-stone-500 text-sm">{t('admin.audit.description')}</p>
+          <h1 className="text-3xl font-bold tracking-tight text-stone-900">{t('admin.audit.title')}</h1>
+          <p className="mt-1 text-stone-500">{t('admin.audit.description')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -83,7 +83,7 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
               type="date" 
               value={filterDate}
               onChange={(e) => setFilterDate(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-white border border-stone-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-stone-500"
+              className="pl-10 pr-4 py-2 bg-white border border-stone-300 min-h-11 rounded-md outline-none focus:ring-2 focus:ring-stone-500"
             />
           </div>
 
@@ -92,7 +92,7 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
             <select 
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="pl-10 pr-8 py-2 bg-white border border-stone-200 rounded-lg text-sm outline-none appearance-none focus:ring-2 focus:ring-stone-500 min-w-[160px]"
+              className="pl-10 pr-8 py-2 bg-white border border-stone-300 min-h-11 rounded-md outline-none appearance-none focus:ring-2 focus:ring-stone-500 min-w-[160px]"
             >
               <option value="all">{t('admin.audit.allTypes')}</option>
               <option value="email">{t('admin.audit.type.email')}</option>
@@ -104,13 +104,13 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
-        <div className="overflow-x-auto no-scrollbar">
+        <div className="overflow-x-auto">
           <table className="min-w-[800px] md:w-full divide-y divide-stone-200">
             <thead className="bg-stone-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider w-48">{t('admin.createdAt')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider w-32">{t('admin.audit.type')}</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-stone-500 uppercase tracking-wider">{t('admin.audit.message')}</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-stone-500 w-48">{t('admin.createdAt')}</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-stone-500 w-32">{t('admin.audit.type')}</th>
+                <th className="px-6 py-3 text-left text-sm font-medium text-stone-500">{t('admin.audit.message')}</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-stone-200">
@@ -123,7 +123,7 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
               ) : (
                 logs.map((log) => (
                   <tr key={log.id} className="hover:bg-stone-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-xs text-stone-500 font-mono">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-stone-500 font-mono">
                       <div className="flex items-center gap-2">
                         <Clock className="h-3 w-3" />
                         {formatDateTime(log.created_at)}
@@ -138,7 +138,7 @@ export default function AuditClient({ initialLogs, lang }: { initialPayments?: a
                     <td className="px-6 py-4 text-sm text-stone-600 leading-relaxed">
                       {log.message}
                       {log.details && (
-                        <div className="mt-1 text-[10px] text-stone-400 font-mono break-all opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="mt-1 text-sm text-stone-400 font-mono break-all">
                           {log.details}
                         </div>
                       )}

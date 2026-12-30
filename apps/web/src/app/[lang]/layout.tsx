@@ -80,7 +80,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={lang}>
-      <body className="bg-stone-50 text-stone-900 font-sans min-h-screen flex flex-col">
+      <body className="bg-white text-stone-900 font-sans min-h-screen flex flex-col">
         {/* Server-rendered on purpose: JSON-LD injected after hydration is invisible
             to crawlers that do not run JS. */}
         <script

@@ -41,14 +41,14 @@ export default function UsersClient({ users: initialUsers, currentUserId, lang }
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-stone-200 overflow-hidden">
-      <div className="overflow-x-auto no-scrollbar">
+      <div className="overflow-x-auto">
         <table className="min-w-[600px] md:w-full text-left border-collapse">
           <thead>
             <tr className="bg-stone-50 border-b border-stone-200">
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.user')}</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('booking.email')}</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.role')}</th>
-              <th className="px-6 py-4 text-xs font-bold text-stone-500 uppercase tracking-wider">{t('admin.action')}</th>
+              <th className="px-6 py-4 text-sm font-bold text-stone-500">{t('admin.user')}</th>
+              <th className="px-6 py-4 text-sm font-bold text-stone-500">{t('booking.email')}</th>
+              <th className="px-6 py-4 text-sm font-bold text-stone-500">{t('admin.role')}</th>
+              <th className="px-6 py-4 text-sm font-bold text-stone-500">{t('admin.action')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-stone-100">
@@ -56,14 +56,14 @@ export default function UsersClient({ users: initialUsers, currentUserId, lang }
               <tr key={u.id} className="hover:bg-stone-50/50 transition-colors">
                 <td className="px-6 py-4">
                   <div className="text-sm font-semibold text-stone-900">{u.name || t('common.unnamed')}</div>
-                  <div className="text-[10px] text-stone-400 font-mono">{u.id}</div>
+                  <div className="text-sm text-stone-400 font-mono">{u.id}</div>
                 </td>
                 <td className="px-6 py-4 text-sm text-stone-600">
                   {u.email}
                 </td>
                 <td className="px-6 py-4">
-                  <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${
-                    u.role === 'admin' ? 'bg-purple-100 text-purple-700' : 'bg-stone-100 text-stone-600'
+                  <span className={`px-2 py-1 rounded-md text-sm font-semibold ${
+                    u.role === 'admin' ? 'bg-navy text-white' : 'bg-stone-100 text-stone-600'
                   }`}>
                     {u.role === 'admin' ? t('admin.role.admin') : t('admin.role.user')}
                   </span>
@@ -71,7 +71,7 @@ export default function UsersClient({ users: initialUsers, currentUserId, lang }
                 <td className="px-6 py-4 text-sm">
                   {u.id !== currentUserId && (
                     <select 
-                      className="bg-stone-50 border border-stone-200 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-stone-500 outline-none"
+                      className="field w-auto"
                       value={u.role}
                       onChange={(e) => handleRoleChange(u.id, e.target.value)}
                     >
@@ -79,7 +79,7 @@ export default function UsersClient({ users: initialUsers, currentUserId, lang }
                       <option value="admin">{t('admin.role.admin')}</option>
                     </select>
                   )}
-                  {u.id === currentUserId && <span className="text-[10px] text-stone-400 italic">{t('admin.role.self')}</span>}
+                  {u.id === currentUserId && <span className="text-sm text-stone-400 italic">{t('admin.role.self')}</span>}
                 </td>
               </tr>
             ))}

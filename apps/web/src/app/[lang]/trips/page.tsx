@@ -40,28 +40,27 @@ export default async function TripsPage({
     const t = getTranslations(lang as any);
 
     return (
-        <div className="py-24 bg-stone-50 min-h-screen">
-            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="py-12 lg:py-20 bg-stone-50">
+            <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Header Section */}
-                <div className="text-center mb-16">
+                <div className="mb-10">
                     <h1 className="text-4xl md:text-6xl font-bold text-stone-900 mb-4 tracking-tight">
                         {t('trips.title')}
                     </h1>
-                    <h2 className="text-2xl md:text-3xl text-stone-700 mb-8 font-light italic">
+                    <h2 className="text-2xl md:text-3xl text-stone-700 mb-8 ">
                         {t('trips.subtitle')}
                     </h2>
-                    <div className="w-24 h-1.5 bg-stone-800 mx-auto mb-10"></div>
-                    <p className="text-lg md:text-xl text-stone-600 max-w-4xl mx-auto leading-relaxed">
+                    <p className="text-lg md:text-xl text-stone-600 max-w-[68ch] leading-relaxed">
                         {t('trips.intro')}
                     </p>
 </div>
 
 {/* Partner Logos */}
                   <div className="text-stone-600 pb-10 sm:col-span-2 rounded-[3rem]">
-                      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                          <div className="flex flex-col sm:flex-row items-center justify-center gap-8">
+                      <div className="">
+                          <div className="flex flex-col sm:flex-row items-start gap-8 sm:items-center">
                              <a href="https://www.kudyznudy.cz/" target="_blank" rel="noopener noreferrer"
-                                className="flex items-center gap-3 text-stone-300 hover:text-white transition-colors">
+                                className="flex items-center gap-3 text-stone-600 hover:text-navy transition-colors">
                                  <img src="/partners/kudy-z-nudy.svg" alt="Kudy z nudy"
                                       className="h-10 object-contain"/>
                              </a>

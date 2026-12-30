@@ -54,7 +54,7 @@ export default function ExpandableText({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
-          className={`mt-3 font-semibold uppercase tracking-widest transition-colors ${buttonClassName ?? ''}`}
+          className={`mt-3 font-semibold ${buttonClassName ?? ''}`}
         >
           {expanded ? lessLabel : moreLabel}
         </button>

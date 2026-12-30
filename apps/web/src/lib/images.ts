@@ -12,7 +12,7 @@ export const HERO_SRC = "/images/home-page-foto.jpg";
 export const HERO_SRCSET = [828, 1280, 1920]
   .map((w) => `/images/home-page-foto-${w}.webp ${w}w`)
   .join(", ");
-export const HERO_SIZES = "100vw";
+export const HERO_SIZES = "(min-width: 1024px) 620px, 100vw";
 
 export const OG_IMAGE = {
   url: "/images/og-image.jpg",

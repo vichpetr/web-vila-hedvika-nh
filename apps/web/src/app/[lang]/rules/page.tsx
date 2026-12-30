@@ -69,11 +69,10 @@ export default async function RulesPage({
   const included = includedRaw ? includedRaw.split('\n').filter((i: string) => i.trim()) : t('rules.includedItems').split('\n');
 
   return (
-    <div className="py-24 bg-white">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-stone-900 mb-4">{t('rules.title')}</h1>
-          <div className="w-20 h-1 bg-stone-800 mx-auto"></div>
+    <div className="py-12 lg:py-20 bg-white">
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="mb-10">
+          <h1 className="text-4xl lg:text-5xl tracking-tight font-bold text-stone-900 mb-4">{t('rules.title')}</h1>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
@@ -83,7 +82,7 @@ export default async function RulesPage({
               <ul className="grid grid-cols-1 gap-4">
                 {included.map((item: string, idx: number) => (
                   <li key={idx} className="flex items-start">
-                    <Check className="h-5 w-5 text-green-500 mr-2 shrink-0" />
+                    <Check className="h-5 w-5 text-navy mr-2 shrink-0" />
                     <span className="text-stone-600 text-base">{item}</span>
                   </li>
                 ))}
@@ -94,11 +93,11 @@ export default async function RulesPage({
               <h2 className="text-2xl font-bold text-stone-800 mb-6">{t('rules.houseRulesTitle')}</h2>
               <div className="mb-6 grid grid-cols-2 gap-4">
                 <div className="bg-stone-50 border border-stone-200 rounded-xl p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-stone-400 mb-1">{t('calendar.arrival')}</p>
+                  <p className="text-stone-500 mb-1">{t('calendar.arrival')}</p>
                   <p className="text-lg font-bold text-stone-900">{t('calendar.after')} {checkinTime}</p>
                 </div>
                 <div className="bg-stone-50 border border-stone-200 rounded-xl p-4">
-                  <p className="text-[11px] uppercase tracking-wider text-stone-400 mb-1">{t('calendar.departure')}</p>
+                  <p className="text-stone-500 mb-1">{t('calendar.departure')}</p>
                   <p className="text-lg font-bold text-stone-900">{t('calendar.until')} {checkoutTime}</p>
                 </div>
               </div>
@@ -106,7 +105,7 @@ export default async function RulesPage({
                 {houseRules}
               </div>
               <div className="mt-6 flex items-start bg-stone-50 border border-stone-200 rounded-xl p-4">
-                <AlertTriangle className="h-5 w-5 text-amber-500 mr-3 shrink-0 mt-0.5" />
+                <AlertTriangle className="h-5 w-5 text-due mr-3 shrink-0 mt-0.5" />
                 <p className="text-stone-600 text-sm">
                   {shortNoticeParts[0]}
                   <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-stone-800 hover:underline whitespace-nowrap">{contactPhone}</a>
@@ -118,12 +117,12 @@ export default async function RulesPage({
 
           <div className="space-y-8">
             <section className="bg-stone-50 p-5 sm:p-8 rounded-2xl border border-stone-100 shadow-sm">
-              <h2 className="text-xl font-bold text-stone-800 mb-6 text-center">{t('rules.pricingTitle')}</h2>
+              <h2 className="text-xl font-bold text-stone-800 mb-6">{t('rules.pricingTitle')}</h2>
               <div className="space-y-4">
                 <div className="border-b border-stone-200 pb-4">
                   <span className="block text-sm text-stone-500">{t('rules.pricingUnit')}</span>
                   {pricePerNight ? (
-                    <span className="block text-2xl font-bold text-stone-900 mt-1">{pricePerNight} {t('common.currency')}</span>
+                    <span className="block text-2xl font-bold text-stone-900 mt-1">{Number(pricePerNight).toLocaleString(t('common.locale'))} {t('common.currency')}</span>
                   ) : (
                     <span className="block text-base font-semibold text-stone-700 mt-1">{t('rules.priceOnRequest')}</span>
                   )}
@@ -132,18 +131,18 @@ export default async function RulesPage({
                   <span className="block text-sm text-stone-500">{t('rules.pricingCapacity')}</span>
                   <span className="block text-lg font-semibold text-stone-900 mt-1">{t('rules.pricingCapacityValue')}</span>
                 </div>
-                <p className="text-xs text-stone-500 italic mt-4 text-center">
+                <p className="text-sm text-stone-500 mt-4">
                   {t('rules.pricingNote')}
                 </p>
               </div>
             </section>
 
-            <section className="bg-stone-800 text-white p-5 sm:p-8 rounded-2xl shadow-lg">
+            <section className="bg-navy text-white p-5 sm:p-8 rounded-2xl on-navy">
               <h2 className="text-xl font-bold mb-4">{t('rules.questionTitle')}</h2>
-              <p className="text-stone-300 text-sm mb-4">
+              <p className="text-navy-text mb-4">
                 {t('rules.questionText')}
               </p>
-              <p className="text-stone-300 text-sm mb-6 flex items-center">
+              <p className="text-navy-text mb-6 flex items-center">
                 <Phone className="h-4 w-4 mr-2 shrink-0" />
                 <span>{t('rules.callUs')}:{' '}
                   <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-white hover:underline whitespace-nowrap">{contactPhone}</a>

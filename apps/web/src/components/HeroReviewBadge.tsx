@@ -12,12 +12,7 @@ import { fetchReviews } from '@/lib/reviews';
  */
 export default function HeroReviewBadge({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
-  const [data, setData] = useState<{
-    rating: number;
-    count: number;
-    writeReviewUrl: string | null;
-    mapyReviewUrl: string | null;
-  } | null>(null);
+  const [data, setData] = useState<{ rating: number; count: number } | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -25,20 +20,10 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
     let cancelled = false;
     (async () => {
       try {
-        const d = await fetchReviews<{
-          rating?: number;
-          count?: number;
-          writeReviewUrl?: string | null;
-          mapyReviewUrl?: string | null;
-        }>();
+        const d = await fetchReviews<{ rating?: number; count?: number }>();
         if (cancelled) return;
         if (typeof d.rating === 'number' && (d.count ?? 0) > 0) {
-          setData({
-            rating: d.rating,
-            count: d.count as number,
-            writeReviewUrl: d.writeReviewUrl ?? null,
-            mapyReviewUrl: d.mapyReviewUrl ?? null,
-          });
+          setData({ rating: d.rating, count: d.count as number });
         }
       } catch {
         // stay hidden
@@ -60,52 +45,16 @@ export default function HeroReviewBadge({ lang }: { lang: string }) {
   };
 
   return (
-    <div className="mt-10 flex flex-col items-center gap-3">
-      <a
-        href="#reviews"
-        onClick={scrollToReviews}
-        aria-label={t('reviews.badgeAria')}
-        className="inline-flex items-center gap-3 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 px-5 py-2.5 hover:bg-white/20 transition-colors"
-      >
-        <span className="flex items-center gap-0.5 text-amber-400">
-          {[...Array(5)].map((_, i) => (
-            <Star
-              key={i}
-              className={`w-4 h-4 ${i < Math.round(data.rating) ? 'fill-current' : 'text-white/25'}`}
-            />
-          ))}
-        </span>
-        <span className="font-bold text-white">{data.rating.toFixed(1)}</span>
-        <span className="text-sm text-stone-200">
-          {data.count} {t('reviews.ratings')}
-        </span>
-      </a>
-
-      {(data.writeReviewUrl || data.mapyReviewUrl) && (
-        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.2em]">
-          <span className="text-stone-400">{t('reviews.rateUs')}</span>
-          {data.writeReviewUrl && (
-            <a
-              href={data.writeReviewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-stone-300 hover:text-amber-400 transition-colors"
-            >
-              Google
-            </a>
-          )}
-          {data.mapyReviewUrl && (
-            <a
-              href={data.mapyReviewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-stone-300 hover:text-amber-400 transition-colors"
-            >
-              Mapy.cz
-            </a>
-          )}
-        </div>
-      )}
-    </div>
+    <a
+      href="#reviews"
+      onClick={scrollToReviews}
+      className="mt-6 inline-flex min-h-11 items-center gap-2 text-white underline decoration-navy-line underline-offset-4 hover:decoration-white"
+    >
+      <Star aria-hidden="true" className="h-5 w-5 fill-current" />
+      <span>
+        <strong className="font-bold">{data.rating.toLocaleString(t('common.locale'), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong>
+        {' '}({data.count} {t('reviews.ratings')})
+      </span>
+    </a>
   );
 }

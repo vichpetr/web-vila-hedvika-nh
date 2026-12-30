@@ -135,8 +135,10 @@ test('shows one month on mobile with 44px day targets and respects reduced motio
   expect(box!.width).toBeGreaterThanOrEqual(44);
   expect(box!.height).toBeGreaterThanOrEqual(44);
   expect(await page.locator('.calendar-month').first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-  for (const selector of ['.animate-fade-in', '.animate-bounce']) {
-    expect(await page.locator(selector).first().evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  await day(page, 10).click(); // the summary and the form fade in only without reduced motion
+  await expect(page.locator('.animate-fade-in')).toHaveCount(2);
+  for (const el of await page.locator('.animate-fade-in').all()) {
+    expect(await el.evaluate(node => getComputedStyle(node).animationName)).toBe('none');
   }
   await page.setViewportSize({ width: 767, height: 844 });
   await expect(page.locator('.calendar-month:visible')).toHaveCount(1);

@@ -1,7 +1,8 @@
 import { validateRequest } from "@/lib/auth-next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getDB } from "@/lib/cloudflare";
-import AdminDashboardHeader from "../AdminDashboardHeader";
+import AdminHeading from "../AdminHeading";
 import { getTranslations } from "@/i18n/utils";
 
 export const dynamic = "force-dynamic";
@@ -22,25 +23,23 @@ export default async function ReportsPage({
 		return redirect(`/api/auth/login/google`);
 	}
 
-  const selectedYear = year || new Date().getFullYear().toString();
+  const currentYear = new Date().getFullYear();
+  const selectedYear = /^\d{4}$/.test(year ?? '') ? year! : String(currentYear);
   const db = getDB();
-  
-  if (!db) {
-    return (
-      <div className="py-12 bg-stone-50 min-h-screen">
-        <AdminDashboardHeader email={user.email} lang={lang as any} />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white p-8 rounded-xl shadow-sm border border-stone-200">
-            <p className="text-stone-500 italic">Database not available.</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
-  const { results: reservations } = await db.prepare(
+  const { results: reservations } = db ? await db.prepare(
     "SELECT * FROM reservations WHERE status IN ('paid', 'reserved') AND strftime('%Y', date_from) = ? ORDER BY date_from ASC"
-  ).bind(selectedYear).all();
+  ).bind(selectedYear).all() : { results: [] };
+  const { results: usedYears } = db ? await db.prepare(
+    "SELECT DISTINCT strftime('%Y', date_from) AS year FROM reservations WHERE status IN ('paid', 'reserved')"
+  ).all() : { results: [] };
+  const years = [...new Set([...usedYears.map((r: any) => String(r.year)), String(currentYear), selectedYear])].sort();
+  const { results: seasonRows } = db ? await db.prepare(
+    "SELECT key, value FROM settings WHERE key IN ('season_start', 'season_end')"
+  ).all() : { results: [] };
+  const season = Object.fromEntries(seasonRows.map((r: any) => [r.key, r.value]));
+  const seasonFrom = Number((season.season_start || '04-01').slice(0, 2));
+  const seasonTo = Number((season.season_end || '09-30').slice(0, 2));
 
   // Basic stats
   const totalRevenue = reservations.reduce((acc: number, res: any) => acc + (res.price || 0), 0);
@@ -68,139 +67,96 @@ export default async function ReportsPage({
       }, 0),
       count: monthReservations.length
     };
-  }).filter(m => m.count > 0 || (m.month >= 4 && m.month <= 10)); // Show only season or active months
+  }).filter(m => m.count > 0 || (m.month >= seasonFrom && m.month <= seasonTo)); // Show only season or active months
 
   const maxRevenue = Math.max(...monthlyStats.map(m => m.revenue), 1);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const maxNights = Math.max(...monthlyStats.map(m => m.nights), 1);
 
-	return (
-    <div className="py-12 bg-stone-50 min-h-screen">
-      <AdminDashboardHeader email={user.email} lang={lang as any} />
-      
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Year Selector */}
-        <div className="flex justify-end items-center gap-4">
-          <label className="text-sm font-medium text-stone-600">{t('admin.reports.selectYear')}:</label>
-          <div className="flex gap-2">
-            {['2025', '2026'].map(y => (
-              <a 
-                key={y}
-                href={`/${lang}/admin/reports?year=${y}`}
-                className={`px-4 py-2 rounded-lg text-sm transition-all ${
-                  selectedYear === y ? 'bg-stone-800 text-white shadow-md' : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200'
-                }`}
-              >
-                {y}
-              </a>
+  const locale = t('common.locale');
+  const money = (n: number) => `${n.toLocaleString(locale)} ${t('common.currency')}`;
+  const monthName = (month: number) =>
+    new Date(2000, month - 1).toLocaleString(locale, { month: 'long' });
+  const charts = [
+    { id: 'revenue', title: t('admin.reports.revenue'), max: maxRevenue, value: (m: typeof monthlyStats[number]) => m.revenue, label: money },
+    { id: 'nights', title: t('admin.reports.nights'), max: maxNights, value: (m: typeof monthlyStats[number]) => m.nights, label: String },
+  ];
+
+  return (
+    <>
+      <AdminHeading title={t('admin.tabs.reports')}>
+        <nav aria-label={t('admin.reports.selectYear')} className="flex flex-wrap gap-2">
+          {years.map(y => (
+            <Link key={y} href={`/${lang}/admin/reports?year=${y}`} aria-current={selectedYear === y ? 'page' : undefined} className={`btn px-4 ${selectedYear === y ? 'btn-primary' : 'btn-outline'}`}>
+              {y}
+            </Link>
+          ))}
+        </nav>
+      </AdminHeading>
+
+      <dl className="panel mb-5 grid gap-px overflow-hidden bg-stone-200 sm:grid-cols-3">
+        {[
+          [t('admin.reports.revenue'), money(totalRevenue)],
+          [t('admin.reports.totalNights'), String(totalNights)],
+          [t('admin.reports.bookingsCount'), String(reservations.length)],
+        ].map(([label, value]) => (
+          <div key={label} className="bg-white p-5">
+            <dt className="text-stone-500">{label}</dt>
+            <dd className="mt-1 text-2xl font-bold tracking-tight text-stone-900">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {reservations.length === 0 ? (
+        <p className="panel p-10 text-center text-stone-500">{t('admin.reports.empty').replace('{year}', selectedYear)}</p>
+      ) : (
+        <div className="space-y-5">
+          <div className="grid gap-5 xl:grid-cols-2">
+            {charts.map(chart => (
+              <section key={chart.id} className="panel p-5 sm:p-6">
+                <h2 className="mb-5 text-lg font-bold text-stone-900">{chart.title} {selectedYear}</h2>
+                <ul className="space-y-2">
+                  {monthlyStats.map(stat => {
+                    const value = chart.value(stat);
+                    return (
+                      <li key={stat.month} className="grid grid-cols-[5.5rem_minmax(0,1fr)_6rem] items-center gap-3">
+                        <span className="text-stone-600">{monthName(stat.month)}</span>
+                        <span aria-hidden="true" className="h-6 border-l border-stone-300">
+                          <span className="block h-full rounded-r-[3px] bg-navy" style={{ width: `${(value / chart.max) * 100}%` }} />
+                        </span>
+                        <span className={`whitespace-nowrap text-right tabular-nums ${value ? 'font-semibold text-stone-900' : 'text-stone-400'}`}>{chart.label(value)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
             ))}
           </div>
-        </div>
 
-        {/* Overview Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
-            <h3 className="text-stone-500 text-xs font-bold uppercase tracking-wider mb-2">{t('admin.reports.revenue')}</h3>
-            <div className="text-3xl font-black text-stone-900">{totalRevenue.toLocaleString(t('common.locale'))} {t('common.currency')}</div>
-          </div>
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
-            <h3 className="text-stone-500 text-xs font-bold uppercase tracking-wider mb-2">{t('admin.reports.totalNights')}</h3>
-            <div className="text-3xl font-black text-stone-900">{totalNights}</div>
-          </div>
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
-            <h3 className="text-stone-500 text-xs font-bold uppercase tracking-wider mb-2">{t('admin.reports.bookingsCount')}</h3>
-            <div className="text-3xl font-black text-stone-900">{reservations.length}</div>
-          </div>
-        </div>
-
-        {/* Visual Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Revenue Chart */}
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
-            <h3 className="text-stone-800 font-bold mb-8">{t('admin.reports.revenue')} ({selectedYear})</h3>
-            <div className="flex items-end gap-2 h-48">
-              {monthlyStats.map(stat => (
-                <div key={stat.month} className="flex-1 flex flex-col items-center gap-2 group relative">
-                  <div 
-                    className="w-full bg-stone-100 group-hover:bg-stone-200 transition-all rounded-t-sm relative flex flex-col justify-end"
-                    style={{ height: '100%' }}
-                  >
-                    <div 
-                      className="w-full bg-stone-800 rounded-t-sm transition-all duration-500"
-                      style={{ height: `${(stat.revenue / maxRevenue) * 100}%` }}
-                    />
-                    {/* Tooltip */}
-                    <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                      {stat.revenue.toLocaleString(t('common.locale'))} {t('common.currency')}
-                    </div>
-                  </div>
-                  <span className="text-[10px] text-stone-500 font-bold uppercase">
-                    {new Date(2000, stat.month - 1).toLocaleString(t('common.locale'), { month: 'short' }).replace('.', '')}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Nights Chart */}
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200">
-            <h3 className="text-stone-800 font-bold mb-8">{t('admin.reports.nights')} ({selectedYear})</h3>
-            <div className="flex items-end gap-2 h-48">
-              {monthlyStats.map(stat => (
-                <div key={stat.month} className="flex-1 flex flex-col items-center gap-2 group relative">
-                  <div 
-                    className="w-full bg-stone-100 group-hover:bg-stone-50 transition-all rounded-t-sm relative flex flex-col justify-end"
-                    style={{ height: '100%' }}
-                  >
-                    <div 
-                      className="w-full bg-amber-500 rounded-t-sm transition-all duration-500"
-                      style={{ height: `${(stat.nights / 31) * 100}%` }}
-                    />
-                     {/* Tooltip */}
-                     <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-stone-900 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                      {stat.nights} {t('common.night.5_plus')}
-                    </div>
-                  </div>
-                  <span className="text-[10px] text-stone-500 font-bold uppercase">
-                    {new Date(2000, stat.month - 1).toLocaleString(t('common.locale'), { month: 'short' }).replace('.', '')}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Monthly Table */}
-        <div className="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
-          <div className="px-8 py-6 border-b border-stone-100 flex justify-between items-center">
-            <h2 className="font-bold text-stone-800">{t('admin.reports.monthlyOverview')} {selectedYear}</h2>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead className="bg-stone-50 border-b border-stone-200">
+          <section className="panel overflow-x-auto">
+            <h2 className="px-5 pt-5 text-lg font-bold text-stone-900">{t('admin.reports.monthlyOverview')} {selectedYear}</h2>
+            <table className="mt-3 w-full text-left">
+              <thead className="border-b border-stone-200 text-stone-500">
                 <tr>
-                  <th className="px-8 py-4 text-xs font-bold text-stone-500 uppercase">{t('admin.reports.month')}</th>
-                  <th className="px-8 py-4 text-xs font-bold text-stone-500 uppercase">{t('admin.reports.bookingsCount')}</th>
-                  <th className="px-8 py-4 text-xs font-bold text-stone-500 uppercase">{t('admin.reports.nights')}</th>
-                  <th className="px-8 py-4 text-xs font-bold text-stone-500 uppercase text-right">{t('admin.reports.sales')}</th>
+                  <th className="px-3 py-3 sm:px-5 font-semibold">{t('admin.reports.month')}</th>
+                  <th className="px-3 py-3 sm:px-5 text-right font-semibold">{t('admin.reports.bookingsCount')}</th>
+                  <th className="px-3 py-3 sm:px-5 text-right font-semibold">{t('admin.reports.nights')}</th>
+                  <th className="px-3 py-3 sm:px-5 text-right font-semibold">{t('admin.reports.sales')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-stone-200">
                 {monthlyStats.map(stat => (
-                  <tr key={stat.month} className="hover:bg-stone-50/50 transition-colors">
-                    <td className="px-8 py-4 font-semibold text-stone-900">
-                      {new Date(2000, stat.month - 1).toLocaleString(t('common.locale'), { month: 'long' })}
-                    </td>
-                    <td className="px-8 py-4 text-stone-600">{stat.count}</td>
-                    <td className="px-8 py-4 text-stone-600">{stat.nights}</td>
-                    <td className="px-8 py-4 text-stone-900 font-bold text-right">{stat.revenue.toLocaleString(t('common.locale'))} {t('common.currency')}</td>
+                  <tr key={stat.month}>
+                    <td className="px-3 py-3 sm:px-5 font-semibold text-stone-900">{monthName(stat.month)}</td>
+                    <td className="px-3 py-3 sm:px-5 text-right tabular-nums text-stone-700">{stat.count}</td>
+                    <td className="px-3 py-3 sm:px-5 text-right tabular-nums text-stone-700">{stat.nights}</td>
+                    <td className="whitespace-nowrap px-3 py-3 sm:px-5 text-right font-semibold tabular-nums text-stone-900">{money(stat.revenue)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
+          </section>
         </div>
-      </div>
-    </div>
-	);
+      )}
+    </>
+  );
 }

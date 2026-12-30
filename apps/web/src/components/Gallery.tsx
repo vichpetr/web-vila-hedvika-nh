@@ -6,6 +6,15 @@ import { getTranslations } from '@/i18n/utils';
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 
+/** Photos shown on the page itself; the lightbox opens at the matching one. */
+const FEATURED = [
+  { key: 'pergola', id: '465810727', frame: 'lg:col-span-7', ratio: 'aspect-[3/2]' },
+  { key: 'grill', id: '465810725', frame: 'lg:col-span-5', ratio: 'aspect-[3/2] lg:aspect-square' },
+  { key: 'kitchen', id: '456361553', frame: 'lg:col-span-4', ratio: 'aspect-[4/3]' },
+  { key: 'bedroom', id: '685733522', frame: 'lg:col-span-4', ratio: 'aspect-[4/3]' },
+  { key: 'living', id: '685733521', frame: 'lg:col-span-4', ratio: 'aspect-[4/3]' },
+] as const;
+
 export default function Gallery({ lang }: { lang: string }) {
   const t = getTranslations(lang as any);
   const [index, setIndex] = useState(-1);
@@ -37,29 +46,33 @@ export default function Gallery({ lang }: { lang: string }) {
   }));
 
   return (
-    <section className="py-16 md:py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl md:text-4xl font-bold text-stone-900 mb-8 md:mb-12 text-center tracking-tight">{t('nav.gallery')}</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {photos.map((photo, idx) => (
-            <div 
-              key={idx} 
-              className="aspect-[4/3] overflow-hidden rounded-xl shadow-sm hover:shadow-xl transition-all group relative cursor-pointer"
-              onClick={() => setIndex(idx)}
-            >
-              <Image 
-                src={photo.url} 
-                alt={t(`gallery.${photo.id}.title` as any)} 
-                fill
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-              />
-              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                <p className="text-white text-sm font-medium line-clamp-2">{t(`gallery.${photo.id}.title` as any)}</p>
-              </div>
-            </div>
+    <section aria-label={t('nav.gallery')} className="bg-white pb-14 pt-10 lg:pb-24 lg:pt-12">
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
+        <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-12">
+          {FEATURED.map(({ key, id, frame, ratio }) => (
+            <li key={id} className={`${frame} first:sm:col-span-2 first:lg:col-span-7`}>
+              <button
+                type="button"
+                onClick={() => setIndex(photos.findIndex(photo => photo.id === id))}
+                aria-label={`${t('home.openPhoto')}: ${t(`home.photo.${key}.title`)}`}
+                className={`relative block w-full overflow-hidden ${ratio}`}
+              >
+                <Image
+                  src={`/images/${id}.jpg`}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 640px) 100vw, 50vw"
+                />
+              </button>
+              <h3 className="mt-4 text-xl font-bold text-stone-900">{t(`home.photo.${key}.title`)}</h3>
+              <p className="mt-1.5 max-w-[56ch] leading-relaxed text-stone-500">{t(`home.photo.${key}.text`)}</p>
+            </li>
           ))}
-        </div>
+        </ul>
+        <button type="button" onClick={() => setIndex(0)} className="btn btn-outline mt-10">
+          {t('home.allPhotos').replace('{count}', String(photos.length))}
+        </button>
       </div>
 
       <Lightbox
@@ -77,14 +90,14 @@ export default function Gallery({ lang }: { lang: string }) {
                 <img 
                   src={slide.src} 
                   alt={(slide as any).title} 
-                  className="max-w-full max-h-[75vh] object-contain shadow-2xl rounded-sm"
+                  className="max-w-full max-h-[75vh] object-contain "
                 />
                 <div className="mt-6 text-center max-w-2xl">
                   <h3 className="text-white text-lg md:text-2xl font-bold tracking-tight">
                     {(slide as any).title}
                   </h3>
                   {(slide as any).description && (
-                    <p className="text-stone-400 text-sm md:text-base mt-2 italic font-medium">
+                    <p className="mt-2 text-sm text-stone-200 md:text-base">
                       {(slide as any).description}
                     </p>
                   )}

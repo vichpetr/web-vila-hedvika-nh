@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Trash2 } from 'lucide-react';
 import { getTranslations } from '@/i18n/utils';
+import StatusBadge from '@/components/StatusBadge';
 import { toast } from '@/components/Toaster';
 
 export default function AccountClient({ 
@@ -88,25 +89,13 @@ export default function AccountClient({
 
             return (
               <div key={res.id} className="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col md:flex-row">
-                <div className={`w-2 md:w-4 shrink-0 ${
-                  res.status === 'paid' ? 'bg-green-500' : 
-                  res.status === 'cancelled' ? 'bg-red-500' : 
-                  'bg-amber-500'
-                }`}></div>
-                
                 <div className="p-6 grow flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div>
                     <div className="flex items-center gap-3 mb-2">
                       <span className="text-lg font-bold text-stone-900">
                         {new Date(res.date_from).toLocaleDateString(t('common.locale'))} - {new Date(res.date_to).toLocaleDateString(t('common.locale'))}
                       </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                        res.status === 'paid' ? 'bg-green-100 text-green-700' : 
-                        res.status === 'cancelled' ? 'bg-red-100 text-red-700' : 
-                        'bg-amber-100 text-amber-700'
-                      }`}>
-                        {t(`status.${res.status}` as any)}
-                      </span>
+                      <StatusBadge status={res.status}>{t(`status.${res.status}` as any)}</StatusBadge>
                     </div>
                     <div className="text-sm text-stone-500 flex flex-wrap gap-x-4 gap-y-1">
                       <span>{t('admin.price')}: <strong>{res.price?.toLocaleString(t('common.locale'))} {t('common.currency')}</strong></span>
@@ -129,7 +118,7 @@ export default function AccountClient({
                       </button>
                     )}
                     {!isCancelled && !isPast && (
-                      <span className={`text-[10px] font-medium ${canCancelFree ? 'text-green-600' : 'text-amber-600'}`}>
+                      <span className={`text-sm font-medium ${canCancelFree ? 'text-paid' : 'text-due'}`}>
                         {canCancelFree 
                           ? `${t('account.freeCancelUntil')} ${new Date(startDate.getTime() - freeCancelDays * 24 * 60 * 60 * 1000).toLocaleDateString(t('common.locale'))}`
                           : t('account.feeWillApply')}

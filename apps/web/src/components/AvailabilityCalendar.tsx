@@ -18,6 +18,28 @@ interface Props {
   bookingToken?: string | null;
 }
 
+const toDayStr = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const statusOn = (occupied: any[], day: string) =>
+  occupied.find(range => day >= String(range.start).split('T')[0] && day < String(range.end).split('T')[0])?.status ?? null;
+
+const inSeason = (season: { start: string; end: string }, day: string) => {
+  const monthDay = day.slice(5);
+  return monthDay >= season.start && monthDay <= season.end;
+};
+
+/** First day of the month holding the nearest bookable night; the current month if there is none within two years. */
+function firstFreeMonth({ occupied, season, leadDays }: { occupied: any[]; season: { start: string; end: string } | null; leadDays: number }) {
+  const today = new Date();
+  for (let i = leadDays; i < 730; i++) {
+    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
+    const day = toDayStr(d);
+    if ((!season || inSeason(season, day)) && !statusOn(occupied, day)) return new Date(d.getFullYear(), d.getMonth(), 1);
+  }
+  return new Date(today.getFullYear(), today.getMonth(), 1);
+}
+
 // Use memo to prevent unnecessary re-renders
 const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props) => {
   const t = getTranslations(lang as any);
@@ -30,6 +52,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   const [loading, setLoading] = useState(true);
   const [selection, setSelection] = useState<{ start: string | null; end: string | null }>({ start: null, end: null });
   const [currentDate, setCurrentDate] = useState(new Date());
+  const navigated = useRef(false);
   const [showError, setShowError] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -65,11 +88,20 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
         if (stale) return;
         const data = json as { occupied?: any[], season?: any, seasonRestricted?: boolean, pricePerNight?: number, minDaysBeforeArrival?: number, contactPhone?: string, singleNightSurchargePct?: number };
         setOccupiedDates(data.occupied || []);
-        if (data.season) setSeason(data.season);
+        const nextSeason = data.season || { start: '04-01', end: '09-30' };
+        setSeason(nextSeason);
         setSeasonRestricted(data.seasonRestricted !== false);
         setMinDaysBeforeArrival(typeof data.minDaysBeforeArrival === 'number' ? data.minDaysBeforeArrival : 0);
         setSingleNightSurchargePct(typeof data.singleNightSurchargePct === 'number' ? data.singleNightSurchargePct : 0);
         if (data.contactPhone) setContactPhone(data.contactPhone);
+        // Open on the first month that still has a free night, unless the guest already browsed.
+        if (!navigated.current) {
+          setCurrentDate(firstFreeMonth({
+            occupied: data.occupied || [],
+            season: data.seasonRestricted !== false ? nextSeason : null,
+            leadDays: data.minDaysBeforeArrival || 0,
+          }));
+        }
         setLoading(false);
       })
       .catch(() => { if (!stale) setLoading(false); });
@@ -136,10 +168,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
     emitSelection(newSelection.start, newSelection.end);
   };
 
-  const isOutOfSeason = (dateStr: string) => {
-    const monthDay = dateStr.split('-').slice(1).join('-');
-    return monthDay < season.start || monthDay > season.end;
-  };
+  const isOutOfSeason = (dateStr: string) => !inSeason(season, dateStr);
 
   // Status of the night starting on this day (day in [start, end) = occupied that night).
   // Compare by DATE ONLY (YYYY-MM-DD string), never by full timestamp: a timed Google
@@ -148,14 +177,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   // whole range by a day (Aug 1 came out free, Aug 8 occupied) because midnight-UTC of
   // the cell fell before the event's 08:00-UTC start. Lexicographic compare of the date
   // parts is timezone-proof and works for all-day and timed events alike.
-  const getStatus = (dateStr: string) => {
-    const found = occupiedDates.find(range => {
-      const start = String(range.start).split('T')[0];
-      const end = String(range.end).split('T')[0];
-      return dateStr >= start && dateStr < end;
-    });
-    return found ? found.status : null;
-  };
+  const getStatus = (dateStr: string) => statusOn(occupiedDates, dateStr);
 
   const isSelected = (dateStr: string) => dateStr === selection.start || dateStr === selection.end;
   const isInRange = (dateStr: string) => {
@@ -176,9 +198,9 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
 
     return (
       <div role="group" aria-labelledby={`month-${year}-${month}`} className={cn("calendar-month min-w-0 overflow-x-auto", second && "hidden md:block")}>
-        <h4 id={`month-${year}-${month}`} className="text-center font-semibold mb-3 capitalize text-stone-700 text-sm">{monthName} {year}</h4>
-        <div className="grid grid-cols-7 min-w-[308px] text-center text-xs">
-          {i18nDays.map((d: string) => <div key={d} className="font-medium text-stone-600 py-1">{d}</div>)}
+        <h4 id={`month-${year}-${month}`} className="mb-3 text-center text-lg font-bold capitalize text-stone-900">{monthName} {year}</h4>
+        <div className="grid min-w-[308px] grid-cols-7 text-center min-[360px]:gap-[3px]">
+          {i18nDays.map((d: string) => <div key={d} className="py-1 text-sm text-stone-500">{d}</div>)}
           {days.map((day, idx) => {
             if (day === null) return <div key={`empty-${idx}`} className="min-h-11"></div>;
             
@@ -207,13 +229,12 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
                 aria-label={`${new Date(year, month, day).toLocaleDateString(t('common.locale'), { day: 'numeric', month: 'long', year: 'numeric' })}, ${status === 'pending' ? t('calendar.pending') : status ? t('calendar.occupied') : outOfSeason ? t('calendar.outOfSeason') : isPast ? t('calendar.past') : tooSoon ? t('calendar.tooSoon') : t('calendar.free')}`}
                 onClick={() => handleDateClick(dateStr, disabled)}
                 className={cn(
-                  "min-h-11 min-w-11 flex items-center justify-center gap-0.5 rounded border text-xs font-medium transition-all select-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-800",
-                  status === 'paid' || status === 'confirmed' || status === 'reserved' ? "bg-red-50 text-red-600 border-red-100 cursor-not-allowed line-through" :
-                  status === 'pending' ? "bg-amber-50 text-amber-700 border-amber-100 cursor-not-allowed" :
-                  isPast || tooSoon || outOfSeason ? "bg-stone-50 text-stone-500 border-transparent cursor-not-allowed" :
-                  selected ? "bg-stone-800 text-white border-stone-800 scale-105 z-10 shadow-sm" :
-                  inRange ? "bg-stone-200 text-stone-800 border-stone-300" :
-                  "bg-stone-100 text-stone-700 border-stone-200 hover:border-stone-400 hover:bg-stone-200"
+                  "flex min-h-11 min-w-11 select-none items-center justify-center gap-0.5 rounded-[3px] border text-base font-medium transition-colors lg:min-h-12",
+                  status === 'pending' ? "cursor-not-allowed border-due-line/40 bg-due-soft text-due" :
+                  status ? "cursor-not-allowed border-transparent bg-stone-100 text-stone-500 line-through" :
+                  isPast || tooSoon || outOfSeason ? "cursor-not-allowed border-transparent bg-white text-stone-400" :
+                  selected || inRange ? "cursor-pointer border-navy bg-navy font-bold text-white" :
+                  "cursor-pointer border-stone-200 bg-white text-stone-900 hover:border-navy hover:bg-sky"
                 )}
                 title={status === 'pending' ? t('calendar.pending') : (status ? t('calendar.occupied') : (tooSoon ? t('calendar.tooSoon') : (outOfSeason ? t('calendar.outOfSeason') : '')))}
               >
@@ -227,43 +248,39 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
     );
   };
 
-  const nextMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1));
-  const prevMonth = () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1));
+  const shiftMonth = (delta: number) => {
+    navigated.current = true;
+    setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1));
+  };
+  const now = new Date();
+  const atCurrentMonth = currentDate.getFullYear() === now.getFullYear() && currentDate.getMonth() === now.getMonth();
+
+  const genitiveMonths = t('booking.seasonMonths').split(',');
+  const seasonEdge = (monthDay: string) => genitiveMonths[Number(monthDay.slice(0, 2)) - 1];
+  const phoneNotice = t('booking.phoneNotice').replace('{days}', String(minDaysBeforeArrival)).split('{phone}');
+  const navButton = "flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-stone-300 bg-white text-navy hover:bg-sky disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <div className="bg-white p-0.5 sm:p-6 rounded-xl shadow-md border border-stone-100 w-full">
-      <div className="flex justify-between items-center mb-6">
-        <button type="button" onClick={prevMonth} aria-label={t('booking.prevMonth')} className="p-2 hover:bg-stone-100 rounded-full transition-colors disabled:opacity-30">
-          <ChevronLeft className="h-6 w-6 text-stone-600" />
+    <div className="w-full rounded-xl bg-white px-0.5 py-5 min-[360px]:px-3 sm:p-7">
+      <div className="mb-6 flex items-center justify-between gap-3 px-2 sm:px-0">
+        <button type="button" onClick={() => shiftMonth(-1)} disabled={atCurrentMonth} aria-label={t('booking.prevMonth')} className={navButton}>
+          <ChevronLeft aria-hidden="true" className="h-6 w-6" />
         </button>
-        <h3 tabIndex={-1} className="text-xl font-bold text-stone-800 text-center">{t('booking.checkAvailability')}</h3>
-        <button type="button" onClick={nextMonth} aria-label={t('booking.nextMonth')} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
-          <ChevronRight className="h-6 w-6 text-stone-600" />
+        <div className="text-center">
+          <h3 tabIndex={-1} className="text-xl font-bold text-stone-900 outline-none">{t('booking.checkAvailability')}</h3>
+          <p className="mt-1 text-stone-500">{t('booking.pickNights')}</p>
+        </div>
+        <button type="button" onClick={() => shiftMonth(1)} aria-label={t('booking.nextMonth')} className={navButton}>
+          <ChevronRight aria-hidden="true" className="h-6 w-6" />
         </button>
       </div>
-      
-      <p className="text-stone-500 text-sm text-center mb-6">{t('booking.calendarHelp')}</p>
-
-      {!loading && minDaysBeforeArrival > 0 && (
-        <p className="text-stone-500 text-xs text-center -mt-4 mb-3">
-          {t('booking.phoneNotice').split('{phone}')[0].replace('{days}', String(minDaysBeforeArrival))}
-          <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-stone-700 hover:underline whitespace-nowrap">{contactPhone}</a>
-          {t('booking.phoneNotice').split('{phone}')[1] || ''}
-        </p>
-      )}
-
-      {!loading && singleNightSurchargePct > 0 && (
-        <p className="text-amber-600 text-xs text-center -mt-1 mb-6">
-          {t('booking.singleNightNotice').replace('{pct}', String(singleNightSurchargePct))}
-        </p>
-      )}
 
       {loading ? (
-        <div className="flex justify-center items-center h-48">
-          <Loader2 className="animate-spin h-8 w-8 text-stone-800" />
+        <div className="flex h-80 items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-navy" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
           {renderMonth(currentDate.getFullYear(), currentDate.getMonth())}
           {renderMonth(
             currentDate.getMonth() === 11 ? currentDate.getFullYear() + 1 : currentDate.getFullYear(),
@@ -273,14 +290,30 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
         </div>
       )}
 
-      {/* Legend */}
-      <div className="mt-6 flex flex-wrap justify-center gap-4 text-xs">
-        <div className="flex items-center"><div className="w-3 h-3 bg-stone-100 border border-stone-200 rounded mr-1"></div><span>{t('calendar.free')}</span></div>
-        <div className="flex items-center"><div className="w-3 h-3 bg-red-100 border border-red-200 rounded mr-1"></div><span className="line-through">{t('calendar.occupied')}</span></div>
-        <div className="flex items-center"><Clock3 aria-hidden="true" className="w-3 h-3 text-amber-700 mr-1" /><span>{t('calendar.pending')}</span></div>
-        <div className="flex items-center"><div className="w-3 h-3 bg-stone-800 rounded mr-1"></div><span>{t('calendar.selection')}</span></div>
+      <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 px-2 text-stone-600 sm:px-0">
+        <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 rounded-[3px] border border-stone-300 bg-white" />{t('calendar.free')}</div>
+        <div className="flex items-center gap-2"><span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-stone-100 text-xs line-through">8</span>{t('calendar.occupied')}</div>
+        <div className="flex items-center gap-2"><span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-due-soft text-due"><Clock3 className="h-3 w-3" /></span>{t('calendar.pending')}</div>
+        <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 rounded-[3px] bg-navy" />{t('calendar.selection')}</div>
       </div>
 
+      {!loading && (
+        <div className="mt-5 max-w-[75ch] space-y-1.5 border-t border-stone-200 px-2 pt-5 text-stone-600 sm:px-0">
+          {seasonRestricted && (
+            <p>{t('booking.season').replace('{start}', seasonEdge(season.start)).replace('{end}', seasonEdge(season.end))}</p>
+          )}
+          {minDaysBeforeArrival > 0 && (
+            <p>
+              {phoneNotice[0]}
+              <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="whitespace-nowrap font-semibold text-navy underline underline-offset-4">{contactPhone}</a>
+              {phoneNotice[1] || ''}
+            </p>
+          )}
+          {singleNightSurchargePct > 0 && (
+            <p>{t('booking.singleNightNotice').replace('{pct}', String(singleNightSurchargePct))}</p>
+          )}
+        </div>
+      )}
 
       <dialog
         ref={dialogRef}
@@ -288,15 +321,13 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
         aria-describedby="calendar-error-description"
         onClose={() => setShowError(false)}
         onClick={e => { if (e.target === e.currentTarget) dialogRef.current?.close(); }}
-        className="fixed inset-0 m-auto z-[100] w-[calc(100%-2rem)] max-w-sm rounded-2xl p-0 shadow-2xl backdrop:bg-stone-900/40 backdrop:backdrop-blur-sm"
+        className="fixed inset-0 m-auto z-[100] w-[calc(100%-2rem)] max-w-sm rounded-xl p-0 shadow-2xl backdrop:bg-stone-900/50"
       >
         <div className="bg-white p-8">
-          <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-6 mx-auto">
-            <AlertCircle aria-hidden="true" className="h-6 w-6 text-red-600" />
-          </div>
+          <AlertCircle aria-hidden="true" className="mx-auto mb-4 h-8 w-8 text-red-700" />
           <h4 id="calendar-error-title" className="text-xl font-bold text-stone-900 text-center mb-2">{t('calendar.alert')}</h4>
           <p id="calendar-error-description" className="text-stone-600 text-center mb-8">{t('booking.occupiedRangeError')}</p>
-          <button type="button" autoFocus onClick={() => dialogRef.current?.close()} className="w-full bg-stone-800 text-white py-3 rounded-xl font-bold hover:bg-stone-700 transition-colors shadow-lg">
+          <button type="button" autoFocus onClick={() => dialogRef.current?.close()} className="btn btn-primary w-full">
             {t('calendar.understand')}
           </button>
         </div>

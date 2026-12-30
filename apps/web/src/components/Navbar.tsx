@@ -5,7 +5,6 @@ import { getTranslations } from '../i18n/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, LogOut } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface Props {
   lang: string;
@@ -60,124 +59,95 @@ export default function Navbar({ lang, user }: Props) {
     return href === pathname;
   };
 
-  const navLinkClass = (id: string, href: string) => {
-    const active = isActive(id, href);
-    return `nav-link text-stone-600 hover:text-stone-900 px-3 py-2 text-sm font-medium transition-colors border-b-2 ${
-      active ? 'text-stone-900 border-stone-800 font-bold' : 'border-transparent'
-    }`;
-  };
+  // The administration has its own shell with its own navigation.
+  if (pathname.startsWith(`/${lang}/admin`)) return null;
 
-  const mobileNavLinkClass = (id: string, href: string) => {
-    const active = isActive(id, href);
-    return `block px-4 py-3 text-base font-medium rounded-xl transition-all ${
-      active ? 'bg-stone-900 text-white shadow-md' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900'
-    }`;
-  };
+  const links = [
+    { id: 'about', href: `/${lang}#about`, label: t('nav.about') },
+    { id: 'gallery', href: `/${lang}#gallery`, label: t('nav.gallery') },
+    { id: 'trips', href: `/${lang}/trips`, label: t('nav.trips') },
+    { id: 'rules', href: `/${lang}/rules`, label: t('nav.rules') },
+  ];
+  const otherLang = lang === 'cs' ? 'en' : 'cs';
+  const otherLangHref = pathname.replace(`/${lang}`, `/${otherLang}`);
+  const accountHref = user?.role === 'admin' ? `/${lang}/admin` : `/${lang}/account`;
+  const accountLabel = user?.role === 'admin' ? t('nav.admin') : t('nav.myReservations');
+  const closeMenu = () => setIsMobileMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-stone-200 border-b">
-      <nav className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20 items-center">
-          {/* Logo */}
-          <div className="flex-shrink-0 flex items-center">
-            <Link href={`/${lang}`} className="flex items-center">
-              <span className="text-xl md:text-2xl font-bold text-stone-900 tracking-tight uppercase">Vila Hedvika</span>
+    <header className="sticky top-0 z-50 border-b border-stone-200 bg-white">
+      <nav aria-label={t('nav.primary')} className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-6 lg:h-[88px]">
+          <Link href={`/${lang}`} className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="Vila Hedvika" width={718} height={272} className="h-12 w-auto lg:h-[68px]" />
+          </Link>
+
+          <div className="nav-links hidden items-center gap-1 lg:flex">
+            {links.map(({ id, href, label }) => (
+              <Link
+                key={id}
+                href={href}
+                aria-current={isActive(id, href) ? 'true' : undefined}
+                className={`inline-flex min-h-11 items-center px-3 font-medium underline-offset-8 hover:underline ${
+                  isActive(id, href) ? 'text-navy underline decoration-2' : 'text-stone-900'
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+            <Link href={otherLangHref} lang={otherLang} className="inline-flex min-h-11 items-center px-3 font-medium text-stone-900 underline-offset-8 hover:underline">
+              {t('nav.otherLanguage')}
             </Link>
+            {user && (
+              <>
+                <Link href={accountHref} className="btn btn-outline ml-2">{accountLabel}</Link>
+                <form action="/api/auth/logout" method="POST">
+                  <button type="submit" aria-label={t('nav.logout')} title={t('nav.logout')} className="flex h-11 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-navy">
+                    <LogOut aria-hidden="true" className="h-5 w-5" />
+                  </button>
+                </form>
+              </>
+            )}
+            <Link href={`/${lang}#booking`} className="btn btn-primary ml-2">{t('nav.selectDates')}</Link>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden lg:flex lg:items-center lg:space-x-4">
-            <Link href={`/${lang}`} className={navLinkClass('home', `/${lang}`)}>{t('nav.home')}</Link>
-            <Link href={`/${lang}#about`} className={navLinkClass('about', `/${lang}#about`)}>{t('nav.about')}</Link>
-            <Link href={`/${lang}#gallery`} className={navLinkClass('gallery', `/${lang}#gallery`)}>{t('nav.gallery')}</Link>
-            <Link href={`/${lang}#booking`} className={navLinkClass('booking', `/${lang}#booking`)}>{t('nav.booking')}</Link>
-            <Link href={`/${lang}/trips`} className={navLinkClass('trips', `/${lang}/trips`)}>{t('nav.trips')}</Link>
-            <Link href={`/${lang}/rules`} className={navLinkClass('rules', `/${lang}/rules`)}>{t('nav.rules')}</Link>
-            
-            <div className="flex items-center h-8 border-l border-stone-200 ml-4 pl-4 gap-2">
-              <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-[10px] font-bold px-2 py-1 rounded transition-colors ${lang === 'cs' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'}`}>{t('nav.lang.cs')}</Link>
-              <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-[10px] font-bold px-2 py-1 rounded transition-colors ${lang === 'en' ? 'bg-stone-900 text-white' : 'text-stone-600 hover:text-stone-900'}`}>{t('nav.lang.en')}</Link>
-            </div>
-
-            <div className="flex items-center ml-4">
-              {user ? (
-                <div className="flex items-center gap-3">
-                  {user.role === 'admin' ? (
-                    <Link href={`/${lang}/admin`} className="bg-stone-900 text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-stone-800 transition-all shadow-sm">{t('nav.admin')}</Link>
-                  ) : (
-                    <Link href={`/${lang}/account`} className="bg-stone-900 text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-stone-800 transition-all shadow-sm">{t('nav.myReservations')}</Link>
-                  )}
-                  <form action="/api/auth/logout" method="POST">
-                    <button type="submit" className="flex items-center gap-2 text-stone-500 hover:text-stone-900 px-3 py-1.5 text-xs font-medium transition-colors border border-stone-200 rounded-md group">
-                      <LogOut className="h-3.5 w-3.5 text-stone-400 group-hover:text-red-500 transition-colors" />
-                      {t('nav.logout')}
-                    </button>
-                  </form>
-                </div>
-              ) : (
-                <a href="/api/auth/login/google" className="bg-stone-100 text-stone-700 px-5 py-2 rounded-full text-sm font-bold hover:bg-stone-200 transition-all">{t('nav.manageReservations')}</a>
-              )}
-            </div>
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center gap-4">
-            <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-lg">
-              <Link href={pathname.replace(`/${lang}`, '/cs')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'cs' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-600'}`}>CZ</Link>
-              <Link href={pathname.replace(`/${lang}`, '/en')} className={`text-[10px] font-bold px-2 py-1 rounded ${lang === 'en' ? 'bg-white shadow-sm text-stone-900' : 'text-stone-600'}`}>EN</Link>
-            </div>
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label={isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-              aria-expanded={isMobileMenuOpen}
-              className="p-2 rounded-xl bg-stone-50 border border-stone-200 text-stone-600 hover:text-stone-900 transition-colors"
-            >
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
+            className="-mr-2 flex h-12 w-12 items-center justify-center rounded-md text-stone-900 hover:bg-stone-100 lg:hidden"
+          >
+            {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
         </div>
       </nav>
 
-      {/* Mobile Navigation Overlay */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-white border-b border-stone-200 overflow-hidden shadow-2xl"
-          >
-            <div className="px-4 pt-2 pb-8 space-y-2">
-              <Link href={`/${lang}`} className={mobileNavLinkClass('home', `/${lang}`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.home')}</Link>
-              <Link href={`/${lang}#about`} className={mobileNavLinkClass('about', `/${lang}#about`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.about')}</Link>
-              <Link href={`/${lang}#gallery`} className={mobileNavLinkClass('gallery', `/${lang}#gallery`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.gallery')}</Link>
-              <Link href={`/${lang}#booking`} className={mobileNavLinkClass('booking', `/${lang}#booking`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.booking')}</Link>
-              <Link href={`/${lang}/trips`} className={mobileNavLinkClass('trips', `/${lang}/trips`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.trips')}</Link>
-              <Link href={`/${lang}/rules`} className={mobileNavLinkClass('rules', `/${lang}/rules`)} onClick={() => setIsMobileMenuOpen(false)}>{t('nav.rules')}</Link>
-              
-              <div className="pt-4 mt-4 border-t border-stone-100">
-                {user ? (
-                  <div className="space-y-3">
-                    {user.role === 'admin' ? (
-                      <Link href={`/${lang}/admin`} className="block w-full text-center bg-stone-900 text-white py-4 rounded-2xl font-bold">{t('nav.admin')}</Link>
-                    ) : (
-                      <Link href={`/${lang}/account`} className="block w-full text-center bg-stone-900 text-white py-4 rounded-2xl font-bold">{t('nav.myReservations')}</Link>
-                    )}
-                    <form action="/api/auth/logout" method="POST">
-                      <button type="submit" className="w-full text-center text-stone-500 py-2 text-sm font-medium flex items-center justify-center gap-2">
-                        <LogOut className="h-4 w-4" />
-                        {t('nav.logout')}
-                      </button>
-                    </form>
-                  </div>
-                ) : (
-                  <a href="/api/auth/login/google" className="block w-full text-center bg-stone-900 text-white py-4 rounded-2xl font-bold">{t('nav.manageReservations')}</a>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {isMobileMenuOpen && (
+        <div id="mobile-menu" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-stone-200 bg-white px-4 pb-6 lg:hidden">
+          {[...links, { id: 'lang', href: otherLangHref, label: t('nav.otherLanguage') }].map(({ id, href, label }) => (
+            <Link key={id} href={href} onClick={closeMenu} className="flex min-h-14 items-center border-b border-stone-200 text-lg font-medium text-stone-900">
+              {label}
+            </Link>
+          ))}
+          {user ? (
+            <>
+              <Link href={accountHref} onClick={closeMenu} className="flex min-h-14 items-center border-b border-stone-200 text-lg font-medium text-stone-900">{accountLabel}</Link>
+              <form action="/api/auth/logout" method="POST">
+                <button type="submit" className="flex min-h-14 w-full items-center gap-2 text-lg text-stone-500">
+                  <LogOut aria-hidden="true" className="h-5 w-5" />
+                  {t('nav.logout')}
+                </button>
+              </form>
+            </>
+          ) : (
+            <a href="/api/auth/login/google" className="flex min-h-14 items-center text-lg font-medium text-stone-900">{t('nav.manageReservations')}</a>
+          )}
+          <Link href={`/${lang}#booking`} onClick={closeMenu} className="btn btn-primary mt-4 min-h-14 w-full text-lg">{t('nav.selectDates')}</Link>
+        </div>
+      )}
     </header>
   );
 }
