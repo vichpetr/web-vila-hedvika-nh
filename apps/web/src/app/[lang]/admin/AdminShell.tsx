@@ -1,5 +1,6 @@
 'use client';
 
+import Logo from '@/components/Logo';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -78,8 +79,7 @@ export default function AdminShell({ lang, email, children }: Props) {
       <aside className="hidden border-r border-stone-200 bg-white lg:block">
         <div className="sticky top-0 flex max-h-dvh flex-col gap-6 overflow-y-auto px-3.5 py-6">
           <Link href={base} className="px-3.5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="Vila Hedvika" width={718} height={272} className="h-16 w-auto" />
+            <Logo className="h-16" />
           </Link>
           <nav aria-label={t('admin.nav.label')} className="space-y-6">
             {groups.map(group => (
@@ -96,8 +96,7 @@ export default function AdminShell({ lang, email, children }: Props) {
       <div className="flex min-w-0 flex-col">
         <div className="border-b border-stone-200 bg-white px-4 py-2 lg:hidden">
           <Link href={base} className="inline-block">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="Vila Hedvika" width={718} height={272} className="h-12 w-auto" />
+            <Logo className="h-12" />
           </Link>
         </div>
         <div className="mx-auto w-full max-w-[1240px] px-4 pb-28 pt-6 sm:px-6 lg:px-9 lg:pb-12 lg:pt-8">{children}</div>

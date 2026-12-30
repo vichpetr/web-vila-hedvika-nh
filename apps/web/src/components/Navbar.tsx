@@ -5,6 +5,7 @@ import { getTranslations } from '../i18n/utils';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, LogOut } from 'lucide-react';
+import Logo from './Logo';
 
 interface Props {
   lang: string;
@@ -79,8 +80,7 @@ export default function Navbar({ lang, user }: Props) {
       <nav aria-label={t('nav.primary')} className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-6 lg:h-[88px]">
           <Link href={`/${lang}`} className="shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="Vila Hedvika" width={718} height={272} className="h-12 w-auto lg:h-[68px]" />
+            <Logo className="h-14 lg:h-[76px]" />
           </Link>
 
           <div className="nav-links hidden items-center gap-1 lg:flex">

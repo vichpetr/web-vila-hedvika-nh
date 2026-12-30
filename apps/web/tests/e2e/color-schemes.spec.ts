@@ -42,3 +42,12 @@ for (const { id, colors } of COLOR_SCHEMES) {
     for (const [text, background] of pairs) expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+test('the logo is drawn in the brand colour of the website', async ({ page, request }) => {
+  await page.goto('/cs');
+  const logo = page.locator('header').getByRole('img', { name: 'Vila Hedvika' });
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveCSS('color', 'rgb(143, 63, 21)');
+  const [file, id] = (await logo.locator('use').getAttribute('href'))!.split('#');
+  expect(await (await request.get(file)).text()).toContain(`id="${id}"`);
+});
