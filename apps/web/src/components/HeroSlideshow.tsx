@@ -59,7 +59,7 @@ export default function HeroSlideshow({ lang }: { lang: string }) {
       role="region"
       aria-roledescription={t('hero.slideshow.role')}
       aria-label={t('hero.slideshow.label')}
-      className="relative aspect-[5/4] w-full overflow-hidden bg-navy-deep lg:aspect-[4/3]"
+      className="relative aspect-[5/4] w-full overflow-hidden bg-brand-deep lg:aspect-[4/3]"
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
@@ -95,7 +95,7 @@ export default function HeroSlideshow({ lang }: { lang: string }) {
         />
       ))}
 
-      <div className="absolute bottom-3 right-3 flex items-center rounded-md bg-navy pl-2">
+      <div className="absolute bottom-3 right-3 flex items-center rounded-md bg-brand pl-2">
         {alts.map((alt, i) => (
           <button
             key={alt}

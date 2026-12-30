@@ -63,7 +63,7 @@ export default function UsersClient({ users: initialUsers, currentUserId, lang }
                 </td>
                 <td className="px-6 py-4">
                   <span className={`px-2 py-1 rounded-md text-sm font-semibold ${
-                    u.role === 'admin' ? 'bg-navy text-white' : 'bg-stone-100 text-stone-600'
+                    u.role === 'admin' ? 'bg-brand text-white' : 'bg-stone-100 text-stone-600'
                   }`}>
                     {u.role === 'admin' ? t('admin.role.admin') : t('admin.role.user')}
                   </span>

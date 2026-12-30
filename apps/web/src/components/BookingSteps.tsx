@@ -7,7 +7,7 @@ export type BookingStep = 'dates' | 'contact';
 export default function BookingSteps({ lang, step, onDates }: { lang: string; step: BookingStep; onDates: () => void }) {
   const t = getTranslations(lang as any);
   const badge = 'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 font-bold';
-  const active = `${badge} border-navy bg-navy text-white`;
+  const active = `${badge} border-brand bg-brand text-white`;
 
   return (
     <ol aria-label={t('booking.steps.label')} className="flex items-center gap-3 text-lg text-stone-900">
@@ -16,7 +16,7 @@ export default function BookingSteps({ lang, step, onDates }: { lang: string; st
           <span className="flex min-h-11 items-center gap-2.5 font-bold"><span className={active}>1</span>{t('booking.steps.dates')}</span>
         ) : (
           <button type="button" onClick={onDates} className="flex min-h-11 items-center gap-2.5 underline-offset-4 hover:underline">
-            <span className={`${badge} border-navy bg-white text-navy`}><Check aria-hidden="true" className="h-4 w-4" /></span>
+            <span className={`${badge} border-brand bg-white text-brand`}><Check aria-hidden="true" className="h-4 w-4" /></span>
             {t('booking.steps.dates')}
           </button>
         )}

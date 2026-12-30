@@ -60,7 +60,7 @@ function normalizeReview(r: unknown): Review | null {
   };
 }
 
-function Stars({ rating, className = 'text-navy' }: { rating: number; className?: string }) {
+function Stars({ rating, className = 'text-brand' }: { rating: number; className?: string }) {
   return (
     <div className={`flex items-center gap-0.5 ${className}`}>
       {[...Array(5)].map((_, i) => {
@@ -175,7 +175,7 @@ export default function Reviews({ lang }: { lang: string }) {
                 return (
                   <li key={key}>
                     {data.sourceUrl ? (
-                      <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 underline decoration-stone-300 underline-offset-4 hover:decoration-navy">
+                      <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 underline decoration-stone-300 underline-offset-4 hover:decoration-brand">
                         {content}
                       </a>
                     ) : (
@@ -194,7 +194,7 @@ export default function Reviews({ lang }: { lang: string }) {
               {visible.length > 0 && (
                 <ul className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
                   {visible.map((review) => (
-                    <li key={review.id} className="flex flex-col border-t-2 border-navy pt-5">
+                    <li key={review.id} className="flex flex-col border-t-2 border-brand pt-5">
                       <Stars rating={review.rating} />
                       <div className="mt-4 grow">
                         {review.text.trim().length > 0 ? (
@@ -202,7 +202,7 @@ export default function Reviews({ lang }: { lang: string }) {
                             text={review.text}
                             clampLines={8}
                             className="text-lg leading-relaxed text-stone-900"
-                            buttonClassName="min-h-11 text-navy underline underline-offset-4"
+                            buttonClassName="min-h-11 text-brand underline underline-offset-4"
                             moreLabel={t('reviews.showMore')}
                             lessLabel={t('reviews.showLess')}
                           />
@@ -219,7 +219,7 @@ export default function Reviews({ lang }: { lang: string }) {
                             ? `${SOURCE_LABEL[review.source]} + ${SOURCE_LABEL[review.alsoOn]}`
                             : SOURCE_LABEL[review.source];
                           return review.sourceUrl ? (
-                            <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-navy">{label}</a>
+                            <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-brand">{label}</a>
                           ) : label;
                         })()}
                       </p>
@@ -237,8 +237,8 @@ export default function Reviews({ lang }: { lang: string }) {
                 {(writeUrls.google || writeUrls.mapy) && (
                   <p className="text-stone-600">
                     {t('reviews.rateUs')}:{' '}
-                    {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-1 font-semibold text-navy underline underline-offset-4">Google</a>}{' '}
-                    {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-1 font-semibold text-navy underline underline-offset-4">Mapy.cz</a>}
+                    {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-1 font-semibold text-brand underline underline-offset-4">Google</a>}{' '}
+                    {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-1 font-semibold text-brand underline underline-offset-4">Mapy.cz</a>}
                   </p>
                 )}
               </div>

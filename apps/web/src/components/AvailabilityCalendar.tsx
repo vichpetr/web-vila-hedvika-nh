@@ -233,8 +233,8 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
                   status === 'pending' ? "cursor-not-allowed border-due-line/40 bg-due-soft text-due" :
                   status ? "cursor-not-allowed border-transparent bg-stone-100 text-stone-500 line-through" :
                   isPast || tooSoon || outOfSeason ? "cursor-not-allowed border-transparent bg-white text-stone-400" :
-                  selected || inRange ? "cursor-pointer border-navy bg-navy font-bold text-white" :
-                  "cursor-pointer border-stone-200 bg-white text-stone-900 hover:border-navy hover:bg-sky"
+                  selected || inRange ? "cursor-pointer border-brand bg-brand font-bold text-white" :
+                  "cursor-pointer border-stone-200 bg-white text-stone-900 hover:border-brand hover:bg-tint"
                 )}
                 title={status === 'pending' ? t('calendar.pending') : (status ? t('calendar.occupied') : (tooSoon ? t('calendar.tooSoon') : (outOfSeason ? t('calendar.outOfSeason') : '')))}
               >
@@ -258,7 +258,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
   const genitiveMonths = t('booking.seasonMonths').split(',');
   const seasonEdge = (monthDay: string) => genitiveMonths[Number(monthDay.slice(0, 2)) - 1];
   const phoneNotice = t('booking.phoneNotice').replace('{days}', String(minDaysBeforeArrival)).split('{phone}');
-  const navButton = "flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-stone-300 bg-white text-navy hover:bg-sky disabled:cursor-not-allowed disabled:opacity-40";
+  const navButton = "flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-stone-300 bg-white text-brand hover:bg-tint disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <div className="w-full rounded-xl bg-white px-0.5 py-5 min-[360px]:px-3 sm:p-7">
@@ -277,7 +277,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
 
       {loading ? (
         <div className="flex h-80 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-navy" />
+          <Loader2 className="h-8 w-8 animate-spin text-brand" />
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6">
@@ -294,7 +294,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
         <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 rounded-[3px] border border-stone-300 bg-white" />{t('calendar.free')}</div>
         <div className="flex items-center gap-2"><span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-stone-100 text-xs line-through">8</span>{t('calendar.occupied')}</div>
         <div className="flex items-center gap-2"><span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-[3px] bg-due-soft text-due"><Clock3 className="h-3 w-3" /></span>{t('calendar.pending')}</div>
-        <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 rounded-[3px] bg-navy" />{t('calendar.selection')}</div>
+        <div className="flex items-center gap-2"><span aria-hidden="true" className="h-5 w-5 rounded-[3px] bg-brand" />{t('calendar.selection')}</div>
       </div>
 
       {!loading && (
@@ -305,7 +305,7 @@ const AvailabilityCalendar = memo(({ lang, onRangeSelect, bookingToken }: Props)
           {minDaysBeforeArrival > 0 && (
             <p>
               {phoneNotice[0]}
-              <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="whitespace-nowrap font-semibold text-navy underline underline-offset-4">{contactPhone}</a>
+              <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="whitespace-nowrap font-semibold text-brand underline underline-offset-4">{contactPhone}</a>
               {phoneNotice[1] || ''}
             </p>
           )}

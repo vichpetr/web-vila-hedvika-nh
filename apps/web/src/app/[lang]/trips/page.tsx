@@ -60,7 +60,7 @@ export default async function TripsPage({
                       <div className="">
                           <div className="flex flex-col sm:flex-row items-start gap-8 sm:items-center">
                              <a href="https://www.kudyznudy.cz/" target="_blank" rel="noopener noreferrer"
-                                className="flex items-center gap-3 text-stone-600 hover:text-navy transition-colors">
+                                className="flex items-center gap-3 text-stone-600 hover:text-brand transition-colors">
                                  <img src="/partners/kudy-z-nudy.svg" alt="Kudy z nudy"
                                       className="h-10 object-contain"/>
                              </a>

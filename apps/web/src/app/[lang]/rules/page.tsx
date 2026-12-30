@@ -82,7 +82,7 @@ export default async function RulesPage({
               <ul className="grid grid-cols-1 gap-4">
                 {included.map((item: string, idx: number) => (
                   <li key={idx} className="flex items-start">
-                    <Check className="h-5 w-5 text-navy mr-2 shrink-0" />
+                    <Check className="h-5 w-5 text-brand mr-2 shrink-0" />
                     <span className="text-stone-600 text-base">{item}</span>
                   </li>
                 ))}
@@ -137,12 +137,12 @@ export default async function RulesPage({
               </div>
             </section>
 
-            <section className="bg-navy text-white p-5 sm:p-8 rounded-2xl on-navy">
+            <section className="bg-brand text-white p-5 sm:p-8 rounded-2xl on-brand">
               <h2 className="text-xl font-bold mb-4">{t('rules.questionTitle')}</h2>
-              <p className="text-navy-text mb-4">
+              <p className="text-brand-text mb-4">
                 {t('rules.questionText')}
               </p>
-              <p className="text-navy-text mb-6 flex items-center">
+              <p className="text-brand-text mb-6 flex items-center">
                 <Phone className="h-4 w-4 mr-2 shrink-0" />
                 <span>{t('rules.callUs')}:{' '}
                   <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="font-semibold text-white hover:underline whitespace-nowrap">{contactPhone}</a>

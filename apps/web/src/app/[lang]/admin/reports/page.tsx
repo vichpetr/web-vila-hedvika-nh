@@ -121,7 +121,7 @@ export default async function ReportsPage({
                       <li key={stat.month} className="grid grid-cols-[5.5rem_minmax(0,1fr)_6rem] items-center gap-3">
                         <span className="text-stone-600">{monthName(stat.month)}</span>
                         <span aria-hidden="true" className="h-6 border-l border-stone-300">
-                          <span className="block h-full rounded-r-[3px] bg-navy" style={{ width: `${(value / chart.max) * 100}%` }} />
+                          <span className="block h-full rounded-r-[3px] bg-brand" style={{ width: `${(value / chart.max) * 100}%` }} />
                         </span>
                         <span className={`whitespace-nowrap text-right tabular-nums ${value ? 'font-semibold text-stone-900' : 'text-stone-400'}`}>{chart.label(value)}</span>
                       </li>

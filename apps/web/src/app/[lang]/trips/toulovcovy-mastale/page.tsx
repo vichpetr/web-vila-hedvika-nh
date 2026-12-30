@@ -86,9 +86,9 @@ export default async function MastalePage({ params }: Props) {
           </section>
         </div>
 
-        <section className="on-navy rounded-xl bg-navy p-6 text-white sm:p-10">
+        <section className="on-brand rounded-xl bg-brand p-6 text-white sm:p-10">
           <h2 className="text-2xl md:text-3xl font-bold mb-4">{t('mastale.stayTitle')}</h2>
-          <p className="text-navy-text leading-relaxed mb-6">{t('mastale.stayText')}</p>
+          <p className="text-brand-text leading-relaxed mb-6">{t('mastale.stayText')}</p>
           <Link href={`/${lang}#booking`} className="btn btn-light">
             {t('mastale.stayCta')}
           </Link>

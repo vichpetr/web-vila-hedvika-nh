@@ -53,24 +53,24 @@ export default async function HomePage({
           "Toulovcovy Maštale", "Nové Hrady České Versailles") that the branded
           homepage copy never surfaced, and anchors the brand geographically so it
           stops competing with the same-named villa in Rožnov. */}
-      <section id="location" className="on-navy bg-navy py-14 text-white lg:py-20">
+      <section id="location" className="on-brand bg-brand py-14 text-white lg:py-20">
         <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-2 lg:gap-16">
             <h2 className="text-3xl font-bold leading-tight tracking-tight lg:text-[2.75rem]">{t('location.title')}</h2>
-            <div className="max-w-[62ch] space-y-4 text-lg leading-relaxed text-navy-text">
+            <div className="max-w-[62ch] space-y-4 text-lg leading-relaxed text-brand-text">
               <p>{t('location.p1')}</p>
               <p>{t('location.p2')}</p>
               <p>{t('location.p3')}</p>
             </div>
           </div>
-          <ul className="mt-10 border-t border-navy-line lg:mt-12">
+          <ul className="mt-10 border-t border-brand-line lg:mt-12">
             {nearby.map(({ id, href }) => (
-              <li key={id} className="grid gap-x-8 gap-y-2 border-b border-navy-line py-6 md:grid-cols-[1fr_1.4fr_9rem] md:items-baseline">
+              <li key={id} className="grid gap-x-8 gap-y-2 border-b border-brand-line py-6 md:grid-cols-[1fr_1.4fr_9rem] md:items-baseline">
                 <h3 className="text-xl font-bold lg:text-2xl">
                   {href ? <Link href={href} className="underline underline-offset-4 hover:decoration-2">{t(`location.${id}.title`)}</Link> : t(`location.${id}.title`)}
                 </h3>
-                <p className="leading-relaxed text-navy-text">{t(`location.${id}.text`)}</p>
-                <p className="font-semibold text-navy-accent md:text-right">{t(`location.${id}.distance`)}</p>
+                <p className="leading-relaxed text-brand-text">{t(`location.${id}.text`)}</p>
+                <p className="font-semibold text-brand-accent md:text-right">{t(`location.${id}.distance`)}</p>
               </li>
             ))}
           </ul>

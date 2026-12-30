@@ -90,7 +90,7 @@ export default function Navbar({ lang, user }: Props) {
                 href={href}
                 aria-current={isActive(id, href) ? 'true' : undefined}
                 className={`inline-flex min-h-11 items-center px-3 font-medium underline-offset-8 hover:underline ${
-                  isActive(id, href) ? 'text-navy underline decoration-2' : 'text-stone-900'
+                  isActive(id, href) ? 'text-brand underline decoration-2' : 'text-stone-900'
                 }`}
               >
                 {label}
@@ -103,7 +103,7 @@ export default function Navbar({ lang, user }: Props) {
               <>
                 <Link href={accountHref} className="btn btn-outline ml-2">{accountLabel}</Link>
                 <form action="/api/auth/logout" method="POST">
-                  <button type="submit" aria-label={t('nav.logout')} title={t('nav.logout')} className="flex h-11 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-navy">
+                  <button type="submit" aria-label={t('nav.logout')} title={t('nav.logout')} className="flex h-11 w-11 items-center justify-center rounded-md text-stone-500 hover:bg-stone-100 hover:text-brand">
                     <LogOut aria-hidden="true" className="h-5 w-5" />
                   </button>
                 </form>

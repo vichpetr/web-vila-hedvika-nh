@@ -57,7 +57,7 @@ export default function BookingSection({ lang, nightlyPrice }: { lang: string; n
   const onDates = step === 'dates';
 
   return (
-    <section ref={sectionRef} id="booking" className="bg-sky py-14 lg:py-20">
+    <section ref={sectionRef} id="booking" className="bg-tint py-14 lg:py-20">
       <div className="mx-auto max-w-[1240px] px-5 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
           <h2 ref={headingRef} tabIndex={-1} className="text-3xl font-bold leading-tight tracking-tight text-stone-900 outline-none lg:text-[2.75rem]">

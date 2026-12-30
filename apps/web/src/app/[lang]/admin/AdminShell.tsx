@@ -53,7 +53,7 @@ export default function AdminShell({ lang, email, children }: Props) {
         href={href}
         onClick={() => setIsMoreOpen(false)}
         aria-current={active ? 'page' : undefined}
-        className={`flex min-h-11 items-center rounded-md px-3.5 font-medium ${active ? 'bg-navy text-white' : 'text-stone-900 hover:bg-sky'}`}
+        className={`flex min-h-11 items-center rounded-md px-3.5 font-medium ${active ? 'bg-brand text-white' : 'text-stone-900 hover:bg-tint'}`}
       >
         {label}
       </Link>
@@ -62,9 +62,9 @@ export default function AdminShell({ lang, email, children }: Props) {
 
   const footerLinks = (
     <div className="space-y-1 border-t border-stone-200 px-3.5 pt-4">
-      <Link href={`/${lang}`} className="flex min-h-11 items-center text-navy underline underline-offset-4">{t('admin.nav.showWeb')}</Link>
+      <Link href={`/${lang}`} className="flex min-h-11 items-center text-brand underline underline-offset-4">{t('admin.nav.showWeb')}</Link>
       <form action="/api/auth/logout" method="POST">
-        <button type="submit" className="flex min-h-11 items-center gap-2 text-stone-600 hover:text-navy">
+        <button type="submit" className="flex min-h-11 items-center gap-2 text-stone-600 hover:text-brand">
           <LogOut aria-hidden="true" className="h-4 w-4" />
           {t('nav.logout')}
         </button>
@@ -118,7 +118,7 @@ export default function AdminShell({ lang, email, children }: Props) {
         {operations.map(({ href, label }) => {
           const active = pathname === href && !isMoreOpen;
           return (
-            <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`flex items-center justify-center border-t-[3px] text-[15px] ${active ? 'border-navy font-bold text-navy' : 'border-transparent text-stone-900'}`}>
+            <Link key={href} href={href} aria-current={active ? 'page' : undefined} className={`flex items-center justify-center border-t-[3px] text-[15px] ${active ? 'border-brand font-bold text-brand' : 'border-transparent text-stone-900'}`}>
               {label}
             </Link>
           );
@@ -128,7 +128,7 @@ export default function AdminShell({ lang, email, children }: Props) {
           aria-expanded={isMoreOpen}
           aria-controls="admin-more"
           onClick={() => setIsMoreOpen(!isMoreOpen)}
-          className={`border-t-[3px] text-[15px] ${isMoreOpen || !operations.some(o => o.href === pathname) ? 'border-navy font-bold text-navy' : 'border-transparent text-stone-900'}`}
+          className={`border-t-[3px] text-[15px] ${isMoreOpen || !operations.some(o => o.href === pathname) ? 'border-brand font-bold text-brand' : 'border-transparent text-stone-900'}`}
         >
           {t('admin.nav.more')}
         </button>

@@ -361,7 +361,7 @@ export default function AdminDashboardClient({ reservations: initialReservations
             </div>
           </div>
           <label className="flex min-h-11 items-center gap-3 text-stone-900 cursor-pointer">
-            <input type="checkbox" checked={notifyGuest} onChange={e => setNotifyGuest(e.target.checked)} className="h-5 w-5 accent-navy" />
+            <input type="checkbox" checked={notifyGuest} onChange={e => setNotifyGuest(e.target.checked)} className="h-5 w-5 accent-brand" />
             {t('admin.editReservation.notify')}
           </label>
           <button
@@ -388,17 +388,17 @@ export default function AdminDashboardClient({ reservations: initialReservations
       {view === 'overview' && (
         <div className="mb-5 space-y-5">
           <div className="grid gap-5 lg:grid-cols-[5fr_8fr]">
-            <section className="on-navy rounded-xl bg-navy p-5 text-white sm:p-6">
+            <section className="on-brand rounded-xl bg-brand p-5 text-white sm:p-6">
               {next ? (
                 <>
                   <h2 className="font-semibold">{day(next.date_from) < today ? t('admin.overview.currentStay') : t('admin.overview.nextArrival')}</h2>
                   <p className="mt-3 text-2xl font-bold leading-tight sm:text-3xl">
                     {longDate(next.date_from)} {t('admin.overview.from').replace('{time}', checkTimes.checkin)}
                   </p>
-                  <p className="mt-4 text-navy-text">
+                  <p className="mt-4 text-brand-text">
                     {nameOf(next)}{next.guests != null && `, ${plural('person', next.guests)}`}, {plural('night', nightsOf(next))}
                   </p>
-                  <p className="text-navy-text">
+                  <p className="text-brand-text">
                     {t('admin.overview.departure').replace('{date}', longDate(next.date_to)).replace('{time}', checkTimes.checkout)}
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -480,8 +480,8 @@ export default function AdminDashboardClient({ reservations: initialReservations
                       {res.guests != null && <span className="text-stone-500">, {plural('person', res.guests)}</span>}
                     </p>
                     <p className="flex flex-wrap gap-x-3 text-sm text-stone-500">
-                      <a href={telOf(res)} className="py-1 underline underline-offset-4 hover:text-navy">{res.phone}</a>
-                      <a href={`mailto:${res.email}`} className="break-all py-1 underline underline-offset-4 hover:text-navy">{res.email}</a>
+                      <a href={telOf(res)} className="py-1 underline underline-offset-4 hover:text-brand">{res.phone}</a>
+                      <a href={`mailto:${res.email}`} className="break-all py-1 underline underline-offset-4 hover:text-brand">{res.email}</a>
                     </p>
                     <p className="text-sm text-stone-500">
                       {t('admin.list.created').replace('{date}', new Date(res.created_at).toLocaleDateString(locale))}
@@ -508,7 +508,7 @@ export default function AdminDashboardClient({ reservations: initialReservations
                         disabled={isSending === res.id || !thankYouAllowed}
                         aria-label={alreadySent ? t('admin.thankYouAlreadySent') : t('admin.sendThankYou')}
                         title={alreadySent ? t('admin.thankYouAlreadySent') : (!thankYouAllowed ? t('admin.thankYouTooEarly') : t('admin.sendThankYou'))}
-                        className="flex h-11 w-11 items-center justify-center rounded-md border border-stone-300 text-navy hover:bg-sky disabled:cursor-not-allowed disabled:border-stone-200 disabled:text-stone-400"
+                        className="flex h-11 w-11 items-center justify-center rounded-md border border-stone-300 text-brand hover:bg-tint disabled:cursor-not-allowed disabled:border-stone-200 disabled:text-stone-400"
                       >
                         <Heart aria-hidden="true" className={`h-5 w-5 ${alreadySent ? 'fill-current' : ''}`} />
                       </button>
@@ -531,7 +531,7 @@ export default function AdminDashboardClient({ reservations: initialReservations
         )}
         {view === 'overview' && (
           <div className="border-t border-stone-200 p-4">
-            <Link href={`/${lang}/admin/reservations`} className="inline-flex min-h-11 items-center font-semibold text-navy underline underline-offset-4">{t('admin.overview.allReservations')}</Link>
+            <Link href={`/${lang}/admin/reservations`} className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">{t('admin.overview.allReservations')}</Link>
           </div>
         )}
       </section>

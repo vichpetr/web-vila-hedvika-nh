@@ -16,7 +16,7 @@ export default function Hero({ lang, nightlyPrice, season, phone }: Props) {
   const t = getTranslations(lang as any);
 
   return (
-    <section className="on-navy bg-navy text-white">
+    <section className="on-brand bg-brand text-white">
       <div className="mx-auto grid max-w-[1240px] items-center gap-8 px-5 pb-10 pt-8 sm:px-6 lg:grid-cols-[5fr_6fr] lg:gap-x-14 lg:gap-y-7 lg:px-8 lg:py-16">
         <div className="order-2 lg:order-1 lg:row-span-2">
           {/* The subtitle lives inside the H1 so the heading itself carries the location
@@ -24,11 +24,11 @@ export default function Hero({ lang, nightlyPrice, season, phone }: Props) {
               villa in Rožnov, without changing the visual hierarchy. */}
           <h1 className="text-[2.75rem] font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
             {t('hero.title')}
-            <span className="mt-4 block text-xl font-normal leading-snug tracking-normal text-navy-text sm:text-2xl lg:text-[1.75rem]">
+            <span className="mt-4 block text-xl font-normal leading-snug tracking-normal text-brand-text sm:text-2xl lg:text-[1.75rem]">
               {t('hero.subtitle')}
             </span>
           </h1>
-          <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-navy-text">{t('hero.text')}</p>
+          <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-brand-text">{t('hero.text')}</p>
           {/* Phones get the same offer in the bar pinned to the bottom (BookingBar). */}
           <div className="mt-8 hidden flex-wrap items-center gap-x-6 gap-y-4 lg:flex">
             <Link href="#booking" className="btn btn-light min-h-14 px-8 text-lg">
@@ -37,7 +37,7 @@ export default function Hero({ lang, nightlyPrice, season, phone }: Props) {
             {nightlyPrice != null && (
               <p className="text-lg">
                 <strong className="font-bold">{nightlyPrice.toLocaleString(t('common.locale'))} {t('common.currency')}</strong>{' '}
-                <span className="text-navy-text">{t('hero.perNight')}</span>
+                <span className="text-brand-text">{t('hero.perNight')}</span>
               </p>
             )}
           </div>
