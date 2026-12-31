@@ -42,3 +42,12 @@ test('further reviews open on demand', async ({ page }) => {
   await page.getByRole('button', { name: 'Zobrazit další recenze' }).click();
   await expect(articles).toHaveCount(5);
 });
+
+test('the button for further reviews shares one row with the review links', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await openWith(page, [1, 2, 3, 4].map((n) => review(`Host ${n}`, `2026-0${n}-01`, long)));
+  const more = await page.getByRole('button', { name: 'Zobrazit další recenze' }).boundingBox();
+  const google = await page.locator('#reviews').getByRole('link', { name: 'Google', exact: true }).last().boundingBox();
+  expect(more!.y).toBeLessThan(google!.y + google!.height);
+  expect(more!.y + more!.height).toBeGreaterThan(google!.y);
+});

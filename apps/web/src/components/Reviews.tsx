@@ -250,22 +250,25 @@ export default function Reviews({ lang }: { lang: string }) {
               </div>
 
               {showAll && <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{rest.map(tile)}</div>}
-              {rest.length > 0 && (
-                <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="btn btn-outline mt-4">
-                  {showAll ? t('reviews.showFewer') : t('reviews.showMoreReviews')}
-                </button>
-              )}
-
-              {(writeUrls.google || writeUrls.mapy) && (
-                <div className="mt-4 flex flex-col items-center justify-center gap-x-10 gap-y-4 rounded-xl bg-brand px-5 py-4 text-center text-white md:flex-row md:text-left [&_:focus-visible]:outline-white">
-                  <div>
-                    <h3 className="text-xl font-semibold">{t('reviews.beenHere')}</h3>
-                    <p className="mt-0.5">{t('reviews.beenHereText')}</p>
-                  </div>
-                  <div className="flex w-full max-w-sm gap-3">
-                    {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white bg-white text-lg text-brand hover:bg-tint">Google</a>}
-                    {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white text-lg text-white hover:bg-brand-deep">Mapy.cz</a>}
-                  </div>
+              {(rest.length > 0 || writeUrls.google || writeUrls.mapy) && (
+                <div className={`mt-4 flex flex-col items-center gap-x-8 gap-y-3 rounded-xl bg-brand px-5 py-4 text-center text-white sm:px-6 lg:flex-row lg:text-left [&_:focus-visible]:outline-white ${rest.length > 0 && (writeUrls.google || writeUrls.mapy) ? 'lg:justify-between' : 'justify-center'}`}>
+                  {rest.length > 0 && (
+                    <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="min-h-11 shrink-0 font-semibold underline underline-offset-4 hover:decoration-2">
+                      {showAll ? t('reviews.showFewer') : t('reviews.showMoreReviews')}
+                    </button>
+                  )}
+                  {(writeUrls.google || writeUrls.mapy) && (
+                    <div className="flex w-full flex-col items-center justify-center gap-x-8 gap-y-4 md:flex-row md:text-left lg:w-auto">
+                      <div>
+                        <h3 className="text-xl font-semibold">{t('reviews.beenHere')}</h3>
+                        <p className="mt-0.5">{t('reviews.beenHereText')}</p>
+                      </div>
+                      <div className="flex w-full max-w-sm gap-3 lg:w-80">
+                        {writeUrls.google && <a href={writeUrls.google} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white bg-white text-lg text-brand hover:bg-tint">Google</a>}
+                        {writeUrls.mapy && <a href={writeUrls.mapy} target="_blank" rel="noopener noreferrer" className="btn min-h-14 flex-1 border-white text-lg text-white hover:bg-brand-deep">Mapy.cz</a>}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </>
