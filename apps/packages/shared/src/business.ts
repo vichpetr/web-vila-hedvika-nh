@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// Bez toho si zod zkouší v prohlížeči zavolat Function(""), což CSP bez 'unsafe-eval' hlásí
+// jako porušení. Musí být před prvním schématem.
+z.config({ jitless: true });
+
 /** Beds in the house (1 bedroom + shared living room). The booking form offers 1..MAX_GUESTS. */
 export const MAX_GUESTS = 6;
 
