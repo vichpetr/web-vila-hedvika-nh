@@ -36,9 +36,8 @@ const DISCOVERY_LINK = [
 // Bezpečnostní hlavičky pro všechny odpovědi (stránky, admin i API). Nastavené tady,
 // protože public/_headers se vztahuje jen na statické soubory, ne na odpovědi Workeru.
 // HSTS záměrně krátké a bez includeSubDomains/preload (mcp., api. a auth.vila-hedvika.net
-// obsluhuje samostatný Worker); zvýšit po týdnu provozu. CSP zde není: přijde samostatně
-// nejdřív jako Report-Only, až bude znám úplný seznam zdrojů (Google OAuth, Turnstile,
-// Mapy, obrázky).
+// obsluhuje samostatný Worker); zvýšit po týdnu provozu. CSP je v src/middleware.ts,
+// protože potřebuje nonce pro každou odpověď.
 const SECURITY_HEADERS = [
   { key: "Strict-Transport-Security", value: "max-age=86400" },
   { key: "X-Content-Type-Options", value: "nosniff" },

@@ -44,6 +44,8 @@
 - **Must change together:** `apps/web/schema.sql` s každou migrací;
   `apps/web/src/i18n/ui.ts` s každým textem (obě jazykové verze, žádné inline
   `lang === 'cs' ? …`); `src/lib/llms.ts` při změně toho, co web o sobě tvrdí agentům;
+  `src/lib/csp.ts` při každé nové cizí doméně (skript, iframe, obrázek, `fetch` z prohlížeče);
+  CSP je zatím Report-Only, porušení zapisuje `/api/csp-report` do logu Workeru jako `CSP report`;
   `README.md` při změně secretů nebo cron triggerů; `SEO.md`, `REVIEWS.md` a tabulka
   v Agent discovery níže při změně jejich oblasti. odstavec
   `rules.emailsText` při změně toho, co se o e-mailech ukládá, jak dlouho a s jakým souhlasem;
