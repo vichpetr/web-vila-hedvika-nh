@@ -80,14 +80,16 @@ export function trackPage(): void {
     ad_user_data: 'denied',
     ad_personalization: 'denied',
   });
-  window.gtag('js', new Date());
-  window.gtag('set', { ...page, page_referrer: document.referrer ? `${new URL(document.referrer).origin}/` : '' });
-  window.gtag('config', GA_ID, {
+  const settings = {
     send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_expires: LIFETIME_SECONDS,
-  });
+  };
+  // 'js' sends the first page view at once and ignores 'config', so everything it needs is set before it.
+  window.gtag('set', { ...settings, ...page, page_referrer: document.referrer ? `${new URL(document.referrer).origin}/` : '' });
+  window.gtag('js', new Date());
+  window.gtag('config', GA_ID, settings);
   window.gtag('event', 'page_view', page);
   const script = document.createElement('script');
   script.async = true;
