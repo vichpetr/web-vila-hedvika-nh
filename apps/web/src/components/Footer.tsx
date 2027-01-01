@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { getTranslations } from '@/i18n/utils';
+import { OPEN_SETTINGS_EVENT } from '@/lib/analytics';
 import { FORMATTED_ADDRESS, NAP } from '@/lib/business';
 
 export default function Footer({ lang, phone }: { lang: string; phone?: string }) {
@@ -32,6 +33,8 @@ export default function Footer({ lang, phone }: { lang: string; phone?: string }
           </address>
           <div className="flex flex-col">
             <Link href={`/${lang}/rules`} className={linkClass}>{t('nav.rules')}</Link>
+            <Link href={`/${lang}/privacy`} className={linkClass}>{t('privacy.title')}</Link>
+            <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT))} className={`${linkClass} cursor-pointer text-left`}>{t('analytics.settings')}</button>
             <a href="/api/auth/login/google" className={linkClass}>{t('nav.myReservations')}</a>
           </div>
           <div className="flex flex-col">

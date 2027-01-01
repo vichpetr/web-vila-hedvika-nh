@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { getTranslations } from '@/i18n/utils';
 import Turnstile from './Turnstile';
 import { Loader2, CheckCircle2 } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { MAX_GUESTS } from '@vila-hedvika/shared';
@@ -94,6 +95,7 @@ export default function ReservationForm({ lang, startDate, endDate, quote, booki
 
       if (response.ok) {
         setSuccess({ start: startDate!, end: endDate!, nights: quote.nights, total: quote.total });
+        trackEvent('booking_submitted');
         onSuccess();
       } else {
         const res = await response.json() as { message?: string };

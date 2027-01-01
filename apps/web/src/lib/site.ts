@@ -1,6 +1,7 @@
 import { getRuntime } from "./cloudflare";
 import { languages, defaultLang } from "@/i18n/ui";
 import { OG_IMAGE } from "./images";
+import { PRODUCTION_HOST } from "./site-host";
 
 /** Used when APP_URL is absent (build time, local dev). Keep in sync with wrangler.jsonc vars.APP_URL. */
 export const FALLBACK_SITE_URL = "https://www.vila-hedvika.net";
@@ -9,9 +10,6 @@ export function getSiteUrl(): string {
   const url = getRuntime().env.APP_URL || FALLBACK_SITE_URL;
   return url.replace(/\/+$/, "");
 }
-
-/** The canonical production host. Anything else (preview *.workers.dev) must stay out of the index. */
-export const PRODUCTION_HOST = "www.vila-hedvika.net";
 
 export function isProductionHost(): boolean {
   try {
