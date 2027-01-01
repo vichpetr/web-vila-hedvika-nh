@@ -122,5 +122,5 @@ export function saveConsent(value: Consent): void {
 }
 
 export function trackEvent(name: string, params: Record<string, string | number> = {}): void {
-  if (started) window.gtag?.('event', name, params);
+  if (started && isMeasured(window.location.pathname)) window.gtag?.('event', name, params);
 }
