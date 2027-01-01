@@ -2,6 +2,7 @@ import { validateRequest } from "@/lib/auth-next";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WebMCP from "@/components/WebMCP";
+import Analytics from "@/components/Analytics";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "@/i18n/utils";
@@ -102,6 +103,7 @@ export default async function LocaleLayout({
         <Footer lang={lang} phone={contactPhone} />
         <Toaster />
         <WebMCP />
+        <Analytics lang={lang} />
       </body>
     </html>
   );

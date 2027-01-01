@@ -10,6 +10,7 @@ const PATHS = [
   { path: "", priority: 1 },
   { path: "/rules", priority: 0.8 },
   { path: "/trips", priority: 0.6 },
+  { path: "/privacy", priority: 0.2 },
   ...TRIPS.map(({ path }) => ({ path, priority: 0.7 })),
 ];
 

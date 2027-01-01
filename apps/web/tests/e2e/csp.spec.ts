@@ -19,7 +19,7 @@ test.describe('Content-Security-Policy (Report-Only)', () => {
     expect(nonces[0]).not.toBe(nonces[1]);
   });
 
-  for (const path of ['/cs', '/en', '/cs/trips', '/cs/rules']) {
+  for (const path of ['/cs', '/en', '/cs/trips', '/cs/rules', '/cs/privacy']) {
     test(`stránka ${path} neporušuje CSP`, async ({ page }) => {
       await page.addInitScript(() => {
         const store = window as unknown as { cspViolations: string[] };

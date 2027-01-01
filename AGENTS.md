@@ -50,8 +50,9 @@
   v Agent discovery níže při změně jejich oblasti. odstavec
   `rules.emailsText` při změně toho, co se o e-mailech ukládá, jak dlouho a s jakým souhlasem;
   `node scripts/render-email-logos.mjs` při změně loga nebo barevných schémat (PNG do e-mailů).
-  Právní texty (zásady ochrany údajů,
-  cookies) web zatím nemá — pokud nějaký vznikne, doplň ho sem.
+  texty `privacy.*` v `ui.ts` (stránka `/privacy`) při každé změně toho, jaké osobní údaje web
+  zpracovává, komu je předává, co měří nebo jaké cookies ukládá; měření a souhlas jsou
+  v `src/lib/analytics.ts` a `src/components/Analytics.tsx`.
 - **Delivery:** hybrid — oddělená stage neexistuje, `main` = produkce.
   Malé změny projdou po cross-review SAFE; změny ze `Consult before` čekají na konzultaci
   před merge.
