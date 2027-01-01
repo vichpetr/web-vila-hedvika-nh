@@ -33,6 +33,10 @@ test('Google se načte až po souhlasu, adresa je bez tokenu a odvolání smaže
   expect(google).toEqual([]);
   await accept.click();
   await expect.poll(() => google.length).toBe(1);
+  // The real tag reacts to 'js' at once: what is set later would not reach the first page view.
+  const queue = await page.evaluate(() => (window.dataLayer ?? []).map((item) => Array.from(item as ArrayLike<unknown>)));
+  expect(queue.map(([type]) => type)).toEqual(['consent', 'set', 'js', 'config', 'event']);
+  expect(queue[1][1]).toMatchObject({ send_page_view: false, page_location: `${ORIGIN}/cs/rules?utm_source=test` });
 
   await page.locator('footer').getByRole('link', { name: 'Ochrana osobních údajů' }).click();
   await expect(page).toHaveURL(/\/cs\/privacy$/);
