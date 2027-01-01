@@ -4,6 +4,8 @@ import { PRODUCTION_HOST } from './site-host';
 export const GA_ID = 'G-65SDQQDV2W';
 const CONSENT_KEY = 'analytics-consent-v1';
 const LIFETIME_SECONDS = 180 * 24 * 60 * 60;
+// Czech DPA: do not ask again for at least 6 months after a refusal (the longest half-year has 184 days).
+const CHOICE_SECONDS = 184 * 24 * 60 * 60;
 
 export const OPEN_SETTINGS_EVENT = 'analytics:open-settings';
 export type Consent = 'granted' | 'denied';
@@ -27,7 +29,7 @@ export function readConsent(): Consent | null {
   try {
     const stored = JSON.parse(localStorage.getItem(CONSENT_KEY) ?? 'null');
     const age = Date.now() - stored?.time;
-    const valid = age >= 0 && age < LIFETIME_SECONDS * 1000;
+    const valid = age >= 0 && age < CHOICE_SECONDS * 1000;
     return valid && ['granted', 'denied'].includes(stored.value) ? stored.value : null;
   } catch {
     return null;
