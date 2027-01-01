@@ -45,6 +45,18 @@ export function analyticsLocation(href: string): string {
   return clean.href;
 }
 
+function setDisabled(disabled: boolean): void {
+  (window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = disabled;
+}
+
+/** Consent withdrawn in another tab stops this one too. */
+function stopOnWithdrawal(): void {
+  if (readConsent() !== 'granted') {
+    setDisabled(true);
+    window.location.reload();
+  }
+}
+
 /** Loads the Google tag on first use. Call only with consent: Google gets no request before it. */
 export function trackPage(): void {
   const page = { page_location: analyticsLocation(window.location.href), page_title: document.title };
@@ -54,6 +66,8 @@ export function trackPage(): void {
     return;
   }
   started = true;
+  setDisabled(false);
+  window.addEventListener('storage', stopOnWithdrawal);
   const layer = (window.dataLayer = window.dataLayer || []);
   window.gtag = function () {
     // gtag.js only understands the Arguments object, not an array.
@@ -102,7 +116,7 @@ export function saveConsent(value: Consent): void {
     if (!started && isMeasured(window.location.pathname)) trackPage();
     return;
   }
-  (window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = true;
+  setDisabled(true);
   clearAnalyticsCookies();
   if (started) window.location.reload();
 }
